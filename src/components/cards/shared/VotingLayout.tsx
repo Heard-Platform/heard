@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { Button } from "../../ui/button";
 import { CardFace } from "./CardFace";
 import type { EventCard } from "../../../types";
 
@@ -47,14 +48,14 @@ export function LockInButton({
   onLockIn,
 }: LockInButtonProps) {
   return (
-    <button
+    <Button
       type="button"
       disabled={isDisabled}
       onClick={onLockIn}
-      className="card-primary-bg normal-text h-14 w-full cursor-pointer rounded-2xl text-base font-bold disabled:cursor-default disabled:opacity-40"
+      className="card-primary-solid-bg h-14 w-full rounded-2xl text-base font-bold"
     >
       {label}
-    </button>
+    </Button>
   );
 }
 

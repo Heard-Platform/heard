@@ -1,3 +1,5 @@
+import _ from "lodash";
+import { getVoteSharesFromCounts } from "./event-display";
 import type {
   EventPickerCard,
   EventRankerCard,
@@ -16,13 +18,16 @@ export interface StatementVoteShares {
 export const getStatementVoteShares = (
   voteCounts: EventStatementVoteCounts,
 ): StatementVoteShares => {
-  const voteCount =
-    voteCounts.agree + voteCounts.disagree + voteCounts.pass;
+  const voteShares = getVoteSharesFromCounts(
+    voteCounts.agree,
+    voteCounts.disagree,
+    voteCounts.pass,
+  );
   return {
-    agreePercent: toPercent(voteCounts.agree, voteCount),
-    disagreePercent: toPercent(voteCounts.disagree, voteCount),
-    passPercent: toPercent(voteCounts.pass, voteCount),
-    voteCount,
+    agreePercent: Math.round(voteShares.agree),
+    disagreePercent: Math.round(voteShares.disagree),
+    passPercent: Math.round(voteShares.pass),
+    voteCount: voteShares.total,
   };
 };
 
@@ -36,9 +41,8 @@ export interface PickerOptionShare {
 export const getPickerOptionShares = (
   card: EventPickerCard,
 ): PickerOptionShare[] => {
-  const highestPickCount = Math.max(
-    ...card.options.map((option) => option.pickCount),
-  );
+  const highestPickCount =
+    _.max(card.options.map((option) => option.pickCount)) ?? 0;
   return card.options.map((option) => ({
     id: option.id,
     label: option.label,
@@ -82,12 +86,12 @@ const compareAveragePositions = (
 };
 
 const getAveragePosition = (option: EventRankerOption): number => {
-  const rankingCount = sum(option.rankCounts);
+  const rankingCount = _.sum(option.rankCounts);
   if (rankingCount === 0) return Number.POSITIVE_INFINITY;
-  const positionTotal = option.rankCounts.reduce(
-    (total, count, positionIndex) =>
-      total + count * (positionIndex + 1),
-    0,
+  const positionTotal = _.sum(
+    option.rankCounts.map(
+      (count, positionIndex) => count * (positionIndex + 1),
+    ),
   );
   return positionTotal / rankingCount;
 };
@@ -96,10 +100,11 @@ const getPositionScore = (
   option: EventRankerOption,
   optionCount: number,
 ): number =>
-  option.rankCounts.reduce(
-    (total, count, positionIndex) =>
-      total + count * (optionCount - 1 - positionIndex),
-    0,
+  _.sum(
+    option.rankCounts.map(
+      (count, positionIndex) =>
+        count * (optionCount - 1 - positionIndex),
+    ),
   );
 
 export interface SliderSummary {
@@ -111,15 +116,14 @@ export interface SliderSummary {
 export const getSliderSummary = (
   card: EventSliderCard,
 ): SliderSummary => {
-  const answerCount = sum(card.answerCountsByValue);
-  const valueTotal = card.answerCountsByValue.reduce(
-    (total, count, value) => total + count * value,
-    0,
+  const answerCount = _.sum(card.answerCountsByValue);
+  const valueTotal = _.sum(
+    card.answerCountsByValue.map((count, value) => count * value),
   );
   return {
     answerCount,
     averageValue: answerCount === 0 ? 0 : valueTotal / answerCount,
-    highestCount: Math.max(...card.answerCountsByValue),
+    highestCount: _.max(card.answerCountsByValue) ?? 0,
   };
 };
 
@@ -177,6 +181,3 @@ export const describePickerYourPicks = (
 
 const toPercent = (part: number, whole: number): number =>
   whole === 0 ? 0 : Math.round((part / whole) * 100);
-
-const sum = (numbers: number[]): number =>
-  numbers.reduce((total, value) => total + value, 0);

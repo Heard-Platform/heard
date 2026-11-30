@@ -1,3 +1,4 @@
+import _ from "lodash";
 import { motion } from "motion/react";
 import { GROW_TRANSITION, GrowingFill } from "../shared/GrowingFill";
 import {
@@ -149,9 +150,10 @@ function ShareCloud({
   sizes,
   isYourPick,
 }: ShareCloudProps) {
-  const leadingPickPercent = Math.max(
-    ...optionShares.map((optionShare) => optionShare.pickPercent),
-  );
+  const leadingPickPercent =
+    _.max(
+      optionShares.map((optionShare) => optionShare.pickPercent),
+    ) ?? 0;
   return (
     <div className={`flex flex-wrap items-center ${sizes.cloud}`}>
       {optionShares.map((optionShare) => {

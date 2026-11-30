@@ -51,6 +51,15 @@
   border-color: var(--card-primary);
 }
 
+.card-primary-solid-bg {
+  background-color: var(--card-primary);
+  color: var(--color-white);
+}
+
+.card-primary-solid-bg:hover {
+  background-color: #1e4aa8;
+}
+
 .card-primary-bg {
   background-color: var(--card-primary);
 }
@@ -63,12 +72,18 @@
   border-color: #b9b0a1;
 }
 
-.card-input-border {
-  border-color: var(--card-ink);
+.card-slider [data-slot="slider-track"] {
+  background-color: var(--card-neutral);
 }
 
-.card-slider-accent {
-  accent-color: var(--card-primary);
+.card-slider [data-slot="slider-range"] {
+  background-color: var(--card-primary);
+}
+
+.card-slider [data-slot="slider-thumb"] {
+  width: 1.75rem;
+  height: 1.75rem;
+  border-color: var(--card-primary);
 }
 
 .card-average-marker-bg {

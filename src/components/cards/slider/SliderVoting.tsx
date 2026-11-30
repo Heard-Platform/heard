@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Slider } from "../../ui/slider";
 import { SliderHistogram } from "./SliderHistogram";
 import {
   ActionHint,
@@ -26,6 +27,10 @@ export function SliderVoting({
 }: SliderVotingProps) {
   const [value, setValue] = useState(STARTING_VALUE);
   const [isRevealed, setIsRevealed] = useState(false);
+
+  const handleValueChange = (values: number[]) => {
+    setValue(values[0]);
+  };
 
   const handleLockIn = () => {
     setIsRevealed(true);
@@ -60,15 +65,14 @@ export function SliderVoting({
           <p className="card-primary-text text-center text-5xl font-extrabold tabular-nums">
             {value}
           </p>
-          <input
-            type="range"
+          <Slider
             min={0}
             max={10}
             step={1}
-            value={value}
+            value={[value]}
             aria-label={describeSliderScale(card)}
-            onChange={(event) => setValue(Number(event.target.value))}
-            className="card-slider-accent h-8 w-full cursor-pointer"
+            onValueChange={handleValueChange}
+            className="card-slider py-3"
           />
           <div className="secondary-text-strong flex justify-between text-xs font-semibold">
             <span>0 · {card.lowLabel}</span>
