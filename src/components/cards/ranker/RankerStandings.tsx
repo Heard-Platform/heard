@@ -86,6 +86,7 @@ function StandingRow({
       className={`card-option-bg card-option-border relative flex items-center overflow-hidden border-2 font-semibold ${sizes.row}`}
     >
       <GrowingFill
+        edge="left"
         sharePercent={standing.scorePercent}
         className="card-results-fill"
       />

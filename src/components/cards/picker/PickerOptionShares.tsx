@@ -119,6 +119,7 @@ function ShareRow({ optionShare, sizes, isYourPick }: ShareRowProps) {
       className={`card-option-bg relative flex items-center gap-2 overflow-hidden font-semibold ${sizes.row} ${borderClassName}`}
     >
       <GrowingFill
+        edge="left"
         sharePercent={optionShare.pickPercent}
         className={fillClassName}
       />

@@ -1,7 +1,7 @@
 import { useState } from "react";
-import { VoteButtonRow } from "../../VoteButton";
 import { ActionHint, VotingLayout } from "../shared/VotingLayout";
 import { StatementShareBar, VOTE_LABELS } from "./StatementShareBar";
+import { StatementVoteButtons } from "./StatementVoteButtons";
 import { describeStatementResponders } from "../../../utils/card-results";
 import type {
   EventStatementCard,
@@ -48,7 +48,7 @@ export function StatementVoting({
       cardsBehindCount={cardsBehindCount}
       actions={
         yourVote === null ? (
-          <VoteButtonRow
+          <StatementVoteButtons
             onAgree={handleAgree}
             onDisagree={handleDisagree}
             onPass={handlePass}

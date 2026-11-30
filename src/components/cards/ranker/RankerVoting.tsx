@@ -124,6 +124,7 @@ function RankRow({
     >
       {isRevealed && (
         <GrowingFill
+          edge="left"
           sharePercent={roomScorePercent}
           className="card-results-fill"
         />

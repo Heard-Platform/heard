@@ -1,5 +1,4 @@
-import { motion } from "motion/react";
-import { GROW_TRANSITION } from "../shared/GrowingFill";
+import { GrowingFill } from "../shared/GrowingFill";
 import { getStatementVoteShares } from "../../../utils/card-results";
 import type {
   EventCardResultsSurface,
@@ -51,23 +50,23 @@ export function StatementShareBar({
 
   return (
     <>
-      <div className={`flex overflow-hidden ${sizes.bar}`}>
-        <VoteShareSegment
-          className="agree-bg"
+      <div
+        className={`card-neutral-fill relative overflow-hidden ${sizes.bar}`}
+      >
+        <GrowingFill
           sharePercent={voteShares.agreePercent}
+          edge="left"
+          className="card-agree-fill"
         />
-        <VoteShareSegment
-          className="card-neutral-fill"
-          sharePercent={voteShares.passPercent}
-        />
-        <VoteShareSegment
-          className="disagree-bg"
+        <GrowingFill
           sharePercent={voteShares.disagreePercent}
+          edge="right"
+          className="card-disagree-fill"
         />
       </div>
       <div className={`flex justify-between ${sizes.labels}`}>
         <VoteShareLabel
-          className="agree-text"
+          className="card-agree-text"
           label={VOTE_LABELS.agree}
           sharePercent={voteShares.agreePercent}
           isLeading={leadingVote === "agree"}
@@ -79,32 +78,13 @@ export function StatementShareBar({
           isLeading={leadingVote === "pass"}
         />
         <VoteShareLabel
-          className="disagree-text"
+          className="card-disagree-text"
           label={VOTE_LABELS.disagree}
           sharePercent={voteShares.disagreePercent}
           isLeading={leadingVote === "disagree"}
         />
       </div>
     </>
-  );
-}
-
-interface VoteShareSegmentProps {
-  className: string;
-  sharePercent: number;
-}
-
-function VoteShareSegment({
-  className,
-  sharePercent,
-}: VoteShareSegmentProps) {
-  return (
-    <motion.div
-      className={className}
-      initial={{ width: 0 }}
-      animate={{ width: `${sharePercent}%` }}
-      transition={GROW_TRANSITION}
-    />
   );
 }
 

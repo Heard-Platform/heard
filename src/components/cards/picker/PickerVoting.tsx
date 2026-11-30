@@ -171,6 +171,7 @@ function OptionButton({
     >
       {isRevealed && (
         <GrowingFill
+          edge="left"
           sharePercent={optionShare.pickPercent}
           className={fillClassName}
         />
