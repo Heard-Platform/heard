@@ -1,0 +1,54 @@
+.card-shadow {
+  box-shadow: 0 6px 20px
+    color-mix(in oklab, var(--color-stone-900) 10%, transparent);
+}
+
+.card-stack-near-bg {
+  background-color: var(--color-stone-200);
+}
+
+.card-stack-far-bg {
+  background-color: var(--color-stone-300);
+}
+
+.card-track-bg {
+  background-color: var(--color-stone-100);
+}
+
+.card-results-fill {
+  background-color: var(--color-sky-200);
+}
+
+.card-results-leading-fill {
+  background-color: var(--color-sky-300);
+}
+
+.card-results-strong-text {
+  color: var(--color-sky-800);
+}
+
+.card-your-answer-outline {
+  outline: 2px solid var(--color-stone-900);
+  outline-offset: -2px;
+}
+
+.card-add-option-border {
+  border-color: var(--color-stone-400);
+}
+
+.card-input-border {
+  border-color: var(--color-stone-900);
+}
+
+.card-slider-accent {
+  accent-color: var(--color-sky-700);
+}
+
+.card-average-marker-bg {
+  background-color: var(--color-sky-800);
+}
+
+.card-dragging-shadow {
+  box-shadow: 0 10px 24px
+    color-mix(in oklab, var(--color-stone-900) 22%, transparent);
+}
