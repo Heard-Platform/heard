@@ -160,6 +160,21 @@ export const describeStatementResponders = (
 ): string =>
   formatAnsweredCount(getStatementVoteShares(voteCounts).voteCount);
 
+export const describePickerYourPicks = (
+  card: EventPickerCard,
+  yourPickedOptionIds?: string[],
+): string | undefined => {
+  if (!yourPickedOptionIds) return undefined;
+  const pickedOptions = card.options.filter((option) =>
+    yourPickedOptionIds.includes(option.id),
+  );
+  if (pickedOptions.length === 0) return undefined;
+  if (pickedOptions.length === 1) {
+    return `You picked ${pickedOptions[0].label}`;
+  }
+  return `You picked ${pickedOptions.length}`;
+};
+
 const toPercent = (part: number, whole: number): number =>
   whole === 0 ? 0 : Math.round((part / whole) * 100);
 

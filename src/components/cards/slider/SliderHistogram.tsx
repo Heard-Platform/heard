@@ -1,3 +1,5 @@
+import { motion } from "motion/react";
+import { GROW_TRANSITION } from "../shared/GrowingFill";
 import {
   SLIDER_VALUES,
   formatSliderAverage,
@@ -77,12 +79,12 @@ export function SliderHistogram({
         className={`relative flex items-end ${sizes.histogram} ${sizes.barGap}`}
       >
         {SLIDER_VALUES.map((value) => (
-          <div
+          <motion.div
             key={value}
-            className={`flex-1 transition-[height] duration-700 ${sizes.bar} ${value === yourValue ? "dark-bg" : "card-results-fill"}`}
-            style={{
-              height: `${barHeightPercentByValue[value]}%`,
-            }}
+            className={`flex-1 ${sizes.bar} ${value === yourValue ? "card-primary-bg" : "card-neutral-fill"}`}
+            initial={{ height: 0 }}
+            animate={{ height: `${barHeightPercentByValue[value]}%` }}
+            transition={GROW_TRANSITION}
           />
         ))}
         {summary.answerCount > 0 && (
@@ -91,7 +93,7 @@ export function SliderHistogram({
             style={{ left: `${averagePositionPercent}%` }}
           >
             <span
-              className={`card-results-strong-text absolute left-1/2 -translate-x-1/2 whitespace-nowrap font-bold ${sizes.averageLabel}`}
+              className={`dark-text absolute left-1/2 -translate-x-1/2 whitespace-nowrap font-bold ${sizes.averageLabel}`}
             >
               avg {roundedAverage}
             </span>
@@ -102,7 +104,7 @@ export function SliderHistogram({
         {SLIDER_VALUES.map((value) => (
           <span
             key={value}
-            className={`flex-1 text-center tabular-nums ${sizes.valueLabel} ${value === yourValue ? "dark-text font-extrabold" : "secondary-text font-medium"}`}
+            className={`flex-1 text-center tabular-nums ${sizes.valueLabel} ${value === yourValue ? "card-primary-text font-extrabold" : "secondary-text font-medium"}`}
           >
             {value}
           </span>

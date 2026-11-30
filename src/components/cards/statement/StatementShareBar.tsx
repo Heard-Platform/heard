@@ -1,3 +1,5 @@
+import { motion } from "motion/react";
+import { GROW_TRANSITION } from "../shared/GrowingFill";
 import { getStatementVoteShares } from "../../../utils/card-results";
 import type {
   EventCardResultsSurface,
@@ -50,17 +52,17 @@ export function StatementShareBar({
   return (
     <>
       <div className={`flex overflow-hidden ${sizes.bar}`}>
-        <div
-          className="agree-bg transition-[width] duration-700"
-          style={{ width: `${voteShares.agreePercent}%` }}
+        <VoteShareSegment
+          className="agree-bg"
+          sharePercent={voteShares.agreePercent}
         />
-        <div
-          className="pass-tint-bg transition-[width] duration-700"
-          style={{ width: `${voteShares.passPercent}%` }}
+        <VoteShareSegment
+          className="card-neutral-fill"
+          sharePercent={voteShares.passPercent}
         />
-        <div
-          className="disagree-bg transition-[width] duration-700"
-          style={{ width: `${voteShares.disagreePercent}%` }}
+        <VoteShareSegment
+          className="disagree-bg"
+          sharePercent={voteShares.disagreePercent}
         />
       </div>
       <div className={`flex justify-between ${sizes.labels}`}>
@@ -84,6 +86,25 @@ export function StatementShareBar({
         />
       </div>
     </>
+  );
+}
+
+interface VoteShareSegmentProps {
+  className: string;
+  sharePercent: number;
+}
+
+function VoteShareSegment({
+  className,
+  sharePercent,
+}: VoteShareSegmentProps) {
+  return (
+    <motion.div
+      className={className}
+      initial={{ width: 0 }}
+      animate={{ width: `${sharePercent}%` }}
+      transition={GROW_TRANSITION}
+    />
   );
 }
 

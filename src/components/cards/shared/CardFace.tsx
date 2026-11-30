@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { MotionConfig } from "motion/react";
 import { AuthorLine } from "./AuthorLine";
 import type { EventCard, EventCardMode } from "../../../types";
 import "./cards.css";
@@ -37,10 +38,12 @@ interface CardFaceProps {
 export function CardFace({ card, mode, children }: CardFaceProps) {
   const sizes = SIZES_BY_MODE[mode];
   return (
-    <article className={`dark-text ${sizes.face}`}>
-      <AuthorLine author={card.author} mode={mode} />
-      <p className={sizes.prompt}>{card.text}</p>
-      {children}
-    </article>
+    <MotionConfig reducedMotion="user">
+      <article className={`dark-text ${sizes.face}`}>
+        <AuthorLine author={card.author} mode={mode} />
+        <p className={sizes.prompt}>{card.text}</p>
+        {children}
+      </article>
+    </MotionConfig>
   );
 }

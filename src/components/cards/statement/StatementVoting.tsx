@@ -1,6 +1,12 @@
+import { useState } from "react";
 import { VoteButtonRow } from "../../VoteButton";
-import { VotingLayout } from "../shared/VotingLayout";
-import type { EventStatementCard } from "../../../types";
+import { ActionHint, VotingLayout } from "../shared/VotingLayout";
+import { StatementShareBar, VOTE_LABELS } from "./StatementShareBar";
+import { describeStatementResponders } from "../../../utils/card-results";
+import type {
+  EventStatementCard,
+  SimpleVoteType,
+} from "../../../types";
 
 interface StatementVotingProps {
   card: EventStatementCard;
@@ -17,17 +23,58 @@ export function StatementVoting({
   onDisagree,
   onPass,
 }: StatementVotingProps) {
+  const [yourVote, setYourVote] = useState<SimpleVoteType | null>(
+    null,
+  );
+
+  const handleAgree = () => {
+    setYourVote("agree");
+    onAgree();
+  };
+
+  const handleDisagree = () => {
+    setYourVote("disagree");
+    onDisagree();
+  };
+
+  const handlePass = () => {
+    setYourVote("pass");
+    onPass();
+  };
+
   return (
     <VotingLayout
       card={card}
       cardsBehindCount={cardsBehindCount}
       actions={
-        <VoteButtonRow
-          onAgree={onAgree}
-          onDisagree={onDisagree}
-          onPass={onPass}
-        />
+        yourVote === null ? (
+          <VoteButtonRow
+            onAgree={handleAgree}
+            onDisagree={handleDisagree}
+            onPass={handlePass}
+          />
+        ) : (
+          <ActionHint>{describeYourVote(card, yourVote)}</ActionHint>
+        )
       }
-    />
+    >
+      {yourVote !== null && (
+        <>
+          <div className="flex-1" />
+          <StatementShareBar
+            voteCounts={card.voteCounts}
+            surface="results"
+          />
+        </>
+      )}
+    </VotingLayout>
   );
 }
+
+const describeYourVote = (
+  card: EventStatementCard,
+  yourVote: SimpleVoteType,
+): string => {
+  const responders = describeStatementResponders(card.voteCounts);
+  return `You: ${VOTE_LABELS[yourVote]} · ${responders}`;
+};

@@ -1,3 +1,4 @@
+import { GrowingFill } from "../shared/GrowingFill";
 import {
   getRankerStandings,
   type RankerStanding,
@@ -80,17 +81,13 @@ function StandingRow({
   yourPlace,
   sizes,
 }: StandingRowProps) {
-  const fillClassName =
-    place === 1 && standing.scorePercent > 0
-      ? "card-results-leading-fill"
-      : "card-results-fill";
   return (
     <li
-      className={`card-track-bg relative flex items-center overflow-hidden font-semibold ${sizes.row}`}
+      className={`card-option-bg card-option-border relative flex items-center overflow-hidden border-2 font-semibold ${sizes.row}`}
     >
-      <div
-        className={`absolute inset-y-0 left-0 transition-[width] duration-700 ease-out ${fillClassName}`}
-        style={{ width: `${standing.scorePercent}%` }}
+      <GrowingFill
+        sharePercent={standing.scorePercent}
+        className="card-results-fill"
       />
       <span
         className={`relative text-center font-extrabold tabular-nums ${sizes.place}`}

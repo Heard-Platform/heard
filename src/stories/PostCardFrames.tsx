@@ -105,10 +105,11 @@ function AnswerablePostCard({
   startingCard,
 }: AnswerablePostCardProps) {
   const [card, setCard] = useState(startingCard);
-  const [yourAnswer, setYourAnswer] = useState<EventCardAnswer>();
+  const [hasAnswered, setHasAnswered] = useState(false);
+  const [voteRound, setVoteRound] = useState(0);
 
-  const handleAnswer = (answer: EventCardAnswer) => {
-    setYourAnswer(answer);
+  const handleAnswer = () => {
+    setHasAnswered(true);
   };
 
   const handleAddOption = (label: string) => {
@@ -122,31 +123,24 @@ function AnswerablePostCard({
   };
 
   const handleVoteAgain = () => {
-    setYourAnswer(undefined);
+    setHasAnswered(false);
+    setVoteRound(voteRound + 1);
   };
 
   return (
     <div className="flex flex-col items-start gap-2">
       <PhoneFrame>
-        <div className="h-full p-4">
-          {yourAnswer ? (
-            <PostCard
-              mode="results"
-              card={card}
-              yourAnswer={yourAnswer}
-            />
-          ) : (
-            <PostCard
-              mode="voting"
-              card={card}
-              cardsBehindCount={CARDS_BEHIND}
-              onAnswer={handleAnswer}
-              onAddOption={handleAddOption}
-            />
-          )}
+        <div key={voteRound} className="h-full p-4">
+          <PostCard
+            mode="voting"
+            card={card}
+            cardsBehindCount={CARDS_BEHIND}
+            onAnswer={handleAnswer}
+            onAddOption={handleAddOption}
+          />
         </div>
       </PhoneFrame>
-      {yourAnswer && (
+      {hasAnswered && (
         <Button variant="outline" size="sm" onClick={handleVoteAgain}>
           Vote again
         </Button>

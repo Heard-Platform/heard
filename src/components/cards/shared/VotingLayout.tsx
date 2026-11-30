@@ -51,7 +51,7 @@ export function LockInButton({
       type="button"
       disabled={isDisabled}
       onClick={onLockIn}
-      className="dark-bg normal-text h-14 w-full cursor-pointer rounded-2xl text-base font-bold disabled:cursor-default disabled:opacity-40"
+      className="card-primary-bg normal-text h-14 w-full cursor-pointer rounded-2xl text-base font-bold disabled:cursor-default disabled:opacity-40"
     >
       {label}
     </button>

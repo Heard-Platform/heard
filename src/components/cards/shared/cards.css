@@ -1,54 +1,81 @@
+:root {
+  --card-ink: #1e1c19;
+  --card-primary: #2b5fd0;
+  --card-option: #f7f3ec;
+  --card-option-line: #eae3d6;
+  --card-neutral: #d9d1c2;
+}
+
 .card-shadow {
   box-shadow: 0 6px 20px
-    color-mix(in oklab, var(--color-stone-900) 10%, transparent);
+    color-mix(in oklab, var(--card-ink) 10%, transparent);
 }
 
 .card-stack-near-bg {
-  background-color: var(--color-stone-200);
+  background-color: #ebe4d7;
 }
 
 .card-stack-far-bg {
-  background-color: var(--color-stone-300);
+  background-color: #e2dacb;
 }
 
-.card-track-bg {
-  background-color: var(--color-stone-100);
+.card-option-bg {
+  background-color: var(--card-option);
+}
+
+.card-option-border {
+  border-color: var(--card-option-line);
 }
 
 .card-results-fill {
-  background-color: var(--color-sky-200);
+  background-color: color-mix(
+    in oklab,
+    var(--card-ink) 8%,
+    transparent
+  );
 }
 
-.card-results-leading-fill {
-  background-color: var(--color-sky-300);
+.card-neutral-fill {
+  background-color: var(--card-neutral);
 }
 
-.card-results-strong-text {
-  color: var(--color-sky-800);
+.card-your-answer-fill {
+  background-color: color-mix(
+    in oklab,
+    var(--card-primary) 24%,
+    transparent
+  );
 }
 
-.card-your-answer-outline {
-  outline: 2px solid var(--color-stone-900);
-  outline-offset: -2px;
+.card-your-answer-border {
+  border-color: var(--card-primary);
+}
+
+.card-primary-bg {
+  background-color: var(--card-primary);
+}
+
+.card-primary-text {
+  color: var(--card-primary);
 }
 
 .card-add-option-border {
-  border-color: var(--color-stone-400);
+  border-color: #b9b0a1;
 }
 
 .card-input-border {
-  border-color: var(--color-stone-900);
+  border-color: var(--card-ink);
 }
 
 .card-slider-accent {
-  accent-color: var(--color-sky-700);
+  accent-color: var(--card-primary);
 }
 
 .card-average-marker-bg {
-  background-color: var(--color-sky-800);
+  background-color: var(--card-ink);
 }
 
 .card-dragging-shadow {
   box-shadow: 0 10px 24px
-    color-mix(in oklab, var(--color-stone-900) 22%, transparent);
+    color-mix(in oklab, var(--card-ink) 22%, transparent);
 }

@@ -1,3 +1,5 @@
+import { motion } from "motion/react";
+import { GROW_TRANSITION, GrowingFill } from "../shared/GrowingFill";
 import {
   getPickerOptionShares,
   type PickerOptionShare,
@@ -105,16 +107,19 @@ interface ShareRowProps {
 }
 
 function ShareRow({ optionShare, sizes, isYourPick }: ShareRowProps) {
-  const fillClassName = optionShare.isLeading
-    ? "card-results-leading-fill"
+  const borderClassName = isYourPick
+    ? "card-your-answer-border border-2"
+    : "card-option-border border-2";
+  const fillClassName = isYourPick
+    ? "card-your-answer-fill"
     : "card-results-fill";
   return (
     <div
-      className={`card-track-bg relative flex items-center gap-2 overflow-hidden font-semibold ${sizes.row} ${isYourPick ? "card-your-answer-outline" : ""}`}
+      className={`card-option-bg relative flex items-center gap-2 overflow-hidden font-semibold ${sizes.row} ${borderClassName}`}
     >
-      <div
-        className={`absolute inset-y-0 left-0 transition-[width] duration-700 ease-out ${fillClassName}`}
-        style={{ width: `${optionShare.pickPercent}%` }}
+      <GrowingFill
+        sharePercent={optionShare.pickPercent}
+        className={fillClassName}
       />
       <span className="relative min-w-0 flex-1 truncate">
         {optionShare.label}
@@ -154,16 +159,22 @@ function ShareCloud({
           optionShare.pickPercent,
           leadingPickPercent,
         );
-        const fillClassName = optionShare.isLeading
-          ? "card-results-leading-fill card-results-strong-text"
-          : "card-results-fill";
+        const pickClassName = isYourPick(optionShare.id)
+          ? "card-your-answer-fill card-your-answer-border border-2"
+          : "card-results-fill card-option-border border-2";
+        const weightClassName = optionShare.isLeading
+          ? "font-extrabold"
+          : "font-semibold";
         return (
-          <span
+          <motion.span
             key={optionShare.id}
-            className={`rounded-full font-bold leading-tight ${fillClassName} ${sizes.cloudPillsByTier[tier]} ${isYourPick(optionShare.id) ? "card-your-answer-outline" : ""}`}
+            initial={{ opacity: 0, scale: 0.6 }}
+            animate={{ opacity: 1, scale: 1 }}
+            transition={GROW_TRANSITION}
+            className={`rounded-full leading-tight ${pickClassName} ${weightClassName} ${sizes.cloudPillsByTier[tier]}`}
           >
             {optionShare.label}
-          </span>
+          </motion.span>
         );
       })}
     </div>
