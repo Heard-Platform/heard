@@ -19,13 +19,24 @@ export interface VoteShares {
 }
 
 export function getVoteShares(statement: Statement): VoteShares {
-  const agrees = statement.agrees;
-  const total = agrees + statement.disagrees + statement.passes;
+  return getVoteSharesFromCounts(
+    statement.agrees,
+    statement.disagrees,
+    statement.passes,
+  );
+}
+
+export function getVoteSharesFromCounts(
+  agrees: number,
+  disagrees: number,
+  passes: number,
+): VoteShares {
+  const total = agrees + disagrees + passes;
   if (total === 0) return { agree: 0, disagree: 0, pass: 0, total };
   return {
     agree: (agrees / total) * 100,
-    disagree: (statement.disagrees / total) * 100,
-    pass: (statement.passes / total) * 100,
+    disagree: (disagrees / total) * 100,
+    pass: (passes / total) * 100,
     total,
   };
 }

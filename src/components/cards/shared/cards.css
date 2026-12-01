@@ -1,0 +1,161 @@
+:root {
+  --card-ink: #1e1c19;
+  --card-primary: #2b5fd0;
+  --card-option: #f7f3ec;
+  --card-option-line: #eae3d6;
+  --card-neutral: #d9d1c2;
+  --card-disagree: #c4501e;
+}
+
+.card-shadow {
+  box-shadow: 0 6px 20px
+    color-mix(in oklab, var(--card-ink) 10%, transparent);
+}
+
+.card-stack-near-bg {
+  background-color: #ebe4d7;
+}
+
+.card-stack-far-bg {
+  background-color: #e2dacb;
+}
+
+.card-option-bg {
+  background-color: var(--card-option);
+}
+
+.card-option-border {
+  border-color: var(--card-option-line);
+}
+
+.card-results-fill {
+  background-color: color-mix(
+    in oklab,
+    var(--card-ink) 8%,
+    transparent
+  );
+}
+
+.card-neutral-fill {
+  background-color: var(--card-neutral);
+}
+
+.card-your-answer-fill {
+  background-color: color-mix(
+    in oklab,
+    var(--card-primary) 24%,
+    transparent
+  );
+}
+
+.card-your-answer-border {
+  border-color: var(--card-primary);
+}
+
+.card-primary-solid-bg {
+  background-color: var(--card-primary);
+  color: var(--color-white);
+}
+
+.card-primary-solid-bg:hover {
+  background-color: #1e4aa8;
+}
+
+.card-agree-fill {
+  background-color: var(--card-primary);
+}
+
+.card-disagree-fill {
+  background-color: var(--card-disagree);
+}
+
+.card-agree-text {
+  color: var(--card-primary);
+}
+
+.card-disagree-text {
+  color: #a33f14;
+}
+
+.card-agree-solid-bg {
+  background-color: var(--card-primary);
+  color: var(--color-white);
+}
+
+.card-agree-solid-bg:hover {
+  background-color: #1e4aa8;
+}
+
+.card-disagree-solid-bg {
+  background-color: var(--card-disagree);
+  color: var(--color-white);
+}
+
+.card-disagree-solid-bg:hover {
+  background-color: #a33f14;
+}
+
+.card-pass-border {
+  border-color: var(--card-neutral);
+}
+
+.card-primary-bg {
+  background-color: var(--card-primary);
+}
+
+.card-primary-text {
+  color: var(--card-primary);
+}
+
+.card-add-option-border {
+  border-color: #b9b0a1;
+}
+
+.card-slider [data-slot="slider-track"] {
+  background-color: var(--card-neutral);
+}
+
+.card-slider [data-slot="slider-range"] {
+  background-color: var(--card-primary);
+}
+
+.card-slider [data-slot="slider-thumb"] {
+  width: 1.75rem;
+  height: 1.75rem;
+  border-color: var(--card-primary);
+}
+
+.card-average-marker-bg {
+  background-color: var(--card-ink);
+}
+
+.card-dragging-shadow {
+  box-shadow: 0 10px 24px
+    color-mix(in oklab, var(--card-ink) 22%, transparent);
+}
+
+.card-segmented-track-bg {
+  background-color: var(--card-option);
+}
+
+.card-segment-selected {
+  background-color: var(--color-white);
+  color: var(--card-ink);
+  box-shadow: 0 1px 3px
+    color-mix(in oklab, var(--card-ink) 18%, transparent);
+}
+
+.card-segment-unselected,
+.card-segment-unselected:hover {
+  background-color: transparent;
+}
+
+.card-choice-selected {
+  background-color: color-mix(
+    in oklab,
+    var(--card-primary) 12%,
+    var(--color-white)
+  );
+  border-color: var(--card-primary);
+  color: #1e4aa8;
+}

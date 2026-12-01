@@ -1,6 +1,8 @@
 import { AvatarAnimal } from "../utils/constants/avatars";
 import type { FeedbackStatement, FeedbackStatementKey } from "../utils/constants/feedback-statements";
 
+export * from "./cards";
+
 export type Phase =
   | "lobby"
   | "round1"

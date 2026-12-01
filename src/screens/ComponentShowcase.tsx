@@ -89,6 +89,12 @@ import { EventDisplayStory } from "../stories/EventDisplay.story";
 import { EventSupportViewStory } from "../stories/EventSupportView.story";
 import { EventApprovalStory } from "../stories/EventApproval.story";
 import { EventReportStory } from "../stories/EventReport.story";
+import { StatementPostCardStory } from "../stories/StatementPostCard.story";
+import { PickerPostCardStory } from "../stories/PickerPostCard.story";
+import { RankerPostCardStory } from "../stories/RankerPostCard.story";
+import { SliderPostCardStory } from "../stories/SliderPostCard.story";
+import { MakerSheetStory } from "../stories/MakerSheet.story";
+import { ProfilePicStory } from "../stories/ProfilePic.story";
 
 interface ComponentShowcaseProps {
   onExit: () => void;
@@ -236,6 +242,12 @@ export function ComponentShowcase({ onExit }: ComponentShowcaseProps) {
                 <TabsTrigger value="event-approval">Event Approval</TabsTrigger>
                 <TabsTrigger value="event-support-view">Event Support View</TabsTrigger>
                 <TabsTrigger value="event-report">Event Report</TabsTrigger>
+                <TabsTrigger value="statement-post-card">Statement Post Card</TabsTrigger>
+                <TabsTrigger value="picker-post-card">Picker Post Card</TabsTrigger>
+                <TabsTrigger value="ranker-post-card">Ranker Post Card</TabsTrigger>
+                <TabsTrigger value="slider-post-card">Slider Post Card</TabsTrigger>
+                <TabsTrigger value="maker-sheet">Maker Sheet</TabsTrigger>
+                <TabsTrigger value="profile-pic">Profile Pic</TabsTrigger>
               </TabsList>
 
               <TabsContent value="results-cards">
@@ -498,6 +510,24 @@ export function ComponentShowcase({ onExit }: ComponentShowcaseProps) {
               </TabsContent>
               <TabsContent value="event-report">
                 <EventReportStory />
+              </TabsContent>
+              <TabsContent value="statement-post-card">
+                <StatementPostCardStory />
+              </TabsContent>
+              <TabsContent value="picker-post-card">
+                <PickerPostCardStory />
+              </TabsContent>
+              <TabsContent value="ranker-post-card">
+                <RankerPostCardStory />
+              </TabsContent>
+              <TabsContent value="slider-post-card">
+                <SliderPostCardStory />
+              </TabsContent>
+              <TabsContent value="maker-sheet">
+                <MakerSheetStory />
+              </TabsContent>
+              <TabsContent value="profile-pic">
+                <ProfilePicStory />
               </TabsContent>
             </Tabs>
           </div>

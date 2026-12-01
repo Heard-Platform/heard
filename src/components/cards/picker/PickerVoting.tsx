@@ -1,0 +1,237 @@
+import { useState } from "react";
+import { AddOptionField } from "./AddOptionField";
+import { GrowingFill } from "../shared/GrowingFill";
+import {
+  ActionHint,
+  LockInButton,
+  VotingLayout,
+} from "../shared/VotingLayout";
+import {
+  describePickerResponders,
+  describePickerYourPicks,
+  getPickerOptionShares,
+  type PickerOptionShare,
+} from "../../../utils/card-results";
+import type {
+  EventPickerCard,
+  EventPickerLayout,
+} from "../../../types";
+
+const OPTIONS_CLASSES_BY_LAYOUT: Record<
+  EventPickerLayout,
+  string
+> = {
+  list: "flex flex-col gap-2",
+  cloud: "flex flex-wrap gap-2",
+};
+
+const OPTION_SHAPE_CLASSES_BY_LAYOUT: Record<
+  EventPickerLayout,
+  string
+> = {
+  list: "flex h-[42px] shrink-0 rounded-xl px-3 text-left",
+  cloud: "inline-flex h-10 rounded-full px-4",
+};
+
+interface PickerVotingProps {
+  card: EventPickerCard;
+  cardsBehindCount: number;
+  onAnswer: (optionIds: string[]) => void;
+  onAddOption: (label: string) => void;
+}
+
+export function PickerVoting({
+  card,
+  cardsBehindCount,
+  onAnswer,
+  onAddOption,
+}: PickerVotingProps) {
+  const [pickedOptionIds, setPickedOptionIds] = useState<string[]>(
+    [],
+  );
+  const [isRevealed, setIsRevealed] = useState(false);
+  const optionShares = getPickerOptionShares(card);
+  const isPickLimitReached =
+    card.maximumPicks !== undefined &&
+    pickedOptionIds.length >= card.maximumPicks;
+
+  const submitPicks = (optionIds: string[]) => {
+    setPickedOptionIds(optionIds);
+    setIsRevealed(true);
+    onAnswer(optionIds);
+  };
+
+  const handleTapOption = (optionId: string) => {
+    if (card.selection === "one") {
+      submitPicks([optionId]);
+      return;
+    }
+    setPickedOptionIds(togglePick(pickedOptionIds, optionId));
+  };
+
+  const handleLockIn = () => {
+    submitPicks(pickedOptionIds);
+  };
+
+  const isOptionDisabled = (optionId: string): boolean =>
+    isPickLimitReached && !pickedOptionIds.includes(optionId);
+
+  return (
+    <VotingLayout
+      card={card}
+      cardsBehindCount={cardsBehindCount}
+      actions={
+        <PickerActions
+          card={card}
+          pickedOptionIds={pickedOptionIds}
+          isRevealed={isRevealed}
+          onLockIn={handleLockIn}
+        />
+      }
+    >
+      {card.selection === "any" && (
+        <p className="secondary-text -mt-1 text-[13px] font-medium">
+          {describePickRule(card)}
+        </p>
+      )}
+      <div
+        className={`-mx-1 min-h-0 overflow-y-auto px-1 ${OPTIONS_CLASSES_BY_LAYOUT[card.layout]}`}
+      >
+        {optionShares.map((optionShare) => (
+          <OptionButton
+            key={optionShare.id}
+            optionShare={optionShare}
+            layout={card.layout}
+            isPicked={pickedOptionIds.includes(optionShare.id)}
+            isRevealed={isRevealed}
+            isDisabled={isOptionDisabled(optionShare.id)}
+            onTap={handleTapOption}
+          />
+        ))}
+      </div>
+      {!isRevealed && <AddOptionField onAddOption={onAddOption} />}
+    </VotingLayout>
+  );
+}
+
+interface PickerActionsProps {
+  card: EventPickerCard;
+  pickedOptionIds: string[];
+  isRevealed: boolean;
+  onLockIn: () => void;
+}
+
+function PickerActions({
+  card,
+  pickedOptionIds,
+  isRevealed,
+  onLockIn,
+}: PickerActionsProps) {
+  if (isRevealed) {
+    return (
+      <ActionHint>
+        {describeYourAnswer(card, pickedOptionIds)}
+      </ActionHint>
+    );
+  }
+  if (card.selection === "one") {
+    return <ActionHint>Tap one, or add your own</ActionHint>;
+  }
+  if (card.selection === "any") {
+    return (
+      <LockInButton
+        label={describeLockIn(card, pickedOptionIds.length)}
+        isDisabled={pickedOptionIds.length === 0}
+        onLockIn={onLockIn}
+      />
+    );
+  }
+}
+
+interface OptionButtonProps {
+  optionShare: PickerOptionShare;
+  layout: EventPickerLayout;
+  isPicked: boolean;
+  isRevealed: boolean;
+  isDisabled: boolean;
+  onTap: (optionId: string) => void;
+}
+
+function OptionButton({
+  optionShare,
+  layout,
+  isPicked,
+  isRevealed,
+  isDisabled,
+  onTap,
+}: OptionButtonProps) {
+  const shapeClassName = OPTION_SHAPE_CLASSES_BY_LAYOUT[layout];
+  const borderClassName = isPicked
+    ? "card-your-answer-border"
+    : "card-option-border";
+  const dimClassName = isDisabled && !isRevealed ? "opacity-40" : "";
+  const fillClassName = isPicked
+    ? "card-your-answer-fill"
+    : "card-results-fill";
+
+  return (
+    <button
+      type="button"
+      disabled={isDisabled || isRevealed}
+      aria-pressed={isPicked}
+      onClick={() => onTap(optionShare.id)}
+      className={`card-option-bg relative cursor-pointer items-center gap-2 overflow-hidden border-2 text-[15px] font-semibold transition-colors disabled:cursor-default ${shapeClassName} ${borderClassName} ${dimClassName}`}
+    >
+      {isRevealed && (
+        <GrowingFill
+          edge="left"
+          sharePercent={optionShare.pickPercent}
+          className={fillClassName}
+        />
+      )}
+      <span className="relative min-w-0 flex-1 truncate">
+        {optionShare.label}
+      </span>
+      {isRevealed && (
+        <span className="relative tabular-nums">
+          {optionShare.pickPercent}%
+        </span>
+      )}
+    </button>
+  );
+}
+
+const togglePick = (
+  pickedOptionIds: string[],
+  optionId: string,
+): string[] => {
+  if (pickedOptionIds.includes(optionId)) {
+    return pickedOptionIds.filter(
+      (pickedOptionId) => pickedOptionId !== optionId,
+    );
+  }
+  return [...pickedOptionIds, optionId];
+};
+
+const describePickRule = (card: EventPickerCard): string =>
+  card.maximumPicks === undefined
+    ? "Pick as many as you like"
+    : `Pick up to ${card.maximumPicks}`;
+
+const describeLockIn = (
+  card: EventPickerCard,
+  pickCount: number,
+): string => {
+  if (pickCount === 0) return "Lock it in";
+  if (card.maximumPicks === undefined) return `Lock in ${pickCount}`;
+  return `Lock in ${pickCount} of ${card.maximumPicks}`;
+};
+
+const describeYourAnswer = (
+  card: EventPickerCard,
+  pickedOptionIds: string[],
+): string => {
+  const responders = describePickerResponders(card);
+  const yourPicks = describePickerYourPicks(card, pickedOptionIds);
+  return yourPicks ? `${yourPicks} · ${responders}` : responders;
+};

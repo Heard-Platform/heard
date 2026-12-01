@@ -24,6 +24,14 @@ Write the clear, complete version the first time, not the quick one: clear names
 
 Favor the version a reader understands at a glance over a compact trick. If one expression does two jobs (a filter that drops two different things at once, a ternary that both picks and builds), split it into named steps. Example: in a multi-select toggle, first drop the opt-out answer, then add or remove the tapped option, rather than doing both in one filter.
 
+## No default branch
+
+When branching on a union (a card type, a mode), every case gets its own explicit `if`. Never let the last case fall through as the final `return` by default, only do so if it's ACTUALLY intentionally the default.
+
+## User-facing strings
+
+Every new string people see goes in the i18n files, in both `src/i18n/locales/en/` and `src/i18n/locales/es/`, never hardcoded in a component or util. Group them in a namespace per feature (`cardMaker.json`) registered in `src/i18n/resources.ts`, and read them with `useTranslation`. Utils return a translation key, not the text, so components do the translating.
+
 ## Colors
 
 Every color comes from a semantic class in `src/semantic_classes.css`, never a raw Tailwind color (`text-white`, `text-foreground`, `bg-slate-100`). Name classes for what the color means, not where it's used or how it looks. Note `normal-text` is white (text on colored buttons); dark text on a light card is `dark-text`, muted text is `secondary-text`.
