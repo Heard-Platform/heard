@@ -24,6 +24,61 @@ export const QUESTION_MAX_LENGTH_BY_TYPE: Record<
   ranker: CARD_QUESTION_MAX_LENGTH,
 };
 
+const STATEMENT_PLACEHOLDER_KEYS = [
+  "statementPlaceholder1",
+  "statementPlaceholder2",
+  "statementPlaceholder3",
+  "statementPlaceholder4",
+  "statementPlaceholder5",
+  "statementPlaceholder6",
+  "statementPlaceholder7",
+  "statementPlaceholder8",
+  "statementPlaceholder9",
+  "statementPlaceholder10",
+] as const;
+
+const PICKER_PLACEHOLDER_KEYS = [
+  "pickerPlaceholder1",
+  "pickerPlaceholder2",
+  "pickerPlaceholder3",
+  "pickerPlaceholder4",
+  "pickerPlaceholder5",
+] as const;
+
+const SLIDER_PLACEHOLDER_KEYS = [
+  "sliderPlaceholder1",
+  "sliderPlaceholder2",
+  "sliderPlaceholder3",
+  "sliderPlaceholder4",
+  "sliderPlaceholder5",
+] as const;
+
+const RANKER_PLACEHOLDER_KEYS = [
+  "rankerPlaceholder1",
+  "rankerPlaceholder2",
+  "rankerPlaceholder3",
+  "rankerPlaceholder4",
+  "rankerPlaceholder5",
+] as const;
+
+export interface QuestionPlaceholderKeys {
+  statement: (typeof STATEMENT_PLACEHOLDER_KEYS)[number];
+  picker: (typeof PICKER_PLACEHOLDER_KEYS)[number];
+  slider: (typeof SLIDER_PLACEHOLDER_KEYS)[number];
+  ranker: (typeof RANKER_PLACEHOLDER_KEYS)[number];
+}
+
+const pickRandomKey = <Key extends string>(keys: readonly Key[]): Key =>
+  keys[_.random(keys.length - 1)];
+
+export const pickQuestionPlaceholderKeys =
+  (): QuestionPlaceholderKeys => ({
+    statement: pickRandomKey(STATEMENT_PLACEHOLDER_KEYS),
+    picker: pickRandomKey(PICKER_PLACEHOLDER_KEYS),
+    slider: pickRandomKey(SLIDER_PLACEHOLDER_KEYS),
+    ranker: pickRandomKey(RANKER_PLACEHOLDER_KEYS),
+  });
+
 export interface MakerOption {
   id: string;
   label: string;

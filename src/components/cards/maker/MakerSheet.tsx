@@ -1,5 +1,4 @@
 import { useState } from "react";
-import _ from "lodash";
 import { useTranslation } from "react-i18next";
 import { motion } from "motion/react";
 import { X } from "lucide-react";
@@ -13,21 +12,9 @@ import { MakerForm } from "./MakerForm";
 import {
   buildNewEventCard,
   createEmptyCardDraft,
+  pickQuestionPlaceholderKeys,
 } from "../../../utils/card-maker";
 import type { NewEventCard } from "../../../types";
-
-const STATEMENT_PLACEHOLDER_KEYS = [
-  "statementPlaceholder1",
-  "statementPlaceholder2",
-  "statementPlaceholder3",
-  "statementPlaceholder4",
-  "statementPlaceholder5",
-  "statementPlaceholder6",
-  "statementPlaceholder7",
-  "statementPlaceholder8",
-  "statementPlaceholder9",
-  "statementPlaceholder10",
-] as const;
 
 const SHEET_CLASS_NAME =
   "normal-bg dark-text rounded-t-3xl border-none data-[vaul-drawer-direction=bottom]:max-h-[96dvh]";
@@ -52,13 +39,12 @@ export function MakerSheet({
     lowLabel: t("sliderLowDefault"),
     highLabel: t("sliderHighDefault"),
   };
-  const pickStatementPlaceholderIndex = () =>
-    _.random(STATEMENT_PLACEHOLDER_KEYS.length - 1);
   const [draft, setDraft] = useState(() =>
     createEmptyCardDraft(defaultSliderLabels),
   );
-  const [statementPlaceholderIndex, setStatementPlaceholderIndex] =
-    useState(pickStatementPlaceholderIndex);
+  const [placeholderKeys, setPlaceholderKeys] = useState(
+    pickQuestionPlaceholderKeys,
+  );
   const [isPosting, setIsPosting] = useState(false);
 
   const handleOpenChange = (isNowOpen: boolean) => {
@@ -74,7 +60,7 @@ export function MakerSheet({
       setIsPosting(false);
     }
     setDraft(createEmptyCardDraft(defaultSliderLabels));
-    setStatementPlaceholderIndex(pickStatementPlaceholderIndex());
+    setPlaceholderKeys(pickQuestionPlaceholderKeys());
     onClose();
   };
 
@@ -98,9 +84,7 @@ export function MakerSheet({
           </div>
           <MakerForm
             draft={draft}
-            statementPlaceholder={
-              t(STATEMENT_PLACEHOLDER_KEYS[statementPlaceholderIndex])
-            }
+            questionPlaceholder={t(placeholderKeys[draft.type])}
             isPosting={isPosting}
             onDraftChange={setDraft}
             onPost={handlePost}

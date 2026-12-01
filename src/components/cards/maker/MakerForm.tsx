@@ -35,7 +35,7 @@ const POST_BUTTON_CLASS_NAME =
 
 interface MakerFormProps {
   draft: CardDraft;
-  statementPlaceholder: string;
+  questionPlaceholder: string;
   isPosting: boolean;
   onDraftChange: (draft: CardDraft) => void;
   onPost: () => void;
@@ -43,7 +43,7 @@ interface MakerFormProps {
 
 export function MakerForm({
   draft,
-  statementPlaceholder,
+  questionPlaceholder,
   isPosting,
   onDraftChange,
   onPost,
@@ -53,10 +53,6 @@ export function MakerForm({
   const problemMessageKey =
     getCardDraftProblemMessageKey(draftProblem);
   const isPostDisabled = draftProblem !== null || isPosting;
-  const questionPlaceholder =
-    draft.type === "statement"
-      ? statementPlaceholder
-      : t(`questionPlaceholder.${draft.type}`);
   const selectionChoices: MakerChoice<EventPickerSelection>[] = [
     { value: "one", label: t("selectionOne") },
     { value: "any", label: t("selectionAny") },

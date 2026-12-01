@@ -121,7 +121,7 @@ function EditableMakerForm({ storyCase }: { storyCase: MakerStoryCase }) {
       <div className="normal-bg flex h-full flex-col px-5 py-4">
         <MakerForm
           draft={draft}
-          statementPlaceholder="Public transit should be free."
+          questionPlaceholder="A hot dog is a sandwich."
           isPosting={storyCase.isPosting ?? false}
           onDraftChange={setDraft}
           onPost={() => {}}
