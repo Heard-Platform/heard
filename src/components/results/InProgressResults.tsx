@@ -185,11 +185,11 @@ export function InProgressResults({
               >
                 {totalVotes === 0
                   ? "🎯 Waiting for votes to roll in..."
-                  : totalVotes < 5
+                  : totalVotes < 100
                     ? "🔥 The race is heating up!"
-                    : totalVotes < 10
+                    : totalVotes < 250
                       ? "⚡ Votes are pouring in!"
-                      : "💥 EPIC vote-fest in progress!"}
+                      : "💥 Epic vote-fest in progress!"}
               </motion.p>
             </motion.div>
           )}
