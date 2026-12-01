@@ -1,6 +1,5 @@
 import { Mic } from "lucide-react";
-import { VoterAnimalHead } from "../../room/VoterAnimalHead";
-import { getAvatarThumbnailImage } from "../../../utils/constants/avatars";
+import { ProfilePic } from "../../widgets/ProfilePic.tsx";
 import type { EventCardAuthor, EventCardMode } from "../../../types";
 
 interface AuthorLineSizes {
@@ -68,14 +67,8 @@ function AuthorBadge({ author, sizes }: AuthorBadgeProps) {
     );
   } else if (author.kind === "participant" || author.kind === "you") {
     return (
-      <span
-        className={`pass-tint-bg flex shrink-0 items-end overflow-hidden rounded-full ${sizes.badge}`}
-      >
-        <VoterAnimalHead
-          avatarImage={getAvatarThumbnailImage(author.animal)}
-          isHighlighted={true}
-          className="w-full"
-        />
+      <span className={`shrink-0 ${sizes.badge}`}>
+        <ProfilePic animal={author.animal} />
       </span>
     );
   }

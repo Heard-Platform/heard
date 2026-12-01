@@ -162,7 +162,6 @@ export function AnimalPeekLayer({ peek, children }: AnimalPeekLayerProps) {
                 <VoterAnimalHead
                   avatarImage={peek.avatarImage}
                   isHighlighted={false}
-                  className="w-10"
                 />
               </span>
             </motion.span>

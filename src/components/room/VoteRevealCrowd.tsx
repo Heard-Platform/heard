@@ -215,7 +215,6 @@ function ScurryingVoterAnimal({ animal }: { animal: ScurryingAnimal }) {
             <VoterAnimalHead
               avatarImage={animal.avatarImage}
               isHighlighted={animal.isCurrentVoter}
-              className="w-10"
             />
           </motion.span>
         </motion.span>
