@@ -87,18 +87,20 @@ export function PickerOptionShares({
       />
     );
   }
-  return (
-    <div className={`flex flex-col ${sizes.list}`}>
-      {optionShares.map((optionShare) => (
-        <ShareRow
-          key={optionShare.id}
-          optionShare={optionShare}
-          sizes={sizes}
-          isYourPick={isYourPick(optionShare.id)}
-        />
-      ))}
-    </div>
-  );
+  if (card.layout === "list") {
+    return (
+      <div className={`flex flex-col ${sizes.list}`}>
+        {optionShares.map((optionShare) => (
+          <ShareRow
+            key={optionShare.id}
+            optionShare={optionShare}
+            sizes={sizes}
+            isYourPick={isYourPick(optionShare.id)}
+          />
+        ))}
+      </div>
+    );
+  }
 }
 
 interface ShareRowProps {

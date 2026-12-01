@@ -1,11 +1,11 @@
 import { Mic } from "lucide-react";
-import { getAvatarImage } from "../../../utils/constants/avatars";
+import { VoterAnimalHead } from "../../room/VoterAnimalHead";
+import { getAvatarThumbnailImage } from "../../../utils/constants/avatars";
 import type { EventCardAuthor, EventCardMode } from "../../../types";
 
 interface AuthorLineSizes {
   line: string;
   badge: string;
-  avatarImage: string;
   micIcon: string;
 }
 
@@ -13,25 +13,21 @@ const SIZES_BY_MODE: Record<EventCardMode, AuthorLineSizes> = {
   voting: {
     line: "gap-2 text-[13px]",
     badge: "size-[30px]",
-    avatarImage: "h-[41px] w-[30px]",
     micIcon: "size-4",
   },
   results: {
     line: "gap-2 text-[13px]",
     badge: "size-[26px]",
-    avatarImage: "h-[36px] w-[26px]",
     micIcon: "size-3.5",
   },
   "display-spotlight": {
     line: "gap-[0.8cqw] text-[1.5cqw]",
     badge: "size-[3cqw]",
-    avatarImage: "h-[4.1cqw] w-[3cqw]",
     micIcon: "size-[1.6cqw]",
   },
   "display-feed": {
     line: "gap-[0.5cqw] text-[0.95cqw]",
     badge: "size-[1.9cqw]",
-    avatarImage: "h-[2.6cqw] w-[1.9cqw]",
     micIcon: "size-[1cqw]",
   },
 };
@@ -70,22 +66,26 @@ function AuthorBadge({ author, sizes }: AuthorBadgeProps) {
         <Mic className={sizes.micIcon} />
       </span>
     );
+  } else if (author.kind === "participant" || author.kind === "you") {
+    return (
+      <span
+        className={`pass-tint-bg flex shrink-0 items-end overflow-hidden rounded-full ${sizes.badge}`}
+      >
+        <VoterAnimalHead
+          avatarImage={getAvatarThumbnailImage(author.animal)}
+          isHighlighted={true}
+          className="w-full"
+        />
+      </span>
+    );
   }
-  return (
-    <span
-      className={`pass-tint-bg shrink-0 overflow-hidden rounded-full ${sizes.badge}`}
-    >
-      <img
-        src={getAvatarImage(author.animal)}
-        alt=""
-        className={`max-w-none object-cover object-top ${sizes.avatarImage}`}
-      />
-    </span>
-  );
 }
 
-const describeAuthor = (author: EventCardAuthor): string => {
-  if (author.kind === "host") return "the host";
-  if (author.kind === "you") return "you";
-  return "a participant";
+const AUTHOR_DESCRIPTIONS: Record<EventCardAuthor["kind"], string> = {
+  host: "the host",
+  participant: "a participant",
+  you: "you",
 };
+
+const describeAuthor = (author: EventCardAuthor): string =>
+  AUTHOR_DESCRIPTIONS[author.kind];

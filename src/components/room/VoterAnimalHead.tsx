@@ -7,14 +7,15 @@ const AVATAR_ASPECT_RATIO = 685 / 497;
 const AVATAR_HEIGHT = VOTER_ANIMAL_WIDTH * AVATAR_ASPECT_RATIO;
 const HEAD_CROP_RATIO = 0.38;
 export const VOTER_ANIMAL_HEAD_HEIGHT = AVATAR_HEIGHT * HEAD_CROP_RATIO;
+const HEAD_WINDOW_ASPECT_RATIO =
+  1 / (AVATAR_ASPECT_RATIO * HEAD_CROP_RATIO);
 
 const AVATAR_LIGHTEN_FILTER = "brightness(1.35) saturate(0.6)";
 
 const headWindowStyle: CSSProperties = {
   position: "relative",
   display: "block",
-  width: VOTER_ANIMAL_WIDTH,
-  height: VOTER_ANIMAL_HEAD_HEIGHT,
+  aspectRatio: HEAD_WINDOW_ASPECT_RATIO,
   overflow: "hidden",
 };
 
@@ -22,8 +23,8 @@ const avatarImgStyle: CSSProperties = {
   position: "absolute",
   top: 0,
   left: 0,
-  width: VOTER_ANIMAL_WIDTH,
-  height: AVATAR_HEIGHT,
+  width: "100%",
+  height: "auto",
   display: "block",
   userSelect: "none",
   pointerEvents: "none",
@@ -56,11 +57,16 @@ export function preloadVoterAnimalImages() {
 interface VoterAnimalHeadProps {
   avatarImage: string;
   isHighlighted: boolean;
+  className: string;
 }
 
-export function VoterAnimalHead({ avatarImage, isHighlighted }: VoterAnimalHeadProps) {
+export function VoterAnimalHead({
+  avatarImage,
+  isHighlighted,
+  className,
+}: VoterAnimalHeadProps) {
   return (
-    <span style={headWindowStyle}>
+    <span style={headWindowStyle} className={className}>
       <img
         src={avatarImage}
         alt=""

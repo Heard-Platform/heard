@@ -159,7 +159,11 @@ export function AnimalPeekLayer({ peek, children }: AnimalPeekLayerProps) {
                 <span style={bubbleTailStyle} />
               </motion.span>
               <span style={{ display: "block", transform: peek.isFacingLeft ? "scaleX(-1)" : undefined }}>
-                <VoterAnimalHead avatarImage={peek.avatarImage} isHighlighted={false} />
+                <VoterAnimalHead
+                  avatarImage={peek.avatarImage}
+                  isHighlighted={false}
+                  className="w-10"
+                />
               </span>
             </motion.span>
           )}

@@ -212,7 +212,11 @@ function ScurryingVoterAnimal({ animal }: { animal: ScurryingAnimal }) {
               times: SETTLE_KEYFRAME_TIMES,
             }}
           >
-            <VoterAnimalHead avatarImage={animal.avatarImage} isHighlighted={animal.isCurrentVoter} />
+            <VoterAnimalHead
+              avatarImage={animal.avatarImage}
+              isHighlighted={animal.isCurrentVoter}
+              className="w-10"
+            />
           </motion.span>
         </motion.span>
       </motion.span>

@@ -17,6 +17,22 @@ import type {
   EventPickerLayout,
 } from "../../../types";
 
+const OPTIONS_CLASSES_BY_LAYOUT: Record<
+  EventPickerLayout,
+  string
+> = {
+  list: "flex flex-col gap-2",
+  cloud: "flex flex-wrap gap-2",
+};
+
+const OPTION_SHAPE_CLASSES_BY_LAYOUT: Record<
+  EventPickerLayout,
+  string
+> = {
+  list: "flex h-[42px] shrink-0 rounded-xl px-3 text-left",
+  cloud: "inline-flex h-10 rounded-full px-4",
+};
+
 interface PickerVotingProps {
   card: EventPickerCard;
   cardsBehindCount: number;
@@ -79,7 +95,7 @@ export function PickerVoting({
         </p>
       )}
       <div
-        className={`-mx-1 min-h-0 overflow-y-auto px-1 ${card.layout === "list" ? "flex flex-col gap-2" : "flex flex-wrap gap-2"}`}
+        className={`-mx-1 min-h-0 overflow-y-auto px-1 ${OPTIONS_CLASSES_BY_LAYOUT[card.layout]}`}
       >
         {optionShares.map((optionShare) => (
           <OptionButton
@@ -149,10 +165,7 @@ function OptionButton({
   isDisabled,
   onTap,
 }: OptionButtonProps) {
-  const shapeClassName =
-    layout === "list"
-      ? "flex h-[42px] shrink-0 rounded-xl px-3 text-left"
-      : "inline-flex h-10 rounded-full px-4";
+  const shapeClassName = OPTION_SHAPE_CLASSES_BY_LAYOUT[layout];
   const borderClassName = isPicked
     ? "card-your-answer-border"
     : "card-option-border";

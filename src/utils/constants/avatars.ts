@@ -62,3 +62,16 @@ export const getAvatarImage = (
     return option.img;
   }
 };
+
+export const getAvatarThumbnailImage = (
+  animal: AvatarAnimal,
+): string => {
+  const option = AVATAR_OPTIONS.find((a) => a.value === animal);
+  if (!option) {
+    console.error(
+      `Invalid avatar animal: ${animal}, defaulting to monkey`,
+    );
+    return monkeyThumbnailImg;
+  }
+  return option.thumbnailImg;
+};
