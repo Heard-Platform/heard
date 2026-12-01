@@ -133,3 +133,29 @@
   box-shadow: 0 10px 24px
     color-mix(in oklab, var(--card-ink) 22%, transparent);
 }
+
+.card-segmented-track-bg {
+  background-color: var(--card-option);
+}
+
+.card-segment-selected {
+  background-color: var(--color-white);
+  color: var(--card-ink);
+  box-shadow: 0 1px 3px
+    color-mix(in oklab, var(--card-ink) 18%, transparent);
+}
+
+.card-segment-unselected,
+.card-segment-unselected:hover {
+  background-color: transparent;
+}
+
+.card-choice-selected {
+  background-color: color-mix(
+    in oklab,
+    var(--card-primary) 12%,
+    var(--color-white)
+  );
+  border-color: var(--card-primary);
+  color: #1e4aa8;
+}

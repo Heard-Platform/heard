@@ -1,6 +1,9 @@
 import { useState } from "react";
-import { Slider } from "../../ui/slider";
 import { SliderHistogram } from "./SliderHistogram";
+import {
+  SLIDER_STARTING_VALUE,
+  SliderScale,
+} from "./SliderScale";
 import {
   ActionHint,
   LockInButton,
@@ -11,8 +14,6 @@ import {
   getSliderSummary,
 } from "../../../utils/card-results";
 import type { EventSliderCard } from "../../../types";
-
-const STARTING_VALUE = 5;
 
 interface SliderVotingProps {
   card: EventSliderCard;
@@ -25,12 +26,8 @@ export function SliderVoting({
   cardsBehindCount,
   onAnswer,
 }: SliderVotingProps) {
-  const [value, setValue] = useState(STARTING_VALUE);
+  const [value, setValue] = useState(SLIDER_STARTING_VALUE);
   const [isRevealed, setIsRevealed] = useState(false);
-
-  const handleValueChange = (values: number[]) => {
-    setValue(values[0]);
-  };
 
   const handleLockIn = () => {
     setIsRevealed(true);
@@ -61,24 +58,13 @@ export function SliderVoting({
           yourValue={value}
         />
       ) : (
-        <>
-          <p className="card-primary-text text-center text-5xl font-extrabold tabular-nums">
-            {value}
-          </p>
-          <Slider
-            min={0}
-            max={10}
-            step={1}
-            value={[value]}
-            aria-label={describeSliderScale(card)}
-            onValueChange={handleValueChange}
-            className="card-slider py-3"
-          />
-          <div className="secondary-text-strong flex justify-between text-xs font-semibold">
-            <span>0 · {card.lowLabel}</span>
-            <span>10 · {card.highLabel}</span>
-          </div>
-        </>
+        <SliderScale
+          value={value}
+          lowLabel={card.lowLabel}
+          highLabel={card.highLabel}
+          ariaLabel={describeSliderScale(card)}
+          onValueChange={setValue}
+        />
       )}
     </VotingLayout>
   );

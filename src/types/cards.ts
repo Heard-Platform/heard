@@ -84,6 +84,25 @@ export type EventCard =
   | EventRankerCard
   | EventSliderCard;
 
+export type EventCardType = EventCard["type"];
+
+export type NewEventCard =
+  | { type: "statement"; text: string }
+  | {
+      type: "picker";
+      text: string;
+      selection: EventPickerSelection;
+      layout: EventPickerLayout;
+      optionLabels: string[];
+    }
+  | { type: "ranker"; text: string; optionLabels: string[] }
+  | {
+      type: "slider";
+      text: string;
+      lowLabel: string;
+      highLabel: string;
+    };
+
 export type EventCardAnswer =
   | { type: "statement"; vote: SimpleVoteType }
   | { type: "picker"; optionIds: string[] }

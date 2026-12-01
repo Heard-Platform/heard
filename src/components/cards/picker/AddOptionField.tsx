@@ -2,8 +2,7 @@ import { useState, type FormEvent } from "react";
 import { Plus } from "lucide-react";
 import { Button } from "../../ui/button";
 import { Input } from "../../ui/input";
-
-const MAXIMUM_OPTION_LENGTH = 40;
+import { MAXIMUM_OPTION_LENGTH } from "../../../utils/card-maker";
 
 interface AddOptionFieldProps {
   onAddOption: (label: string) => void;
