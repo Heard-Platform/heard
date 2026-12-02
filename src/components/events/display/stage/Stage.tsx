@@ -1,8 +1,7 @@
 import { useTranslation } from "react-i18next";
 import type { EventCard, Statement } from "../../../../types";
 import {
-  buildFeedCards,
-  buildHighlightCards,
+  buildStageCards,
   pickStageStatements,
   pickTickerStatements,
   toStatementCard,
@@ -57,7 +56,7 @@ export function Stage({
   onCloseSpotlight,
 }: StageProps) {
   const { t } = useTranslation(["display"]);
-  const feedCards = buildFeedCards(statements, cards, startedAt);
+  const stageCards = buildStageCards(statements, cards, startedAt);
   const spotlightStatement = statements.find(
     (statement) =>
       statement.id === spotlightCardId && !statement.isHidden,
@@ -94,15 +93,11 @@ export function Stage({
     }
     if (mode === "feed") {
       return (
-        <FeedView cards={feedCards} onSelectCard={onSpotlightCard} />
+        <FeedView cards={stageCards} onSelectCard={onSpotlightCard} />
       );
     }
     if (mode === "highlights") {
-      return (
-        <HighlightsView
-          cards={buildHighlightCards(statements, cards, startedAt)}
-        />
-      );
+      return <HighlightsView cards={stageCards} />;
     }
   };
 

@@ -1,8 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { EventCard, Statement } from "../types";
 import {
-  buildFeedCards,
-  buildHighlightCards,
+  buildStageCards,
   pickAuthorAnimal,
   pickNextCardId,
   pickStageStatements,
@@ -113,9 +112,9 @@ describe("pickStageStatements", () => {
   });
 });
 
-describe("buildFeedCards", () => {
+describe("buildStageCards", () => {
   it("mixes statements and cards by opinionated votes", () => {
-    const cards = buildFeedCards(
+    const cards = buildStageCards(
       [
         statement("few", { agrees: 1, passes: 9 }),
         statement("many", { agrees: 3, disagrees: 2 }),
@@ -127,7 +126,7 @@ describe("buildFeedCards", () => {
   });
 
   it("keeps unvoted attendee statements but not hidden ones", () => {
-    const cards = buildFeedCards(
+    const cards = buildStageCards(
       [
         attendeeStatement("new", {}),
         statement("hidden", { agrees: 9 }, { isHidden: true }),
@@ -136,17 +135,6 @@ describe("buildFeedCards", () => {
       STARTED_AT,
     );
     expect(cards.map(({ id }) => id)).toEqual(["new"]);
-  });
-});
-
-describe("buildHighlightCards", () => {
-  it("adds cards after the board statements", () => {
-    const cards = buildHighlightCards(
-      [statement("s1", { agrees: 2 })],
-      [SLIDER_CARD],
-      STARTED_AT,
-    );
-    expect(cards.map(({ id }) => id)).toEqual(["s1", "slider"]);
   });
 });
 

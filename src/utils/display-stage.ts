@@ -12,7 +12,6 @@ import {
 import {
   getVoteShares,
   isAttendeeStatement,
-  pickBoardStatements,
   sortByAgreeShare,
 } from "./event-display";
 
@@ -71,7 +70,7 @@ export const pickStageStatements = (
     ),
   );
 
-export const buildFeedCards = (
+export const buildStageCards = (
   statements: Statement[],
   cards: EventCard[],
   startedAt: number | null,
@@ -85,17 +84,6 @@ export const buildFeedCards = (
     "desc",
   );
 };
-
-export const buildHighlightCards = (
-  statements: Statement[],
-  cards: EventCard[],
-  startedAt: number | null,
-): EventCard[] => [
-  ...pickBoardStatements(statements, startedAt).map((statement) =>
-    toStatementCard(statement, startedAt),
-  ),
-  ...cards,
-];
 
 export const pickTickerStatements = (
   statements: Statement[],
