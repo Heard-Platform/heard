@@ -5,6 +5,7 @@ import {
 import {
   buildCard,
   describeCardAuthor,
+  pickSeedCardTimes,
   toEventPostCard,
 } from "./card-utils.ts";
 import type { EventPostCard, NewCard } from "./card-types.ts";
@@ -18,10 +19,18 @@ export const addSeedCards = async (
   roomId: string,
   authorId: string,
   seedCards: NewCard[],
-  now: number,
+  seedTime: number,
+  statementCount: number,
 ) => {
+  const cardTimes = pickSeedCardTimes(
+    seedTime,
+    statementCount,
+    seedCards.length,
+  );
   for (const [index, newCard] of seedCards.entries()) {
-    await insertCard(buildCard(newCard, roomId, authorId, now + index));
+    await insertCard(
+      buildCard(newCard, roomId, authorId, cardTimes[index]),
+    );
   }
 };
 

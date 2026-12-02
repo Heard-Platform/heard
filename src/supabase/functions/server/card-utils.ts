@@ -111,6 +111,23 @@ const toCardOptions = (optionLabels: string[]): CardOption[] =>
     label: label.trim(),
   }));
 
+export const pickSeedStatementTime = (
+  seedTime: number,
+  statementIndex: number,
+): number => seedTime + statementIndex * 2;
+
+export const pickSeedCardTimes = (
+  seedTime: number,
+  statementCount: number,
+  cardCount: number,
+): number[] =>
+  Array.from({ length: cardCount }, (_, cardIndex) => {
+    const statementsBefore = Math.floor(
+      ((cardIndex + 1) * statementCount) / (cardCount + 1),
+    );
+    return pickSeedStatementTime(seedTime, statementsBefore) - 1;
+  });
+
 export const buildCard = (
   newCard: NewCard,
   roomId: string,
