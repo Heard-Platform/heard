@@ -25,6 +25,7 @@ export const AGREE_SHARE = 0.45;
 export const DISAGREE_SHARE = 0.35;
 export const STATEMENT_WRITER_SHARE = 0.15;
 export const MID_DECK_WRITER_SHARE = 0.5;
+export const CARD_MAKER_SHARE = 0.1;
 export const MID_DECK_RESPONSE_VOTE_REQ = 2;
 export const PHONE_LOCKER_SHARE = 0.1;
 export const OPT_OUT_SHARE = 0.1;
@@ -52,6 +53,7 @@ export type StatementTiming = "mid_deck" | "after_deck";
 
 export interface AttendeePostPlan {
   statementTiming: StatementTiming | null;
+  willAddCard: boolean;
   phoneLock: PhoneLock | null;
 }
 
@@ -83,9 +85,11 @@ function pickStatementTiming(
 
 export function planAttendeePost(random: RandomNumberSource): AttendeePostPlan {
   const statementTiming = pickStatementTiming(random);
+  const willAddCard = random() < CARD_MAKER_SHARE;
   const willLockPhone = random() < PHONE_LOCKER_SHARE;
   return {
     statementTiming,
+    willAddCard,
     phoneLock: willLockPhone
       ? {
         startsAfterMs: Math.round(MINIMUM_PHONE_LOCK_DELAY_MS + EXTRA_PHONE_LOCK_DELAY_MS * random()),

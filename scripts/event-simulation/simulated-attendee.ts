@@ -39,7 +39,10 @@ import type {
   StateChangeTracker,
   VoteLedger,
 } from "./simulation-measurements.ts";
-import { SIMULATED_ATTENDEE_STATEMENTS } from "./simulation-content.ts";
+import {
+  SIMULATED_ATTENDEE_CARDS,
+  SIMULATED_ATTENDEE_STATEMENTS,
+} from "./simulation-content.ts";
 
 export const SIMULATED_ENVIRONMENT_NAME = "event-simulation";
 
@@ -80,11 +83,13 @@ export class SimulatedAttendee {
   private readonly answeredIds = new Set<string>();
   private readonly postPlansByRoomId = new Map<string, AttendeePostPlan>();
   private readonly roomIdsWithStatementWritten = new Set<string>();
+  private readonly roomIdsWithCardAdded = new Set<string>();
   private readonly roomIdsWithPhoneLocked = new Set<string>();
   private lastSentHeartbeat: SentHeartbeat | null = null;
   private consecutivePollFailures = 0;
   private phoneLockedUntil = 0;
   private isWritingStatement = false;
+  private isMakingCard = false;
 
   constructor(
     readonly attendeeNumber: number,
@@ -342,6 +347,7 @@ export class SimulatedAttendee {
     if (this.shouldStartWritingStatement(post, "after_deck")) {
       this.writeStatement(post, stopSignal);
     }
+    if (this.shouldStartMakingCard(post)) this.makeCard(post, stopSignal);
     await this.refreshShownPost(post.roomId);
     await sleep(EVENT_POLL_MS, stopSignal);
   }
@@ -378,6 +384,25 @@ export class SimulatedAttendee {
       await this.refreshShownPost(post.roomId);
     }
     this.isWritingStatement = false;
+  }
+
+  private shouldStartMakingCard(post: ShownPost): boolean {
+    return !this.isMakingCard &&
+      !this.roomIdsWithCardAdded.has(post.roomId) &&
+      !!this.postPlansByRoomId.get(post.roomId)?.willAddCard;
+  }
+
+  private async makeCard(post: ShownPost, stopSignal: AbortSignal) {
+    this.isMakingCard = true;
+    this.roomIdsWithCardAdded.add(post.roomId);
+    await sleep(pickStatementWritingMs(this.dependencies.random), stopSignal);
+    const isStillOnPost = this.currentPost()?.roomId === post.roomId && this.eventState?.votingPaused === false;
+    if (!stopSignal.aborted && isStillOnPost) {
+      const card = pickFromList(this.dependencies.random, SIMULATED_ATTENDEE_CARDS);
+      await this.api.addCard(post.roomId, card).catch(() => {});
+      await this.refreshShownPost(post.roomId);
+    }
+    this.isMakingCard = false;
   }
 
   private async refreshShownPost(roomId: string) {

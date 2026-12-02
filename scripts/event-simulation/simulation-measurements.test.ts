@@ -1,7 +1,8 @@
 import { assertEquals } from "https://deno.land/std@0.224.0/assert/mod.ts";
-import type { Statement } from "../../src/types/index.ts";
+import type { EventPostCard, Statement } from "../../src/types/index.ts";
 import type { ApiCallRecord } from "../shared/heard-api-client.ts";
 import {
+  CardAnswerLedger,
   countFailures,
   labelStateChange,
   type ObservedEventState,
@@ -114,5 +115,38 @@ Deno.test("VoteLedger finds votes the server undercounts", () => {
   assertEquals(ledger.totalVotesSent, 4);
   assertEquals(ledger.findUndercountedVotes(serverStatements), [
     { statementText: "A", vote: "agree", votesSent: 2, votesCounted: 1 },
+  ]);
+});
+
+Deno.test("CardAnswerLedger finds cards the server undercounts", () => {
+  const ledger = new CardAnswerLedger();
+  ["slider", "slider", "slider", "picker"].forEach((cardId) => ledger.recordAnswerCounted(cardId));
+  const author = { kind: "host" } as const;
+  const serverCards: EventPostCard[] = [
+    {
+      type: "slider",
+      id: "slider",
+      text: "How hopeful?",
+      author,
+      lowLabel: "Low",
+      highLabel: "High",
+      answerCountsByValue: [1, 1],
+      createdAt: 0,
+    },
+    {
+      type: "picker",
+      id: "picker",
+      text: "Pick one",
+      author,
+      selection: "one",
+      layout: "list",
+      options: [],
+      responderCount: 1,
+      createdAt: 0,
+    },
+  ];
+  assertEquals(ledger.totalAnswersSent, 4);
+  assertEquals(ledger.findUndercountedAnswers(serverCards), [
+    { cardText: "How hopeful?", answersSent: 3, answersCounted: 2 },
   ]);
 });

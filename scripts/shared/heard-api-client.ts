@@ -12,6 +12,7 @@ import type {
   LiveHeartbeat,
   NewDebateRoom,
   NewEvent,
+  NewEventCard,
   Statement,
   UserSession,
   VoteType,
@@ -149,6 +150,15 @@ export class HeardApiClient {
   ) {
     return this.send<{ card: EventPostCard }>("POST", "POST /card/:id/answer", `/card/${cardId}/answer`, {
       answer,
+    });
+  }
+
+  addCard(
+    roomId: string,
+    card: Exclude<NewEventCard, { type: "statement" }>,
+  ) {
+    return this.send<{ card: EventPostCard }>("POST", "POST /room/:id/card", `/room/${roomId}/card`, {
+      card,
     });
   }
 

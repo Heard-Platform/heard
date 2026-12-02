@@ -99,6 +99,36 @@ export const SIMULATION_POSTS: EventPostDraft[] = [
   },
 ];
 
+export const SIMULATED_ATTENDEE_CARDS: NonNullable<
+  EventPostDraft["cards"]
+> = [
+  {
+    type: "picker",
+    text: "Who should fix this first?",
+    selection: "one",
+    layout: "list",
+    optionLabels: ["The city", "Neighbors", "Businesses"],
+  },
+  {
+    type: "picker",
+    text: "Pick the words that fit how you feel about this",
+    selection: "any",
+    layout: "cloud",
+    optionLabels: ["Hopeful", "Tired", "Curious", "Worried"],
+  },
+  {
+    type: "ranker",
+    text: "Rank what matters most here",
+    optionLabels: ["Cost", "Fairness", "Speed"],
+  },
+  {
+    type: "slider",
+    text: "How much does this affect you?",
+    lowLabel: "Not at all",
+    highLabel: "A lot",
+  },
+];
+
 export const SIMULATED_ATTENDEE_STATEMENTS = [
   "Nobody asks the people who are most affected.",
   "This should be decided by a public vote.",
