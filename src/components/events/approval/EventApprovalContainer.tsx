@@ -2,12 +2,16 @@ import { toast } from "sonner";
 import { useCallback, useRef, useState } from "react";
 import type {
   EventApprovalView,
+  SupportViewAttendeeCard,
   SupportViewAttendeeStatement,
 } from "../../../types";
 import { useNow } from "../../../hooks/useNow";
 import { usePolling } from "../../../hooks/usePolling";
 import { api } from "../../../utils/api";
-import { getStatementVisibilityEventName } from "../../../utils/event-support";
+import {
+  getCardVisibilityEventName,
+  getStatementVisibilityEventName,
+} from "../../../utils/event-support";
 import { Loader } from "../../widgets/Loader";
 import { EventApproval } from "./EventApproval";
 
@@ -24,19 +28,19 @@ export function EventApprovalContainer({
   displayKey,
 }: EventApprovalContainerProps) {
   const now = useNow(CLOCK_REFRESH_MS);
-  const { approval, error, applyStatementVisibility } = useEventApproval(
-    eventId,
-    displayKey,
-  );
-  const [updatingStatementIds, setUpdatingStatementIds] = useState<
-    string[]
-  >([]);
+  const {
+    approval,
+    error,
+    applyStatementVisibility,
+    applyCardVisibility,
+  } = useEventApproval(eventId, displayKey);
+  const [updatingIds, setUpdatingIds] = useState<string[]>([]);
 
   const handleSetStatementHidden = async (
     statement: SupportViewAttendeeStatement,
     isHidden: boolean,
   ) => {
-    setUpdatingStatementIds((current) => [...current, statement.id]);
+    setUpdatingIds((current) => [...current, statement.id]);
     const response = await api.setEventStatementHidden(
       eventId,
       statement.id,
@@ -52,9 +56,29 @@ export function EventApprovalContainer({
     } else {
       toast.error(response.error || "Couldn't update that statement");
     }
-    setUpdatingStatementIds((current) =>
-      current.filter((statementId) => statementId !== statement.id),
+    setUpdatingIds((current) =>
+      current.filter((id) => id !== statement.id),
     );
+  };
+
+  const handleSetCardHidden = async (
+    card: SupportViewAttendeeCard,
+    isHidden: boolean,
+  ) => {
+    setUpdatingIds((current) => [...current, card.id]);
+    const response = await api.setEventCardHidden(
+      eventId,
+      card.id,
+      isHidden,
+      displayKey,
+    );
+    if (response.success) {
+      api.trackEvent(getCardVisibilityEventName(isHidden), card.roomId);
+      applyCardVisibility(card.id, isHidden);
+    } else {
+      toast.error(response.error || "Couldn't update that card");
+    }
+    setUpdatingIds((current) => current.filter((id) => id !== card.id));
   };
 
   if (!approval) {
@@ -71,9 +95,11 @@ export function EventApprovalContainer({
     <EventApproval
       eventName={approval.eventName}
       attendeeStatements={approval.attendeeStatements}
-      updatingStatementIds={updatingStatementIds}
+      attendeeCards={approval.attendeeCards}
+      updatingIds={updatingIds}
       now={now}
       onSetStatementHidden={handleSetStatementHidden}
+      onSetCardHidden={handleSetCardHidden}
     />
   );
 }
@@ -121,7 +147,27 @@ function useEventApproval(eventId: string, displayKey: string | null) {
     [],
   );
 
+  const applyCardVisibility = useCallback(
+    (cardId: string, isHidden: boolean) => {
+      startApprovalChange();
+      setApproval((current) =>
+        current && {
+          ...current,
+          attendeeCards: current.attendeeCards.map((card) =>
+            card.id === cardId ? { ...card, isHidden } : card,
+          ),
+        },
+      );
+    },
+    [],
+  );
+
   usePolling(refresh, { intervalMs: APPROVAL_POLL_MS });
 
-  return { approval, error, applyStatementVisibility };
+  return {
+    approval,
+    error,
+    applyStatementVisibility,
+    applyCardVisibility,
+  };
 }

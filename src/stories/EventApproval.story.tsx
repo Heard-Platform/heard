@@ -1,5 +1,8 @@
 import { useState } from "react";
-import type { SupportViewAttendeeStatement } from "../types";
+import type {
+  SupportViewAttendeeCard,
+  SupportViewAttendeeStatement,
+} from "../types";
 import { EventApproval } from "../components/events/approval/EventApproval";
 import { useNow } from "../hooks/useNow";
 import { StoryContainer } from "./StoryContainer";
@@ -38,6 +41,27 @@ const REVIEWED_STATEMENTS = [
   attendeeStatement("r4", 3, "I've changed my mind after a real conversation before.", 9),
 ];
 
+const attendeeCard = (
+  id: string,
+  postNumber: number,
+  type: SupportViewAttendeeCard["type"],
+  text: string,
+  minutesAgo: number,
+): SupportViewAttendeeCard => ({
+  id,
+  roomId: `post-${postNumber}`,
+  postNumber,
+  type,
+  text,
+  isHidden: false,
+  createdAt: STORY_NOW - minutesAgo * MINUTE_MS,
+});
+
+const ATTENDEE_CARDS = [
+  attendeeCard("c1", 2, "picker", "Where do you talk politics most?", 12),
+  attendeeCard("c2", 3, "slider", "How free do you feel to speak up in class?", 6),
+];
+
 const WAITING_STATEMENTS = [
   attendeeStatement("w1", 4, "Professors should share their own views less.", 0.8, "awaiting approval"),
   attendeeStatement("w2", 4, "Disagreeing in public costs too much socially here.", 0.3, "awaiting approval"),
@@ -60,14 +84,15 @@ function EventApprovalDemo({
 }) {
   const now = useNow(CLOCK_REFRESH_MS);
   const [attendeeStatements, setAttendeeStatements] = useState(initialStatements);
-  const [updatingStatementIds, setUpdatingStatementIds] = useState<string[]>([]);
+  const [attendeeCards, setAttendeeCards] = useState(ATTENDEE_CARDS);
+  const [updatingIds, setUpdatingIds] = useState<string[]>([]);
 
   const setStatementHiddenInStory = (
     statement: SupportViewAttendeeStatement,
     isHidden: boolean,
   ) => {
     console.log("[Story] set statement hidden", statement.id, isHidden);
-    setUpdatingStatementIds((current) => [...current, statement.id]);
+    setUpdatingIds((current) => [...current, statement.id]);
     setTimeout(() => {
       setAttendeeStatements((current) =>
         current.map((existing) =>
@@ -76,9 +101,25 @@ function EventApprovalDemo({
             : existing,
         ),
       );
-      setUpdatingStatementIds((current) =>
-        current.filter((statementId) => statementId !== statement.id),
+      setUpdatingIds((current) =>
+        current.filter((id) => id !== statement.id),
       );
+    }, UPDATE_DELAY_MS);
+  };
+
+  const setCardHiddenInStory = (
+    card: SupportViewAttendeeCard,
+    isHidden: boolean,
+  ) => {
+    console.log("[Story] set card hidden", card.id, isHidden);
+    setUpdatingIds((current) => [...current, card.id]);
+    setTimeout(() => {
+      setAttendeeCards((current) =>
+        current.map((existing) =>
+          existing.id === card.id ? { ...existing, isHidden } : existing,
+        ),
+      );
+      setUpdatingIds((current) => current.filter((id) => id !== card.id));
     }, UPDATE_DELAY_MS);
   };
 
@@ -87,9 +128,11 @@ function EventApprovalDemo({
       <EventApproval
         eventName={EVENT_NAME}
         attendeeStatements={attendeeStatements}
-        updatingStatementIds={updatingStatementIds}
+        attendeeCards={attendeeCards}
+        updatingIds={updatingIds}
         now={now}
         onSetStatementHidden={setStatementHiddenInStory}
+        onSetCardHidden={setCardHiddenInStory}
       />
     </div>
   );
@@ -99,7 +142,7 @@ export function EventApprovalStory() {
   return (
     <StoryContainer
       title="Event Approval"
-      description="The moderators' approval page, opened from the event setup panel with the display key. Statements waiting for approval sit at the top, oldest first; the Sections dropdown splits them so several moderators can share the queue, and My section pins your own section to the top (just on your screen). Approve shows one on phones and the display, Reject keeps it hidden. Everything already reviewed is listed below, newest first, with Hide and Unhide. No vote counts: the page never loads votes, so it stays light with many moderators open."
+      description="The moderators' approval page, opened from the event setup panel with the display key. Statements waiting for approval sit at the top, oldest first; the Sections dropdown splits them so several moderators can share the queue, and My section pins your own section to the top (just on your screen). Approve shows one on phones and the display, Reject keeps it hidden. Everything already reviewed is listed below, newest first, with Hide and Unhide, including attendees' cards (which skip approval). No vote counts: the page never loads votes, so it stays light with many moderators open."
       variants={[
         {
           id: "a-few-waiting",

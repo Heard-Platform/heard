@@ -61,8 +61,11 @@ export function getVoteMixPercents(voteCounts: VoteCounts): VoteMixPercents {
   };
 }
 
-export const orderNewestFirst = (attendeeStatements: SupportViewAttendeeStatement[]): SupportViewAttendeeStatement[] =>
-  [...attendeeStatements].sort((first, second) => second.createdAt - first.createdAt);
+export const orderNewestFirst = <T extends { createdAt: number }>(items: T[]): T[] =>
+  [...items].sort((first, second) => second.createdAt - first.createdAt);
+
+export const getCardVisibilityEventName = (isHidden: boolean): string =>
+  isHidden ? "live_card_hidden" : "live_card_unhidden";
 
 export const getStatementVisibilityEventName = (
   statement: Pick<SupportViewAttendeeStatement, "isAwaitingApproval">,

@@ -1,6 +1,7 @@
 import { AnalysisMetrics } from "./analysis-utils.tsx";
 import { ClusterConsensus } from "./cluster-analysis.tsx";
 import { VALID_AVATARS } from "./constants.tsx";
+import type { Card } from "./card-types.ts";
 
 export interface UserEvent {
   id?: string;
@@ -384,9 +385,20 @@ export type SupportViewAttendeeStatement = {
   createdAt: number;
 };
 
+export type SupportViewAttendeeCard = {
+  id: string;
+  roomId: string;
+  postNumber: number;
+  type: Card["type"];
+  text: string;
+  isHidden: boolean;
+  createdAt: number;
+};
+
 export type EventApprovalView = {
   eventName: string;
   attendeeStatements: SupportViewAttendeeStatement[];
+  attendeeCards: SupportViewAttendeeCard[];
 };
 
 export type SupportViewMinute = {
