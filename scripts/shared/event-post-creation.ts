@@ -1,4 +1,7 @@
-import type { DebateRoom, NewDebateRoom } from "../../src/types/index.ts";
+import type {
+  DebateRoom,
+  NewDebateRoom,
+} from "../../src/types/index.ts";
 import type { HeardApiClient } from "./heard-api-client.ts";
 
 export const EVENT_POST_LENGTH_MINUTES = 7 * 24 * 60;
@@ -6,6 +9,7 @@ export const EVENT_POST_LENGTH_MINUTES = 7 * 24 * 60;
 export interface EventPostDraft {
   topic: string;
   statements: string[];
+  cards?: NewDebateRoom["seedCards"];
   requiresStatementApproval?: boolean;
 }
 
@@ -19,6 +23,7 @@ export function buildNewEventPost(draft: EventPostDraft, target: EventPostTarget
     topic: draft.topic,
     subHeard: target.communityName,
     seedStatements: draft.statements,
+    seedCards: draft.cards,
     allowAnonymous: true,
     requiresStatementApproval: draft.requiresStatementApproval,
     eventId: Number(target.eventId),
