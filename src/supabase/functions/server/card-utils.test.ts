@@ -1,6 +1,7 @@
 import { assertEquals } from "https://deno.land/std@0.224.0/assert/mod.ts";
 import {
   buildCard,
+  readCardAnswer,
   CARD_QUESTION_MAX_LENGTH,
   describeCardAuthor,
   isValidNewCard,
@@ -8,7 +9,12 @@ import {
   pickAuthorAnimal,
   toEventPostCard,
 } from "./card-utils.ts";
-import type { NewCard } from "./card-types.ts";
+import type {
+  Card,
+  CardAnswer,
+  CardResponse,
+  NewCard,
+} from "./card-types.ts";
 
 const NOW = 1_764_000_000_000;
 
@@ -124,6 +130,7 @@ Deno.test("toEventPostCard - starts with empty results", () => {
   const ranker = toEventPostCard(
     buildCard(RANKER, "room-1", "user-1", NOW),
     author,
+    [],
   );
   if (ranker.type !== "ranker") throw new Error("Expected a ranker");
   assertEquals(ranker.responderCount, 0);
@@ -133,8 +140,165 @@ Deno.test("toEventPostCard - starts with empty results", () => {
   const slider = toEventPostCard(
     buildCard(SLIDER, "room-1", "user-1", NOW),
     author,
+    [],
   );
   if (slider.type !== "slider") throw new Error("Expected a slider");
   assertEquals(slider.answerCountsByValue.length, 11);
   assertEquals(slider.lowLabel, "Least");
+});
+
+const PICKER_CARD: Card = {
+  id: "picker-1",
+  roomId: "room-1",
+  text: "Best snack?",
+  authorId: "user-1",
+  createdAt: NOW,
+  type: "picker",
+  settings: {
+    selection: "one",
+    layout: "list",
+    options: [
+      { id: "chips", label: "Chips" },
+      { id: "fruit", label: "Fruit" },
+    ],
+  },
+};
+
+const RANKER_CARD: Card = {
+  ...PICKER_CARD,
+  id: "ranker-1",
+  type: "ranker",
+  settings: { options: PICKER_CARD.settings.options },
+};
+
+const SLIDER_CARD: Card = {
+  ...PICKER_CARD,
+  id: "slider-1",
+  type: "slider",
+  settings: { lowLabel: "Least", highLabel: "Most" },
+};
+
+const isReadable = (card: Card, answer: unknown): boolean =>
+  readCardAnswer(card, answer) !== null;
+
+const toResponse = (
+  itemId: string,
+  userId: string,
+  answer: CardAnswer,
+): CardResponse => ({
+  id: `${itemId}-${userId}`,
+  itemId,
+  itemType: "card",
+  userId,
+  answer,
+  timestamp: NOW,
+});
+
+Deno.test("readCardAnswer - picker takes known options once", () => {
+  const answer = { type: "picker", optionIds: ["chips"] };
+  assertEquals(isReadable(PICKER_CARD, answer), true);
+  assertEquals(
+    isReadable(PICKER_CARD, { ...answer, optionIds: ["nope"] }),
+    false,
+  );
+  assertEquals(
+    isReadable(PICKER_CARD, { ...answer, optionIds: [] }),
+    false,
+  );
+  assertEquals(
+    isReadable(PICKER_CARD, {
+      ...answer,
+      optionIds: ["chips", "chips"],
+    }),
+    false,
+  );
+});
+
+Deno.test("readCardAnswer - pick one allows one, pick any many", () => {
+  const both = { type: "picker", optionIds: ["chips", "fruit"] };
+  assertEquals(isReadable(PICKER_CARD, both), false);
+  const anyCard: Card = {
+    ...PICKER_CARD,
+    settings: { ...PICKER_CARD.settings, selection: "any" },
+  };
+  assertEquals(isReadable(anyCard, both), true);
+});
+
+Deno.test("readCardAnswer - ranker ranks every option", () => {
+  assertEquals(
+    isReadable(RANKER_CARD, {
+      type: "ranker",
+      optionIds: ["fruit", "chips"],
+    }),
+    true,
+  );
+  assertEquals(
+    isReadable(RANKER_CARD, { type: "ranker", optionIds: ["fruit"] }),
+    false,
+  );
+});
+
+Deno.test("readCardAnswer - slider takes whole numbers 0 to 10", () => {
+  assertEquals(isReadable(SLIDER_CARD, { type: "slider", value: 0 }), true);
+  assertEquals(isReadable(SLIDER_CARD, { type: "slider", value: 10 }), true);
+  assertEquals(isReadable(SLIDER_CARD, { type: "slider", value: 11 }), false);
+  assertEquals(isReadable(SLIDER_CARD, { type: "slider", value: 2.5 }), false);
+});
+
+Deno.test("readCardAnswer - answer type must match the card", () => {
+  assertEquals(
+    isReadable(PICKER_CARD, { type: "slider", value: 3 }),
+    false,
+  );
+  assertEquals(isReadable(PICKER_CARD, null), false);
+});
+
+Deno.test("toEventPostCard - counts picks for this card only", () => {
+  const card = toEventPostCard(PICKER_CARD, { kind: "host" }, [
+    toResponse("picker-1", "a", { type: "picker", optionIds: ["chips"] }),
+    toResponse("picker-1", "b", { type: "picker", optionIds: ["chips"] }),
+    toResponse("picker-1", "c", { type: "picker", optionIds: ["fruit"] }),
+    toResponse("other", "d", { type: "picker", optionIds: ["fruit"] }),
+  ]);
+  if (card.type !== "picker") throw new Error("Expected a picker");
+  assertEquals(card.options.map((option) => option.pickCount), [2, 1]);
+  assertEquals(card.responderCount, 3);
+});
+
+Deno.test("toEventPostCard - counts each rank position", () => {
+  const card = toEventPostCard(RANKER_CARD, { kind: "host" }, [
+    toResponse("ranker-1", "a", {
+      type: "ranker",
+      optionIds: ["fruit", "chips"],
+    }),
+    toResponse("ranker-1", "b", {
+      type: "ranker",
+      optionIds: ["chips", "fruit"],
+    }),
+    toResponse("ranker-1", "c", {
+      type: "ranker",
+      optionIds: ["fruit", "chips"],
+    }),
+  ]);
+  if (card.type !== "ranker") throw new Error("Expected a ranker");
+  assertEquals(card.options[0].rankCounts, [1, 2]);
+  assertEquals(card.options[1].rankCounts, [2, 1]);
+});
+
+Deno.test("toEventPostCard - counts slider values", () => {
+  const card = toEventPostCard(SLIDER_CARD, { kind: "host" }, [
+    toResponse("slider-1", "a", { type: "slider", value: 3 }),
+    toResponse("slider-1", "b", { type: "slider", value: 3 }),
+    toResponse("slider-1", "c", { type: "slider", value: 10 }),
+  ]);
+  if (card.type !== "slider") throw new Error("Expected a slider");
+  assertEquals(card.answerCountsByValue[3], 2);
+  assertEquals(card.answerCountsByValue[10], 1);
+});
+
+Deno.test("readCardAnswer - keeps only the answer's own fields", () => {
+  assertEquals(
+    readCardAnswer(SLIDER_CARD, { type: "slider", value: 3, junk: "x" }),
+    { type: "slider", value: 3 },
+  );
 });

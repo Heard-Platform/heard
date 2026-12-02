@@ -148,3 +148,14 @@ export type Card = CardFields &
   );
 
 export type NewCard = Exclude<NewEventCard, { type: "statement" }>;
+
+export type CardAnswer = Exclude<EventCardAnswer, { type: "statement" }>;
+
+export interface CardResponse {
+  id: string;
+  itemId: string;
+  itemType: "card";
+  userId: string;
+  answer: CardAnswer;
+  timestamp: number;
+}

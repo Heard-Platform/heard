@@ -51,6 +51,7 @@ import {
   type AudienceBreakdownQuestion,
   type EventPost,
   type EventPostCard,
+  type EventCardAnswer,
   type NewEventCard,
   type EventReport,
   type LiveHeartbeat,
@@ -356,6 +357,16 @@ class ApiClient extends BaseApiClient {
     return this.request<{ card: EventPostCard }>(
       `/room/${roomId}/card`,
       { method: "POST", body: JSON.stringify({ card }) },
+    );
+  }
+
+  async answerCard(
+    cardId: string,
+    answer: EventCardAnswer,
+  ): Promise<ApiResponse<{ card: EventPostCard }>> {
+    return this.request<{ card: EventPostCard }>(
+      `/card/${cardId}/answer`,
+      { method: "POST", body: JSON.stringify({ answer }) },
     );
   }
 

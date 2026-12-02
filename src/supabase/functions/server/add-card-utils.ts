@@ -9,7 +9,7 @@ import {
 } from "./card-utils.ts";
 import type { EventPostCard, NewCard } from "./card-types.ts";
 import { canModerateEventId, checkEventPosting } from "./event-utils.ts";
-import { getDebate, getUser } from "./kv-utils.tsx";
+import { getDebate, getUserOrThrow } from "./kv-utils.tsx";
 import { insertCard } from "./model-utils.ts";
 import { logActionUnlessRateLimited } from "./rate-limit-utils.ts";
 import { RouteError } from "./route-error.ts";
@@ -24,7 +24,7 @@ export const addCard = async (
   const [isRateLimited, room, user] = await Promise.all([
     logActionUnlessRateLimited(userId, "card", now),
     getDebate(roomId),
-    getUser(userId),
+    getUserOrThrow(userId),
   ]);
   if (isRateLimited) throw new RouteError(RATE_LIMITED_ERROR, 429);
   if (!room || !room.isActive) {
@@ -33,7 +33,6 @@ export const addCard = async (
   if (room.responsesPaused) {
     throw new RouteError("Responses are paused for this room.", 423);
   }
-  if (!user) throw new RouteError("User session not found", 404);
   const canAdd = await checkEventPosting(room, user);
   if (!canAdd.allowed) throw new RouteError(canAdd.error, 423);
   if (user.isAnonymous && !room.allowAnonymous) {
@@ -47,5 +46,6 @@ export const addCard = async (
   return toEventPostCard(
     card,
     describeCardAuthor(userId, userId, isHostAuthor),
+    [],
   );
 };

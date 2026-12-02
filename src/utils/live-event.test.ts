@@ -296,6 +296,7 @@ describe("buildCardDeck", () => {
     room: { id: "room" } as DebateRoom,
     statements,
     cards,
+    answeredCardIds: ["e"],
   });
   const deckIds = (deck: { cards: { id: string }[] }) =>
     deck.cards.map((card) => card.id);
@@ -311,6 +312,17 @@ describe("buildCardDeck", () => {
       null,
     );
     expect(deckIds(deck)).toEqual(["a", "b", "c", "d"]);
+  });
+
+  it("counts cards answered before a reload", () => {
+    const deck = buildCardDeck(
+      post([], [slider("d", 1), slider("e", 2)]),
+      "me",
+      new Set(),
+      null,
+    );
+    expect(deckIds(deck)).toEqual(["e", "d"]);
+    expect(deck.answeredCount).toBe(1);
   });
 
   it("puts answered ones first and counts them", () => {

@@ -68,6 +68,8 @@ function EventAttendeeFlow({ eventId }: { eventId: string }) {
     refresh: refreshPost,
     addStatement,
     addCard,
+    updateStatement,
+    updateCard,
   } = useEventPost(currentRoomId, {
     includesVoteCounts: false,
   });
@@ -149,14 +151,23 @@ function EventAttendeeFlow({ eventId }: { eventId: string }) {
     setAnsweredIds((current) => new Set(current).add(id));
   };
 
-  const sendVote = (statementId: string, vote: VoteType) => {
-    voteOnStatement(statementId, vote, { source: "event" }).catch(
-      (voteError: Error) => {
-        toast.error(
-          voteError.message || "That vote didn't go through.",
-        );
-      },
-    );
+  const sendVote = async (
+    statementId: string,
+    vote: VoteType,
+  ): Promise<Statement | null> => {
+    try {
+      const { statement } = await voteOnStatement(statementId, vote, {
+        source: "event",
+      });
+      return statement;
+    } catch (voteError) {
+      toast.error(
+        voteError instanceof Error && voteError.message
+          ? voteError.message
+          : "That vote didn't go through.",
+      );
+      return null;
+    }
   };
 
   const handleVote = (statement: Statement, vote: VoteType) => {
@@ -164,10 +175,24 @@ function EventAttendeeFlow({ eventId }: { eventId: string }) {
     sendVote(statement.id, vote);
   };
 
-  const handleAnswer = (card: EventCard, answer: EventCardAnswer) => {
+  const handleAnswer = async (
+    card: EventCard,
+    answer: EventCardAnswer,
+  ) => {
     if (cardsLeftCount === 1) setIsRevealingLastCard(true);
     markAnswered(card.id);
-    if (answer.type === "statement") sendVote(card.id, answer.vote);
+    if (answer.type === "statement") {
+      const statement = await sendVote(card.id, answer.vote);
+      if (statement) updateStatement(statement);
+      return;
+    }
+    const response = await api.answerCard(card.id, answer);
+    if (!response.success || !response.data) {
+      toast.error(response.error || t("answerFailed"));
+      return;
+    }
+    api.trackEvent("live_card_answered", currentRoomId ?? undefined);
+    updateCard(response.data.card);
   };
 
   const handleDeckFinish = () => {

@@ -7,5 +7,6 @@
   "held": "Held · tap to go on",
   "cardAdded": "Added!",
   "cardFailed": "Couldn't add that. Try again.",
-  "cardRateLimited": "Give it a few seconds before adding another card."
+  "cardRateLimited": "Give it a few seconds before adding another card.",
+  "answerFailed": "That answer didn't go through."
 }

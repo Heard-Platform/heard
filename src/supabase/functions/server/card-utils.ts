@@ -3,7 +3,9 @@ import { generateId } from "./utils.tsx";
 import type { AvatarAnimal } from "./types.tsx";
 import type {
   Card,
+  CardAnswer,
   CardOption,
+  CardResponse,
   EventCardAuthor,
   EventPostCard,
   NewCard,
@@ -53,6 +55,53 @@ export const isValidNewCard = (newCard: unknown): boolean => {
       );
     default:
       return false;
+  }
+};
+
+const isDistinctOptionIds = (
+  optionIds: unknown,
+  options: CardOption[],
+): optionIds is string[] =>
+  Array.isArray(optionIds) &&
+  new Set(optionIds).size === optionIds.length &&
+  optionIds.every((optionId) =>
+    options.some((option) => option.id === optionId)
+  );
+
+const isPickCount = (card: Card, pickCount: number): boolean =>
+  card.type === "picker" && card.settings.selection === "one"
+    ? pickCount === 1
+    : pickCount > 0;
+
+const isSliderValue = (value: unknown): value is number =>
+  typeof value === "number" &&
+  Number.isInteger(value) &&
+  value >= 0 &&
+  value < SLIDER_VALUE_COUNT;
+
+export const readCardAnswer = (
+  card: Card,
+  answer: unknown,
+): CardAnswer | null => {
+  if (typeof answer !== "object" || answer === null) return null;
+  const fields = answer as Record<string, unknown>;
+  if (fields.type !== card.type) return null;
+  const { optionIds, value } = fields;
+  switch (card.type) {
+    case "picker": {
+      const isValid =
+        isDistinctOptionIds(optionIds, card.settings.options) &&
+        isPickCount(card, optionIds.length);
+      return isValid ? { type: "picker", optionIds } : null;
+    }
+    case "ranker": {
+      const isValid =
+        isDistinctOptionIds(optionIds, card.settings.options) &&
+        optionIds.length === card.settings.options.length;
+      return isValid ? { type: "ranker", optionIds } : null;
+    }
+    case "slider":
+      return isSliderValue(value) ? { type: "slider", value } : null;
   }
 };
 
@@ -123,9 +172,41 @@ export const describeCardAuthor = (
     : { kind: "participant", animal };
 };
 
+const countPicks = (
+  answers: CardAnswer[],
+  optionId: string,
+): number =>
+  answers.filter(
+    (answer) =>
+      answer.type === "picker" && answer.optionIds.includes(optionId),
+  ).length;
+
+const countRanks = (
+  answers: CardAnswer[],
+  optionId: string,
+  optionCount: number,
+): number[] => {
+  const rankCounts: number[] = Array(optionCount).fill(0);
+  for (const answer of answers) {
+    if (answer.type !== "ranker") continue;
+    const rank = answer.optionIds.indexOf(optionId);
+    if (rank >= 0 && rank < optionCount) rankCounts[rank] += 1;
+  }
+  return rankCounts;
+};
+
+const countSliderValues = (answers: CardAnswer[]): number[] => {
+  const answerCountsByValue: number[] = Array(SLIDER_VALUE_COUNT).fill(0);
+  for (const answer of answers) {
+    if (answer.type === "slider") answerCountsByValue[answer.value] += 1;
+  }
+  return answerCountsByValue;
+};
+
 export const toEventPostCard = (
   card: Card,
   author: EventCardAuthor,
+  responses: CardResponse[],
 ): EventPostCard => {
   const fields = {
     id: card.id,
@@ -133,6 +214,9 @@ export const toEventPostCard = (
     author,
     createdAt: card.createdAt,
   };
+  const answers = responses
+    .filter((response) => response.itemId === card.id)
+    .map((response) => response.answer);
   switch (card.type) {
     case "picker":
       return {
@@ -142,9 +226,9 @@ export const toEventPostCard = (
         layout: card.settings.layout,
         options: card.settings.options.map((option) => ({
           ...option,
-          pickCount: 0,
+          pickCount: countPicks(answers, option.id),
         })),
-        responderCount: 0,
+        responderCount: answers.length,
       };
     case "ranker":
       return {
@@ -152,9 +236,13 @@ export const toEventPostCard = (
         type: "ranker",
         options: card.settings.options.map((option) => ({
           ...option,
-          rankCounts: card.settings.options.map(() => 0),
+          rankCounts: countRanks(
+            answers,
+            option.id,
+            card.settings.options.length,
+          ),
         })),
-        responderCount: 0,
+        responderCount: answers.length,
       };
     case "slider":
       return {
@@ -162,7 +250,7 @@ export const toEventPostCard = (
         type: "slider",
         lowLabel: card.settings.lowLabel,
         highLabel: card.settings.highLabel,
-        answerCountsByValue: Array(SLIDER_VALUE_COUNT).fill(0),
+        answerCountsByValue: countSliderValues(answers),
       };
   }
 };

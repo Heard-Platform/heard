@@ -7,5 +7,6 @@
   "held": "En pausa · toca para seguir",
   "cardAdded": "¡Listo!",
   "cardFailed": "No se pudo agregar. Inténtalo de nuevo.",
-  "cardRateLimited": "Espera unos segundos antes de agregar otra tarjeta."
+  "cardRateLimited": "Espera unos segundos antes de agregar otra tarjeta.",
+  "answerFailed": "Esa respuesta no se guardó."
 }
