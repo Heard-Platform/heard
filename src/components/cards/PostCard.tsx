@@ -10,7 +10,7 @@ import { StatementCard } from "./statement/StatementCard";
 import type { EventCard } from "../../types";
 
 interface PostVotingCardProps extends VotingCardProps<EventCard> {
-  onAddOption: (label: string) => void;
+  onAddOption?: (label: string) => void;
 }
 
 type PostCardProps =

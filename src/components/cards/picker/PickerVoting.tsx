@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import { AddOptionField } from "./AddOptionField";
 import { GrowingFill } from "../shared/GrowingFill";
 import {
@@ -37,7 +38,7 @@ interface PickerVotingProps {
   card: EventPickerCard;
   cardsBehindCount: number;
   onAnswer: (optionIds: string[]) => void;
-  onAddOption: (label: string) => void;
+  onAddOption?: (label: string) => void;
 }
 
 export function PickerVoting({
@@ -85,6 +86,7 @@ export function PickerVoting({
           card={card}
           pickedOptionIds={pickedOptionIds}
           isRevealed={isRevealed}
+          canAddOption={onAddOption !== undefined}
           onLockIn={handleLockIn}
         />
       }
@@ -109,7 +111,9 @@ export function PickerVoting({
           />
         ))}
       </div>
-      {!isRevealed && <AddOptionField onAddOption={onAddOption} />}
+      {!isRevealed && onAddOption && (
+        <AddOptionField onAddOption={onAddOption} />
+      )}
     </VotingLayout>
   );
 }
@@ -118,6 +122,7 @@ interface PickerActionsProps {
   card: EventPickerCard;
   pickedOptionIds: string[];
   isRevealed: boolean;
+  canAddOption: boolean;
   onLockIn: () => void;
 }
 
@@ -125,8 +130,10 @@ function PickerActions({
   card,
   pickedOptionIds,
   isRevealed,
+  canAddOption,
   onLockIn,
 }: PickerActionsProps) {
+  const { t } = useTranslation(["pickerCard"]);
   if (isRevealed) {
     return (
       <ActionHint>
@@ -135,7 +142,11 @@ function PickerActions({
     );
   }
   if (card.selection === "one") {
-    return <ActionHint>Tap one, or add your own</ActionHint>;
+    return (
+      <ActionHint>
+        {canAddOption ? t("tapOneOrAddYourOwn") : t("tapOne")}
+      </ActionHint>
+    );
   }
   if (card.selection === "any") {
     return (
