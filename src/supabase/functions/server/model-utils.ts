@@ -451,6 +451,15 @@ export const insertCard = async (card: Card) => {
 export const getCardsForRoom = async (roomId: string): Promise<Card[]> =>
   selectAllWithoutLimit<Card>("cards", { roomId }, "createdAt");
 
+export const getVisibleCardsForRoom = async (
+  roomId: string,
+): Promise<Card[]> =>
+  selectAllWithoutLimit<Card>(
+    "cards",
+    { roomId, isHidden: false },
+    "createdAt",
+  );
+
 export const getCardOrThrow = async (cardId: string): Promise<Card> => {
   const [card] = await selectAllWithoutLimit<Card>("cards", { id: cardId });
   if (!card) throw new RouteError("Card not found", 404);
