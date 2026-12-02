@@ -4,7 +4,7 @@ import type {
   VotingCardProps,
 } from "../shared/card-props";
 import { PickerFeedTile } from "./PickerFeedTile";
-import { PickerResults } from "./PickerResults";
+import { PickerResultsCard } from "./PickerResultsCard";
 import { PickerSpotlight } from "./PickerSpotlight";
 import { PickerVoting } from "./PickerVoting";
 import type {
@@ -38,7 +38,7 @@ export function PickerCard(props: PickerCardProps) {
   }
   if (props.mode === "results") {
     return (
-      <PickerResults
+      <PickerResultsCard
         card={props.card}
         yourPickedOptionIds={getYourPickedOptionIds(props.yourAnswer)}
       />

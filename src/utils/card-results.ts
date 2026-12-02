@@ -31,16 +31,16 @@ export const getStatementVoteShares = (
   };
 };
 
-export interface PickerOptionShare {
+export interface PickerOptionResult {
   id: string;
   label: string;
   pickPercent: number;
   isLeading: boolean;
 }
 
-export const getPickerOptionShares = (
+export const getPickerOptionResults = (
   card: EventPickerCard,
-): PickerOptionShare[] => {
+): PickerOptionResult[] => {
   const highestPickCount =
     _.max(card.options.map((option) => option.pickCount)) ?? 0;
   return card.options.map((option) => ({
@@ -159,10 +159,20 @@ export const describeSliderRoomAnswers = (
 export const formatSliderAverage = (summary: SliderSummary): string =>
   summary.averageValue.toFixed(1);
 
+export const countEventStatementVotes = (
+  voteCounts: EventStatementVoteCounts,
+): number => voteCounts.agree + voteCounts.disagree + voteCounts.pass;
+
 export const describeStatementResponders = (
   voteCounts: EventStatementVoteCounts,
-): string =>
-  formatAnsweredCount(getStatementVoteShares(voteCounts).voteCount);
+): string => formatAnsweredCount(countEventStatementVotes(voteCounts));
+
+export const describeStatementVotes = (
+  voteCounts: EventStatementVoteCounts,
+): string => {
+  const voteCount = countEventStatementVotes(voteCounts);
+  return `${voteCount} ${voteCount === 1 ? "vote" : "votes"}`;
+};
 
 export const describePickerYourPicks = (
   card: EventPickerCard,

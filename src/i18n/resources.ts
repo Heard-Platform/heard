@@ -6,6 +6,8 @@ import enDeck from "./locales/en/deck.json";
 import esDeck from "./locales/es/deck.json";
 import enPickerCard from "./locales/en/pickerCard.json";
 import esPickerCard from "./locales/es/pickerCard.json";
+import enDisplay from "./locales/en/display.json";
+import esDisplay from "./locales/es/display.json";
 
 export const defaultNS = "common";
 
@@ -15,11 +17,13 @@ export const resources = {
     cardMaker: enCardMaker,
     deck: enDeck,
     pickerCard: enPickerCard,
+    display: enDisplay,
   },
   es: {
     postControls: esPostControls,
     cardMaker: esCardMaker,
     deck: esDeck,
     pickerCard: esPickerCard,
+    display: esDisplay,
   },
 } as const;

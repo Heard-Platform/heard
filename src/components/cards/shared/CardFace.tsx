@@ -19,7 +19,7 @@ const SIZES_BY_MODE: Record<EventCardMode, CardFaceSizes> = {
     prompt: "text-[17px] font-bold leading-snug",
   },
   "display-spotlight": {
-    face: "grid h-full content-center gap-[2.2cqw] px-[7cqw] py-[5cqw]",
+    face: "grid h-full content-start gap-[2.2cqw] px-[7cqw] pt-[1cqw] pb-[8cqw]",
     prompt:
       "text-[4.2cqw] font-extrabold leading-[1.1] tracking-tight text-balance",
   },

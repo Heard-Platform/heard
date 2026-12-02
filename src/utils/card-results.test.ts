@@ -7,7 +7,7 @@ import type {
   EventSliderCard,
 } from "../types";
 import {
-  getPickerOptionShares,
+  getPickerOptionResults,
   getRankerStandings,
   getSliderSummary,
   getStatementVoteShares,
@@ -75,7 +75,7 @@ describe("getStatementVoteShares", () => {
   });
 });
 
-describe("getPickerOptionShares", () => {
+describe("getPickerOptionResults", () => {
   it("measures each option against responders, not total picks", () => {
     const card = pickerCard(
       [
@@ -85,7 +85,9 @@ describe("getPickerOptionShares", () => {
       4,
     );
     expect(
-      getPickerOptionShares(card).map((share) => share.pickPercent),
+      getPickerOptionResults(card).map(
+        (optionResult) => optionResult.pickPercent,
+      ),
     ).toEqual([75, 50]);
   });
 
@@ -99,7 +101,9 @@ describe("getPickerOptionShares", () => {
       5,
     );
     expect(
-      getPickerOptionShares(card).map((share) => share.isLeading),
+      getPickerOptionResults(card).map(
+        (optionResult) => optionResult.isLeading,
+      ),
     ).toEqual([true, true, false]);
   });
 
@@ -112,7 +116,9 @@ describe("getPickerOptionShares", () => {
       0,
     );
     expect(
-      getPickerOptionShares(card).some((share) => share.isLeading),
+      getPickerOptionResults(card).some(
+        (optionResult) => optionResult.isLeading,
+      ),
     ).toBe(false);
   });
 });

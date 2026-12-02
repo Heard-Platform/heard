@@ -5,8 +5,13 @@ import type {
   LiveEventView,
   ModeratorAction,
 } from "../../../types";
-import type { EventPost } from "../../../types";
+import type { EventCard, EventPost } from "../../../types";
 import { useIdle } from "../../../hooks/useIdle";
+import {
+  FeatureFlags,
+  isFeatureEnabled,
+} from "../../../utils/constants/feature-flags";
+import type { DisplayMode } from "../../../utils/display-stage";
 import {
   getDisplayScreen,
   isAttendeeStatement,
@@ -29,10 +34,13 @@ import { DisplaySpotlight } from "./DisplaySpotlight";
 import { Loader } from "../../widgets/Loader";
 import { EndSessionConfirm } from "./EndSessionConfirm";
 import { AudienceBreakdown } from "./AudienceBreakdown";
+import { ControlBar } from "./stage/ControlBar";
+import { Stage } from "./stage/Stage";
 
 const CONTROLS_HIDE_AFTER_IDLE_MS = 1000;
 const SCREEN_FADE_SECONDS = 0.25;
 const LOADER_SHOW_AFTER_SECONDS = 0.5;
+const NO_CARDS: EventCard[] = [];
 
 export interface EventDisplayProps {
   eventState: LiveEventView;
@@ -66,6 +74,10 @@ export function EventDisplay({
   const layoutGroupId = useId();
   const { isIdle, resetIdleTimer } = useIdle(CONTROLS_HIDE_AFTER_IDLE_MS);
   const [view, setView] = useState<DisplayView>("agree-vs-disagree");
+  const [mode, setMode] = useState<DisplayMode>("statements");
+  const isNewDisplayEnabled = isFeatureEnabled(
+    FeatureFlags.NEW_EVENT_DISPLAY,
+  );
   const [spotlightStatementId, setSpotlightStatementId] = useState<string | null>(null);
   const [isConfirmingEnd, setIsConfirmingEnd] = useState(false);
   const [isScreenHidden, setIsScreenHidden] = useState(false);
@@ -104,6 +116,11 @@ export function EventDisplay({
     ? `${screen}:${eventState.currentRoomId}`
     : screen;
   const areDoorsOpen = eventState.status !== "setup";
+
+  const handleModeChange = (nextMode: DisplayMode) => {
+    setMode(nextMode);
+    setSpotlightStatementId(null);
+  };
 
   const handleConfirmEnd = () => {
     setIsConfirmingEnd(false);
@@ -158,6 +175,26 @@ export function EventDisplay({
         />
       );
     }
+    if (isNewDisplayEnabled) {
+      return (
+        <Stage
+          title={post.room.topic}
+          topicPosition={(eventState.currentIndex ?? 0) + 1}
+          topicCount={postCount}
+          statements={post.statements}
+          cards={NO_CARDS}
+          startedAt={eventState.startedAt}
+          mode={mode}
+          spotlightCardId={spotlightStatementId}
+          isVotingPaused={eventState.votingPaused}
+          peopleHere={eventState.peopleHere}
+          joinUrl={joinUrl}
+          joinLabel={joinLabel}
+          onSpotlightCard={setSpotlightStatementId}
+          onCloseSpotlight={() => setSpotlightStatementId(null)}
+        />
+      );
+    }
     return (
       <>
         <DisplayBoard
@@ -206,6 +243,25 @@ export function EventDisplay({
           isHidden={isIdle}
           isBusy={isBusy}
           onAction={onAction}
+          onShowAudienceBreakdown={onShowAudienceBreakdown}
+          onHideScreen={handleHideScreen}
+        />
+      );
+    }
+    if (screen === "board" && isNewDisplayEnabled) {
+      return (
+        <ControlBar
+          mode={mode}
+          isVotingPaused={eventState.votingPaused}
+          peopleHere={eventState.peopleHere}
+          finishedCurrentPost={eventState.finishedCurrentPost}
+          canGoBack={canGoBack}
+          isLastPost={isLastPost}
+          isHidden={isIdle}
+          isBusy={isBusy}
+          onModeChange={handleModeChange}
+          onAction={onAction}
+          onEndRequest={() => setIsConfirmingEnd(true)}
           onShowAudienceBreakdown={onShowAudienceBreakdown}
           onHideScreen={handleHideScreen}
         />

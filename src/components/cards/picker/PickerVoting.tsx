@@ -10,8 +10,8 @@ import {
 import {
   describePickerResponders,
   describePickerYourPicks,
-  getPickerOptionShares,
-  type PickerOptionShare,
+  getPickerOptionResults,
+  type PickerOptionResult,
 } from "../../../utils/card-results";
 import type {
   EventPickerCard,
@@ -51,7 +51,7 @@ export function PickerVoting({
     [],
   );
   const [isRevealed, setIsRevealed] = useState(false);
-  const optionShares = getPickerOptionShares(card);
+  const optionResults = getPickerOptionResults(card);
   const isPickLimitReached =
     card.maximumPicks !== undefined &&
     pickedOptionIds.length >= card.maximumPicks;
@@ -99,14 +99,14 @@ export function PickerVoting({
       <div
         className={`-mx-1 min-h-0 overflow-y-auto px-1 ${OPTIONS_CLASSES_BY_LAYOUT[card.layout]}`}
       >
-        {optionShares.map((optionShare) => (
+        {optionResults.map((optionResult) => (
           <OptionButton
-            key={optionShare.id}
-            optionShare={optionShare}
+            key={optionResult.id}
+            optionResult={optionResult}
             layout={card.layout}
-            isPicked={pickedOptionIds.includes(optionShare.id)}
+            isPicked={pickedOptionIds.includes(optionResult.id)}
             isRevealed={isRevealed}
-            isDisabled={isOptionDisabled(optionShare.id)}
+            isDisabled={isOptionDisabled(optionResult.id)}
             onTap={handleTapOption}
           />
         ))}
@@ -160,7 +160,7 @@ function PickerActions({
 }
 
 interface OptionButtonProps {
-  optionShare: PickerOptionShare;
+  optionResult: PickerOptionResult;
   layout: EventPickerLayout;
   isPicked: boolean;
   isRevealed: boolean;
@@ -169,7 +169,7 @@ interface OptionButtonProps {
 }
 
 function OptionButton({
-  optionShare,
+  optionResult,
   layout,
   isPicked,
   isRevealed,
@@ -190,22 +190,22 @@ function OptionButton({
       type="button"
       disabled={isDisabled || isRevealed}
       aria-pressed={isPicked}
-      onClick={() => onTap(optionShare.id)}
+      onClick={() => onTap(optionResult.id)}
       className={`card-option-bg relative cursor-pointer items-center gap-2 overflow-hidden border-2 text-[15px] font-semibold transition-colors disabled:cursor-default ${shapeClassName} ${borderClassName} ${dimClassName}`}
     >
       {isRevealed && (
         <GrowingFill
           edge="left"
-          sharePercent={optionShare.pickPercent}
+          sharePercent={optionResult.pickPercent}
           className={fillClassName}
         />
       )}
       <span className="relative min-w-0 flex-1 truncate">
-        {optionShare.label}
+        {optionResult.label}
       </span>
       {isRevealed && (
         <span className="relative tabular-nums">
-          {optionShare.pickPercent}%
+          {optionResult.pickPercent}%
         </span>
       )}
     </button>

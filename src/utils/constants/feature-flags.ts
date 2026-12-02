@@ -18,6 +18,7 @@ export enum FeatureFlags {
   STATEMENT_APPROVAL = "STATEMENT_APPROVAL",
   FLYER_EVENT_INVITE = "FLYER_EVENT_INVITE",
   SUPER_AGREE = "SUPER_AGREE",
+  NEW_EVENT_DISPLAY = "NEW_EVENT_DISPLAY",
 }
 
 export interface FeatureFlagsConfig {
@@ -36,6 +37,7 @@ export interface FeatureFlagsConfig {
   [FeatureFlags.STATEMENT_APPROVAL]: boolean;
   [FeatureFlags.FLYER_EVENT_INVITE]: boolean;
   [FeatureFlags.SUPER_AGREE]: boolean;
+  [FeatureFlags.NEW_EVENT_DISPLAY]: boolean;
 }
 
 export const FEATURE_FLAGS: Record<Environment, FeatureFlagsConfig> = {
@@ -55,6 +57,7 @@ export const FEATURE_FLAGS: Record<Environment, FeatureFlagsConfig> = {
     STATEMENT_APPROVAL: true,
     FLYER_EVENT_INVITE: true,
     SUPER_AGREE: true,
+    NEW_EVENT_DISPLAY: false,
   },
   development: {
     ONLY_JOINED_COMMUNITIES: true,
@@ -72,6 +75,7 @@ export const FEATURE_FLAGS: Record<Environment, FeatureFlagsConfig> = {
     STATEMENT_APPROVAL: true,
     FLYER_EVENT_INVITE: true,
     SUPER_AGREE: true,
+    NEW_EVENT_DISPLAY: true,
   }
 }
 
