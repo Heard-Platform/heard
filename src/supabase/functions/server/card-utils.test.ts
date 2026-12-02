@@ -152,6 +152,7 @@ const PICKER_CARD: Card = {
   roomId: "room-1",
   text: "Best snack?",
   authorId: "user-1",
+  isHidden: false,
   createdAt: NOW,
   type: "picker",
   settings: {

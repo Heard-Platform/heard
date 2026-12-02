@@ -122,6 +122,7 @@ export const buildCard = (
     roomId,
     text: newCard.text.trim(),
     authorId,
+    isHidden: false,
     createdAt: now,
   };
   switch (newCard.type) {
