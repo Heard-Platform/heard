@@ -12,6 +12,8 @@ import { PhoneFrame } from "./PhoneFrame";
 import { StoryContainer } from "./StoryContainer";
 
 const POSTING_DELAY_MS = 900;
+const REWRITE_STATEMENT =
+  "Holiday shopping starts way too early now.";
 
 interface MakerStoryCase {
   label: string;
@@ -149,6 +151,9 @@ function MakerCases({ storyCases }: { storyCases: MakerStoryCase[] }) {
 
 function OpenableMakerSheet() {
   const [isOpen, setIsOpen] = useState(false);
+  const [startingStatement, setStartingStatement] = useState<
+    string | null
+  >(null);
   const [lastAddedCard, setLastAddedCard] =
     useState<NewEventCard | null>(null);
 
@@ -160,11 +165,30 @@ function OpenableMakerSheet() {
     return true;
   };
 
+  const handleOpenNew = () => {
+    setStartingStatement(null);
+    setIsOpen(true);
+  };
+
+  const handleOpenRewrite = () => {
+    setStartingStatement(REWRITE_STATEMENT);
+    setIsOpen(true);
+  };
+
   return (
     <div className="flex flex-col items-start gap-3">
-      <Button type="button" onClick={() => setIsOpen(true)}>
-        + New
-      </Button>
+      <div className="flex gap-2">
+        <Button type="button" onClick={handleOpenNew}>
+          + New
+        </Button>
+        <Button
+          type="button"
+          variant="outline"
+          onClick={handleOpenRewrite}
+        >
+          Rewrite a statement
+        </Button>
+      </div>
       {lastAddedCard && (
         <pre className="max-w-md overflow-x-auto rounded-md border p-3 text-xs">
           {JSON.stringify(lastAddedCard, null, 2)}
@@ -172,6 +196,7 @@ function OpenableMakerSheet() {
       )}
       <MakerSheet
         isOpen={isOpen}
+        startingStatement={startingStatement}
         onClose={() => setIsOpen(false)}
         onAddCard={handleAddCard}
       />
@@ -189,7 +214,7 @@ export function MakerSheetStory() {
           id: "sheet",
           label: "Sheet",
           description:
-            "Opens from + New. Adding takes a moment, then the sheet closes and shows what it sent.",
+            "Opens from + New, or from a statement's rewrite link with its text filled in. Adding takes a moment, then the sheet closes and shows what it sent.",
           children: <OpenableMakerSheet />,
         },
         {

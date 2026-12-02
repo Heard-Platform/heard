@@ -11,6 +11,7 @@ import type { EventCard } from "../../types";
 
 interface PostVotingCardProps extends VotingCardProps<EventCard> {
   onAddOption?: (label: string) => void;
+  onRewrite: (text: string) => void;
 }
 
 type PostCardProps =

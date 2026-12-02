@@ -1,4 +1,8 @@
-import type { CardProps } from "../shared/card-props";
+import type {
+  DisplayCardProps,
+  ResultsCardProps,
+  VotingCardProps,
+} from "../shared/card-props";
 import { StatementFeedTile } from "./StatementFeedTile";
 import { StatementResults } from "./StatementResults";
 import { StatementSpotlight } from "./StatementSpotlight";
@@ -9,11 +13,19 @@ import type {
   SimpleVoteType,
 } from "../../../types";
 
-type StatementCardProps = CardProps<EventStatementCard>;
+interface StatementVotingCardProps
+  extends VotingCardProps<EventStatementCard> {
+  onRewrite: (text: string) => void;
+}
+
+type StatementCardProps =
+  | StatementVotingCardProps
+  | ResultsCardProps<EventStatementCard>
+  | DisplayCardProps<EventStatementCard>;
 
 export function StatementCard(props: StatementCardProps) {
   if (props.mode === "voting") {
-    const { card, cardsBehindCount, onAnswer } = props;
+    const { card, cardsBehindCount, onAnswer, onRewrite } = props;
     return (
       <StatementVoting
         key={card.id}
@@ -24,6 +36,7 @@ export function StatementCard(props: StatementCardProps) {
           onAnswer({ type: "statement", vote: "disagree" })
         }
         onPass={() => onAnswer({ type: "statement", vote: "pass" })}
+        onRewrite={() => onRewrite(card.text)}
       />
     );
   }

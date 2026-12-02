@@ -1,4 +1,6 @@
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
+import { Pencil } from "lucide-react";
 import { ActionHint, VotingLayout } from "../shared/VotingLayout";
 import { StatementShareBar, VOTE_LABELS } from "./StatementShareBar";
 import { StatementVoteButtons } from "./StatementVoteButtons";
@@ -8,12 +10,16 @@ import type {
   SimpleVoteType,
 } from "../../../types";
 
+const REWRITE_BUTTON_CLASS_NAME =
+  "secondary-text-strong flex shrink-0 cursor-pointer items-center gap-1.5 self-start text-sm font-semibold underline-offset-2 hover:underline";
+
 interface StatementVotingProps {
   card: EventStatementCard;
   cardsBehindCount: number;
   onAgree: () => void;
   onDisagree: () => void;
   onPass: () => void;
+  onRewrite: () => void;
 }
 
 export function StatementVoting({
@@ -22,7 +28,9 @@ export function StatementVoting({
   onAgree,
   onDisagree,
   onPass,
+  onRewrite,
 }: StatementVotingProps) {
+  const { t } = useTranslation(["statementCard"]);
   const [yourVote, setYourVote] = useState<SimpleVoteType | null>(
     null,
   );
@@ -58,6 +66,14 @@ export function StatementVoting({
         )
       }
     >
+      <button
+        type="button"
+        onClick={onRewrite}
+        className={REWRITE_BUTTON_CLASS_NAME}
+      >
+        <Pencil className="size-3.5" />
+        {t("rewriteLabel")}
+      </button>
       {yourVote !== null && (
         <>
           <div className="flex-1" />

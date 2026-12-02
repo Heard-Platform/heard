@@ -38,6 +38,9 @@ export function DeckScreen({
     useState<EventCard | null>(null);
   const [isTimerHeld, setIsTimerHeld] = useState(false);
   const [isMakerOpen, setIsMakerOpen] = useState(false);
+  const [startingStatement, setStartingStatement] = useState<
+    string | null
+  >(null);
 
   const shownCard = revealingCard
     ? (cards.find((card) => card.id === revealingCard.id) ??
@@ -66,6 +69,16 @@ export function DeckScreen({
     setIsTimerHeld(!isTimerHeld);
   };
 
+  const handleOpenMaker = () => {
+    setStartingStatement(null);
+    setIsMakerOpen(true);
+  };
+
+  const handleRewrite = (text: string) => {
+    setStartingStatement(text);
+    setIsMakerOpen(true);
+  };
+
   const handleRevealFinish = () => {
     setRevealingCard(null);
     setIsTimerHeld(false);
@@ -79,7 +92,7 @@ export function DeckScreen({
       <Button
         type="button"
         aria-label={t("newCardLabel")}
-        onClick={() => setIsMakerOpen(true)}
+        onClick={handleOpenMaker}
         className={NEW_CARD_BUTTON_CLASS_NAME}
       >
         <Plus className="size-3.5" strokeWidth={3} />
@@ -99,6 +112,7 @@ export function DeckScreen({
                 card={shownCard}
                 cardsBehindCount={cardsBehindCount}
                 onAnswer={handleAnswer}
+                onRewrite={handleRewrite}
               />
             </div>
           </div>
@@ -117,6 +131,7 @@ export function DeckScreen({
       )}
       <MakerSheet
         isOpen={isMakerOpen}
+        startingStatement={startingStatement}
         onClose={() => setIsMakerOpen(false)}
         onAddCard={onAddCard}
       />

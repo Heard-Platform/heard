@@ -5,6 +5,8 @@ import { Button } from "../components/ui/button";
 import { PhoneFrame } from "./PhoneFrame";
 import { ProjectorFrame } from "./ProjectorFrame";
 
+const noop = () => {};
+
 const CARDS_BEHIND = 2;
 
 export interface PostCardStoryCase {
@@ -137,6 +139,7 @@ function AnswerablePostCard({
             cardsBehindCount={CARDS_BEHIND}
             onAnswer={handleAnswer}
             onAddOption={handleAddOption}
+            onRewrite={noop}
           />
         </div>
       </PhoneFrame>
