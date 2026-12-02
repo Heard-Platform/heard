@@ -6,10 +6,8 @@ import type {
   Statement,
 } from "../types";
 import { countOpinionatedCardVotes } from "./card-results";
-import {
-  AVATAR_OPTIONS,
-  type AvatarAnimal,
-} from "./constants/avatars";
+import { AVATAR_ANIMALS } from "./constants/avatar-animals";
+import type { AvatarAnimal } from "./constants/avatars";
 import {
   getVoteShares,
   isAttendeeStatement,
@@ -39,7 +37,7 @@ export const pickAuthorAnimal = (authorId: string): AvatarAnimal => {
   const characterSum = _.sumBy(authorId.split(""), (character) =>
     character.charCodeAt(0),
   );
-  return AVATAR_OPTIONS[characterSum % AVATAR_OPTIONS.length].value;
+  return AVATAR_ANIMALS[characterSum % AVATAR_ANIMALS.length];
 };
 
 export const toStatementCard = (

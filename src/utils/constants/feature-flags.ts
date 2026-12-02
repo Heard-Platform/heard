@@ -59,8 +59,8 @@ export const FEATURE_FLAGS: Record<Environment, FeatureFlagsConfig> = {
     STATEMENT_APPROVAL: true,
     FLYER_EVENT_INVITE: true,
     SUPER_AGREE: true,
-    NEW_EVENT_DISPLAY: false,
-    EVENT_CARDS: false,
+    NEW_EVENT_DISPLAY: true,
+    EVENT_CARDS: true,
   },
   development: {
     ONLY_JOINED_COMMUNITIES: true,
