@@ -1,9 +1,9 @@
-import type { MouseEvent as ReactMouseEvent, ReactNode } from "react";
-import { motion, useTransform, type MotionValue } from "motion/react";
+import type { ReactNode } from "react";
+import { motion, type MotionValue } from "motion/react";
 import { Check, Star, X } from "lucide-react";
 import { Button } from "./ui/button";
 import type { SwipeVote } from "./flyer/FlyerSwipeCard";
-import { useSuperAgreeCharge } from "../hooks/useSuperAgreeCharge";
+import { useSuperAgreeButton } from "../hooks/useSuperAgreeButton";
 
 interface VoteButtonProps {
   label: string;
@@ -30,42 +30,16 @@ interface ChargeableAgreeButtonProps {
   onSuperAgree: () => void;
 }
 
-const isKeyboardClick = (event: ReactMouseEvent) => event.detail === 0;
-
 export function ChargeableAgreeButton({
   chargeProgress: sharedChargeProgress,
   onAgree,
   onSuperAgree,
 }: ChargeableAgreeButtonProps) {
-  const {
-    chargeProgress,
-    startCharging,
-    stopCharging,
-    isFullyCharged,
-    isPartlyCharged,
-  } = useSuperAgreeCharge(sharedChargeProgress);
-  const superAgreeClipPath = useTransform(
-    chargeProgress,
-    (progress) => `inset(0 ${100 - progress * 100}% 0 0)`,
-  );
-
-  const handlePointerDown = () => {
-    startCharging(onSuperAgree);
-  };
-
-  const handlePointerUp = () => {
-    const wasTap = !isFullyCharged() && !isPartlyCharged();
-    stopCharging();
-    if (wasTap) onAgree();
-  };
-
-  const handleClick = (event: ReactMouseEvent) => {
-    if (isKeyboardClick(event)) onAgree();
-  };
-
-  const handleContextMenu = (event: ReactMouseEvent) => {
-    event.preventDefault();
-  };
+  const { superAgreeClipPath, handlers } = useSuperAgreeButton({
+    sharedChargeProgress,
+    onAgree,
+    onSuperAgree,
+  });
 
   return (
     <div className="flex flex-col gap-1">
@@ -73,12 +47,7 @@ export function ChargeableAgreeButton({
         variant="outline"
         size="lg"
         className="agree-border relative touch-none select-none overflow-hidden border-2 px-1"
-        onPointerDown={handlePointerDown}
-        onPointerUp={handlePointerUp}
-        onPointerLeave={stopCharging}
-        onPointerCancel={stopCharging}
-        onClick={handleClick}
-        onContextMenu={handleContextMenu}
+        {...handlers}
       >
         <span className="flex items-center gap-1 font-bold agree-text">
           <Check />

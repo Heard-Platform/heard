@@ -55,7 +55,12 @@ const sliderCard = (
 describe("getStatementVoteShares", () => {
   it("turns vote counts into rounded percents of all votes", () => {
     expect(
-      getStatementVoteShares({ agree: 31, disagree: 6, pass: 10 }),
+      getStatementVoteShares({
+        agree: 31,
+        disagree: 6,
+        pass: 10,
+        superAgree: 0,
+      }),
     ).toEqual({
       agreePercent: 66,
       disagreePercent: 13,
@@ -66,7 +71,12 @@ describe("getStatementVoteShares", () => {
 
   it("returns zero percents when nobody has voted", () => {
     expect(
-      getStatementVoteShares({ agree: 0, disagree: 0, pass: 0 }),
+      getStatementVoteShares({
+        agree: 0,
+        disagree: 0,
+        pass: 0,
+        superAgree: 0,
+      }),
     ).toEqual({
       agreePercent: 0,
       disagreePercent: 0,
@@ -204,7 +214,7 @@ describe("countOpinionatedCardVotes", () => {
         id: "statement",
         text: "Say",
         author: { kind: "host" },
-        voteCounts: { agree: 3, disagree: 2, pass: 7 },
+        voteCounts: { agree: 3, disagree: 2, pass: 7, superAgree: 0 },
       }),
     ).toBe(5);
   });

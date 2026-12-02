@@ -67,6 +67,7 @@ describe("toStatementCard", () => {
       agree: 3,
       disagree: 1,
       pass: 2,
+      superAgree: 0,
     });
   });
 

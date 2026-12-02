@@ -1,3 +1,8 @@
 {
-  "rewriteLabel": "Rewrite this in your own words"
+  "rewriteLabel": "Rewrite this in your own words",
+  "disagreeLabel": "Disagree",
+  "passLabel": "Pass",
+  "agreeLabel": "Agree",
+  "superLabel": "Super",
+  "holdForSuperText": "Hold for Super"
 }

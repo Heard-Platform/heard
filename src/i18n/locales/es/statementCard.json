@@ -1,3 +1,8 @@
 {
-  "rewriteLabel": "Reescríbelo con tus palabras"
+  "rewriteLabel": "Reescríbelo con tus palabras",
+  "disagreeLabel": "En desacuerdo",
+  "passLabel": "Paso",
+  "agreeLabel": "De acuerdo",
+  "superLabel": "Súper",
+  "holdForSuperText": "Mantén para Súper"
 }

@@ -5,6 +5,7 @@
   --card-option-line: #eae3d6;
   --card-neutral: #d9d1c2;
   --card-disagree: #c4501e;
+  --card-super-agree: #7e22ce;
 }
 
 .card-shadow {
@@ -82,6 +83,10 @@
 
 .card-agree-text {
   color: var(--card-primary);
+}
+
+.card-super-agree-text {
+  color: var(--card-super-agree);
 }
 
 .card-disagree-text {

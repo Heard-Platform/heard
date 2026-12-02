@@ -1,5 +1,5 @@
 import type { AvatarAnimal } from "../utils/constants/avatars";
-import type { SimpleVoteType } from "./index";
+import type { VoteType } from "./index";
 
 export type EventCardMode =
   | "voting"
@@ -21,6 +21,7 @@ export interface EventStatementVoteCounts {
   agree: number;
   disagree: number;
   pass: number;
+  superAgree: number;
 }
 
 export interface EventStatementCard {
@@ -108,7 +109,7 @@ export type NewEventCard =
     };
 
 export type EventCardAnswer =
-  | { type: "statement"; vote: SimpleVoteType }
+  | { type: "statement"; vote: VoteType }
   | { type: "picker"; optionIds: string[] }
   | { type: "ranker"; optionIds: string[] }
   | { type: "slider"; value: number };
