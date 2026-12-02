@@ -25,12 +25,14 @@ const CLOSE_BUTTON_CLASS_NAME =
 
 interface MakerSheetProps {
   isOpen: boolean;
+  startingStatement: string | null;
   onClose: () => void;
   onAddCard: (newCard: NewEventCard) => Promise<boolean>;
 }
 
 export function MakerSheet({
   isOpen,
+  startingStatement,
   onClose,
   onAddCard,
 }: MakerSheetProps) {
@@ -46,6 +48,22 @@ export function MakerSheet({
     pickQuestionPlaceholderKeys,
   );
   const [isAdding, setIsAdding] = useState(false);
+  const [wasOpen, setWasOpen] = useState(isOpen);
+  const [isRewriteDraft, setIsRewriteDraft] = useState(false);
+
+  if (isOpen !== wasOpen) {
+    setWasOpen(isOpen);
+    if (isOpen && startingStatement !== null) {
+      setDraft({
+        ...createEmptyCardDraft(defaultSliderLabels),
+        text: startingStatement,
+      });
+      setIsRewriteDraft(true);
+    } else if (isOpen && isRewriteDraft) {
+      setDraft(createEmptyCardDraft(defaultSliderLabels));
+      setIsRewriteDraft(false);
+    }
+  }
 
   const handleOpenChange = (isNowOpen: boolean) => {
     if (!isNowOpen) onClose();
@@ -60,6 +78,7 @@ export function MakerSheet({
       setIsAdding(false);
     }
     setDraft(createEmptyCardDraft(defaultSliderLabels));
+    setIsRewriteDraft(false);
     setPlaceholderKeys(pickQuestionPlaceholderKeys());
     onClose();
   };

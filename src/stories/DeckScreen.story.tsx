@@ -10,6 +10,7 @@ import { PhoneFrame } from "./PhoneFrame";
 import { StoryContainer } from "./StoryContainer";
 
 const POSTING_DELAY_MS = 900;
+const noop = () => {};
 const SLIDER_VALUE_COUNT = 11;
 const STORY_DESCRIPTION =
   "The attendee deck at a live event: answer a card, see the room for 3 seconds, then the next card. Tap the bar to hold. + New opens the maker.";
@@ -193,6 +194,7 @@ function PlayableDeck({ startingCards }: PlayableDeckProps) {
             answeredCount={answeredCount}
             onAnswer={handleAnswer}
             onAddCard={handleAddCard}
+            onRewrite={noop}
             onFinish={() => setIsFinished(true)}
           />
         )}
