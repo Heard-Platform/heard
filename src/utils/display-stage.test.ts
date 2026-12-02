@@ -100,6 +100,17 @@ describe("pickStageStatements", () => {
     );
     expect(picked.map(({ id }) => id)).toEqual(["voted"]);
   });
+
+  it("shows attendee statements once they pass 2 votes", () => {
+    const picked = pickStageStatements(
+      [
+        attendeeStatement("two", { agrees: 1, disagrees: 1 }),
+        attendeeStatement("three", { agrees: 1, disagrees: 1, passes: 1 }),
+      ],
+      STARTED_AT,
+    );
+    expect(picked.map(({ id }) => id)).toEqual(["three"]);
+  });
 });
 
 describe("buildFeedCards", () => {

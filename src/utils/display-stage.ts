@@ -9,7 +9,6 @@ import {
   type AvatarAnimal,
 } from "./constants/avatars";
 import {
-  ATTENDEE_STATEMENT_MIN_VOTES_FOR_BOARD,
   getVoteShares,
   isAttendeeStatement,
   pickBoardStatements,
@@ -26,6 +25,7 @@ export const DISPLAY_MODES: DisplayMode[] = [
 
 export const HIGHLIGHT_ROTATE_MS = 8000;
 export const TICKER_STATEMENT_LIMIT = 5;
+export const STAGE_ATTENDEE_STATEMENT_MIN_VOTES = 3;
 
 export const pickAuthorAnimal = (authorId: string): AvatarAnimal => {
   const characterSum = _.sumBy(authorId.split(""), (character) =>
@@ -58,7 +58,7 @@ const isShownOnStage = (
   !statement.isHidden &&
   (!isAttendeeStatement(statement, startedAt) ||
     getVoteShares(statement).total >=
-      ATTENDEE_STATEMENT_MIN_VOTES_FOR_BOARD);
+      STAGE_ATTENDEE_STATEMENT_MIN_VOTES);
 
 export const pickStageStatements = (
   statements: Statement[],
