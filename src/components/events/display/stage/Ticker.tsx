@@ -30,7 +30,7 @@ export function Ticker({ entries }: TickerProps) {
         />
       ))}
       <div className={BRAND_CLASS_NAME}>
-        <div className="origin-right scale-80">
+        <div className="flex origin-right scale-80">
           <DisplayBrand />
         </div>
       </div>
