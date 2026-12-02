@@ -7,26 +7,21 @@ import {
 } from "../../../../utils/event-display";
 
 const VIEW_CLASS_NAME =
-  "flex min-h-0 flex-1 flex-col gap-[1.1cqw] overflow-y-auto px-[7.5cqw] pb-[7.5cqw]";
+  "flex min-h-0 flex-1 flex-col gap-[0.6cqw] overflow-y-auto px-[3.75cqw] pb-[7.5cqw]";
 const HEADINGS_CLASS_NAME =
-  "stage-muted-text stage-page-bg sticky top-0 z-10 flex shrink-0 items-center gap-[1.9cqw] px-[1.6cqw] pb-[0.3cqw] text-[1.1cqw] font-extrabold uppercase tracking-[0.08em]";
-const SHARES_COLUMN_CLASS_NAME =
-  "flex w-[32.8cqw] shrink-0 justify-between";
-const VOTES_COLUMN_CLASS_NAME = "w-[5.5cqw] shrink-0 text-right";
+  "stage-page-bg sticky top-0 z-10 flex shrink-0 justify-end gap-[1cqw] px-[1.3cqw] text-[0.95cqw] font-extrabold uppercase tracking-[0.08em]";
+const PERCENT_CELL_CLASS_NAME = "w-[5.6cqw] text-right";
 const ROW_CLASS_NAME =
-  "stage-panel-bg flex min-h-[5cqw] w-full shrink-0 cursor-pointer items-center gap-[1.9cqw] rounded-[1.25cqw] px-[1.6cqw] py-[0.8cqw] text-left";
+  "stage-panel-bg relative grid min-h-[3.7cqw] w-full shrink-0 cursor-pointer grid-cols-[minmax(0,1fr)_auto] items-center gap-[1.4cqw] overflow-hidden rounded-[0.7cqw] px-[1.3cqw] py-[0.7cqw] text-left";
 const ROW_TEXT_CLASS_NAME =
-  "flex min-w-0 flex-1 flex-wrap items-center gap-[0.8cqw] text-[1.72cqw] font-semibold leading-tight";
+  "relative flex min-w-0 items-center gap-[0.8cqw] text-[1.75cqw] font-semibold leading-tight";
 const ROW_CHIP_CLASS_NAME =
-  "stage-pill inline-flex items-center gap-[0.3cqw] rounded-full px-[0.6cqw] py-[0.25cqw] text-[0.9cqw] font-bold uppercase tracking-wider";
-const ROW_SHARES_CLASS_NAME =
-  "flex w-[32.8cqw] shrink-0 flex-col gap-[0.5cqw]";
-const SHARE_BAR_CLASS_NAME =
-  "flex h-[1.4cqw] overflow-hidden rounded-full";
-const SHARE_PERCENTS_CLASS_NAME =
-  "flex justify-between text-[1.25cqw] font-bold tabular-nums";
-const ROW_VOTES_CLASS_NAME =
-  "stage-muted-text w-[5.5cqw] shrink-0 text-right text-[1.56cqw] font-bold tabular-nums";
+  "stage-pill inline-flex shrink-0 items-center gap-[0.3cqw] rounded-full px-[0.6cqw] py-[0.25cqw] text-[0.9cqw] font-bold uppercase tracking-wider";
+const ROW_PERCENTS_CLASS_NAME =
+  "relative flex gap-[1cqw] whitespace-nowrap text-[1.9cqw] font-extrabold leading-none tabular-nums";
+const WAITING_CLASS_NAME =
+  "stage-muted-text relative whitespace-nowrap text-[1.15cqw] font-semibold";
+const SHARE_EDGE_CLASS_NAME = "absolute inset-y-0 w-[0.35cqw]";
 const EMPTY_CLASS_NAME =
   "stage-muted-text py-[4cqw] text-center text-[1.6cqw] font-semibold";
 
@@ -46,13 +41,12 @@ export function StatementsView({
   return (
     <div className={VIEW_CLASS_NAME}>
       <div className={HEADINGS_CLASS_NAME}>
-        <span className="flex-1">{t("statementsHeading")}</span>
-        <span className={SHARES_COLUMN_CLASS_NAME}>
-          <span className="stage-agree-text">{t("agree")}</span>
-          <span>{t("pass")}</span>
-          <span className="stage-disagree-text">{t("disagree")}</span>
+        <span className={`stage-agree-text ${PERCENT_CELL_CLASS_NAME}`}>
+          {t("agree")}
         </span>
-        <span className={VOTES_COLUMN_CLASS_NAME}>{t("votes")}</span>
+        <span className={`stage-disagree-text ${PERCENT_CELL_CLASS_NAME}`}>
+          {t("disagree")}
+        </span>
       </div>
       {statements.length === 0 && (
         <p className={EMPTY_CLASS_NAME}>{t("noStatements")}</p>
@@ -89,8 +83,27 @@ function StatementLine({
       onClick={() => onSelect(statement.id)}
       className={ROW_CLASS_NAME}
     >
+      <span aria-hidden className="absolute inset-0 flex">
+        <span
+          className="stage-agree-tint-bg relative h-full transition-[width] duration-700 ease-out"
+          style={{ width: `${voteShares.agree}%` }}
+        >
+          {voteShares.agree > 0 && (
+            <span className={`stage-agree-fill left-0 ${SHARE_EDGE_CLASS_NAME}`} />
+          )}
+        </span>
+        <span className="h-full flex-1" />
+        <span
+          className="stage-disagree-tint-bg relative h-full transition-[width] duration-700 ease-out"
+          style={{ width: `${voteShares.disagree}%` }}
+        >
+          {voteShares.disagree > 0 && (
+            <span className={`stage-disagree-fill right-0 ${SHARE_EDGE_CLASS_NAME}`} />
+          )}
+        </span>
+      </span>
       <span className={ROW_TEXT_CLASS_NAME}>
-        <span>{statement.text}</span>
+        <span className="min-w-0 truncate">{statement.text}</span>
         {isFromTheRoom && (
           <span className={ROW_CHIP_CLASS_NAME}>
             {t("fromTheRoom")}
@@ -103,34 +116,18 @@ function StatementLine({
           </span>
         )}
       </span>
-      <span className={ROW_SHARES_CLASS_NAME}>
-        <span className={SHARE_BAR_CLASS_NAME}>
-          <span
-            className="stage-agree-fill"
-            style={{ width: `${voteShares.agree}%` }}
-          />
-          <span
-            className="stage-pass-fill"
-            style={{ width: `${voteShares.pass}%` }}
-          />
-          <span
-            className="stage-disagree-fill"
-            style={{ width: `${voteShares.disagree}%` }}
-          />
-        </span>
-        <span className={SHARE_PERCENTS_CLASS_NAME}>
-          <span className="stage-agree-text">
+      {voteShares.total === 0 ? (
+        <span className={WAITING_CLASS_NAME}>{t("waitingForVotes")}</span>
+      ) : (
+        <span className={ROW_PERCENTS_CLASS_NAME}>
+          <span className={PERCENT_CELL_CLASS_NAME}>
             {Math.round(voteShares.agree)}%
           </span>
-          <span className="stage-muted-text">
-            {Math.round(voteShares.pass)}%
-          </span>
-          <span className="stage-disagree-text">
+          <span className={PERCENT_CELL_CLASS_NAME}>
             {Math.round(voteShares.disagree)}%
           </span>
         </span>
-      </span>
-      <span className={ROW_VOTES_CLASS_NAME}>{voteShares.total}</span>
+      )}
     </button>
   );
 }
