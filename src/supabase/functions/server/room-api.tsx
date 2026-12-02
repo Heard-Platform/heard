@@ -19,6 +19,8 @@ import {
   saveStatement,
 } from "./kv-utils.tsx";
 import { createNewRoomData } from "./room-utils.ts";
+import { addSeedCards } from "./add-card-utils.ts";
+import { isValidNewCard, NEW_CARD_ERROR_MESSAGE } from "./card-utils.ts";
 import { insertAnalyticsEvent, insertDemographicQuestion, recordRoomEngagement, saveRoomView } from "./model-utils.ts";
 
 
@@ -35,6 +37,7 @@ app.post(
         description,
         subHeard: communityName,
         seedStatements,
+        seedCards,
         cover,
         allowAnonymous,
         requiresStatementApproval,
@@ -51,6 +54,13 @@ app.post(
           { error: "Topic must be at least 5 characters" },
           400,
         );
+      }
+
+      if (
+        seedCards !== undefined &&
+        (!Array.isArray(seedCards) || !seedCards.every(isValidNewCard))
+      ) {
+        return c.json({ error: NEW_CARD_ERROR_MESSAGE }, 400);
       }
 
       if (Array.isArray(demographicQuestions)) {
@@ -152,6 +162,10 @@ app.post(
         }
 
         console.log(`Created ${statements.length} seed statements for room ${roomId}`);
+      }
+
+      if (seedCards?.length > 0) {
+        await addSeedCards(roomId, userId, seedCards, Date.now());
       }
 
       // Save demographic questions if provided

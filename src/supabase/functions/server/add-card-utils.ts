@@ -14,6 +14,17 @@ import { insertCard } from "./model-utils.ts";
 import { logActionUnlessRateLimited } from "./rate-limit-utils.ts";
 import { RouteError } from "./route-error.ts";
 
+export const addSeedCards = async (
+  roomId: string,
+  authorId: string,
+  seedCards: NewCard[],
+  now: number,
+) => {
+  for (const [index, newCard] of seedCards.entries()) {
+    await insertCard(buildCard(newCard, roomId, authorId, now + index));
+  }
+};
+
 export const addCard = async (
   roomId: string,
   userId: string | undefined,
