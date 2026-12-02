@@ -10,7 +10,7 @@ import { StatementVoting } from "./StatementVoting";
 import type {
   EventCardAnswer,
   EventStatementCard,
-  SimpleVoteType,
+  VoteType,
 } from "../../../types";
 
 interface StatementVotingCardProps
@@ -36,6 +36,9 @@ export function StatementCard(props: StatementCardProps) {
           onAnswer({ type: "statement", vote: "disagree" })
         }
         onPass={() => onAnswer({ type: "statement", vote: "pass" })}
+        onSuperAgree={() =>
+          onAnswer({ type: "statement", vote: "super_agree" })
+        }
         onRewrite={() => onRewrite(card.text)}
       />
     );
@@ -58,5 +61,5 @@ export function StatementCard(props: StatementCardProps) {
 
 const getYourVote = (
   yourAnswer?: EventCardAnswer,
-): SimpleVoteType | undefined =>
+): VoteType | undefined =>
   yourAnswer?.type === "statement" ? yourAnswer.vote : undefined;

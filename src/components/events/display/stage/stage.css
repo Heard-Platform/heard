@@ -12,6 +12,7 @@
   --stage-agree-ink: #8fb2f5;
   --stage-disagree: #e8794a;
   --stage-disagree-ink: #f2a07c;
+  --stage-super-agree-ink: #d4b4ff;
   --stage-ticker-end: #3a1a5e;
 }
 
@@ -19,6 +20,7 @@
   --card-ink: var(--stage-ink);
   --card-primary: var(--stage-agree);
   --card-disagree: var(--stage-disagree);
+  --card-super-agree: var(--stage-super-agree-ink);
   --card-neutral: var(--stage-dim);
   --card-option: var(--stage-panel);
   --card-option-line: var(--stage-line);

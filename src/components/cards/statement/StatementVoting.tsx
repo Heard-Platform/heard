@@ -7,7 +7,7 @@ import { StatementVoteButtons } from "./StatementVoteButtons";
 import { describeStatementResponders } from "../../../utils/card-results";
 import type {
   EventStatementCard,
-  SimpleVoteType,
+  VoteType,
 } from "../../../types";
 
 const REWRITE_BUTTON_CLASS_NAME =
@@ -19,6 +19,7 @@ interface StatementVotingProps {
   onAgree: () => void;
   onDisagree: () => void;
   onPass: () => void;
+  onSuperAgree: () => void;
   onRewrite: () => void;
 }
 
@@ -28,10 +29,11 @@ export function StatementVoting({
   onAgree,
   onDisagree,
   onPass,
+  onSuperAgree,
   onRewrite,
 }: StatementVotingProps) {
   const { t } = useTranslation(["statementCard"]);
-  const [yourVote, setYourVote] = useState<SimpleVoteType | null>(
+  const [yourVote, setYourVote] = useState<VoteType | null>(
     null,
   );
 
@@ -50,6 +52,11 @@ export function StatementVoting({
     onPass();
   };
 
+  const handleSuperAgree = () => {
+    setYourVote("super_agree");
+    onSuperAgree();
+  };
+
   return (
     <VotingLayout
       card={card}
@@ -60,6 +67,7 @@ export function StatementVoting({
             onAgree={handleAgree}
             onDisagree={handleDisagree}
             onPass={handlePass}
+            onSuperAgree={handleSuperAgree}
           />
         ) : (
           <ActionHint>{describeYourVote(card, yourVote)}</ActionHint>
@@ -89,7 +97,7 @@ export function StatementVoting({
 
 const describeYourVote = (
   card: EventStatementCard,
-  yourVote: SimpleVoteType,
+  yourVote: VoteType,
 ): string => {
   const responders = describeStatementResponders(card.voteCounts);
   return `You: ${VOTE_LABELS[yourVote]} · ${responders}`;

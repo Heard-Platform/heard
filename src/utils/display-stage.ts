@@ -53,6 +53,7 @@ export const toStatementCard = (
     agree: statement.agrees,
     disagree: statement.disagrees,
     pass: statement.passes,
+    superAgree: statement.superAgrees,
   },
 });
 

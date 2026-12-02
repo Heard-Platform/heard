@@ -4,12 +4,12 @@ import { StatementShareBar, VOTE_LABELS } from "./StatementShareBar";
 import { describeStatementResponders } from "../../../utils/card-results";
 import type {
   EventStatementCard,
-  SimpleVoteType,
+  VoteType,
 } from "../../../types";
 
 interface StatementResultsProps {
   card: EventStatementCard;
-  yourVote?: SimpleVoteType;
+  yourVote?: VoteType;
 }
 
 export function StatementResults({

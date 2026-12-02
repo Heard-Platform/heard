@@ -1,10 +1,16 @@
+import { Star } from "lucide-react";
 import { GrowingFill } from "../shared/GrowingFill";
 import { getStatementVoteShares } from "../../../utils/card-results";
 import type {
   EventCardResultsSurface,
   EventStatementVoteCounts,
   SimpleVoteType,
+  VoteType,
 } from "../../../types";
+
+const AGREE_LABELS_CLASS_NAME = "flex items-center gap-[0.4em]";
+const SUPER_AGREE_COUNT_CLASS_NAME =
+  "card-super-agree-text inline-flex items-center gap-[0.2em] font-bold";
 
 interface StatementShareBarSizes {
   bar: string;
@@ -29,10 +35,11 @@ const SIZES_BY_SURFACE: Record<
   },
 };
 
-export const VOTE_LABELS: Record<SimpleVoteType, string> = {
+export const VOTE_LABELS: Record<VoteType, string> = {
   agree: "Agree",
   disagree: "Disagree",
   pass: "Pass",
+  super_agree: "Super agree",
 };
 
 interface StatementShareBarProps {
@@ -65,12 +72,20 @@ export function StatementShareBar({
         />
       </div>
       <div className={`flex justify-between ${sizes.labels}`}>
-        <VoteShareLabel
-          className="card-agree-text"
-          label={VOTE_LABELS.agree}
-          sharePercent={voteShares.agreePercent}
-          isLeading={leadingVote === "agree"}
-        />
+        <span className={AGREE_LABELS_CLASS_NAME}>
+          <VoteShareLabel
+            className="card-agree-text"
+            label={VOTE_LABELS.agree}
+            sharePercent={voteShares.agreePercent}
+            isLeading={leadingVote === "agree"}
+          />
+          {voteCounts.superAgree > 0 && (
+            <span className={SUPER_AGREE_COUNT_CLASS_NAME}>
+              <Star className="size-[1em] fill-current" />
+              {voteCounts.superAgree}
+            </span>
+          )}
+        </span>
         <VoteShareLabel
           className="secondary-text-strong"
           label={VOTE_LABELS.pass}

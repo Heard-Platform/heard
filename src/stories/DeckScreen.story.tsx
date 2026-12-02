@@ -21,7 +21,7 @@ const STATEMENT_CARD: EventCard = {
   text:
     "By the end of 2027, I hope one big bill passes with votes from both parties.",
   author: { kind: "participant", animal: "koala" },
-  voteCounts: { agree: 30, disagree: 16, pass: 6 },
+  voteCounts: { agree: 30, disagree: 16, pass: 6, superAgree: 3 },
 };
 
 const PICKER_CARD: EventCard = {
@@ -80,7 +80,7 @@ const SECOND_STATEMENT_CARD: EventCard = {
   id: "statement-rent",
   text: "My biggest hope for 2027 is lower rent, not lower taxes.",
   author: { kind: "participant", animal: "monkey" },
-  voteCounts: { agree: 23, disagree: 22, pass: 4 },
+  voteCounts: { agree: 23, disagree: 22, pass: 4, superAgree: 0 },
 };
 
 const MIXED_DECK: EventCard[] = [
@@ -103,7 +103,7 @@ const toEventCard = (
         ...newCard,
         id,
         author,
-        voteCounts: { agree: 0, disagree: 0, pass: 0 },
+        voteCounts: { agree: 0, disagree: 0, pass: 0, superAgree: 0 },
       };
     case "picker":
       return {

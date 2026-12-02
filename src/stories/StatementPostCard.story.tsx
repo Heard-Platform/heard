@@ -13,7 +13,7 @@ const HOST_STATEMENT: EventStatementCard = {
   id: "statement-holiday-plans",
   text: "My holiday plans this year are more about seeing people than buying things.",
   author: { kind: "host" },
-  voteCounts: { agree: 31, disagree: 6, pass: 10 },
+  voteCounts: { agree: 31, disagree: 6, pass: 10, superAgree: 4 },
 };
 
 const PARTICIPANT_STATEMENT: EventStatementCard = {
@@ -21,7 +21,7 @@ const PARTICIPANT_STATEMENT: EventStatementCard = {
   id: "statement-library-hours",
   text: "Our town should keep the library open later.",
   author: { kind: "participant", animal: "sloth" },
-  voteCounts: { agree: 18, disagree: 19, pass: 4 },
+  voteCounts: { agree: 18, disagree: 19, pass: 4, superAgree: 0 },
 };
 
 const YOUR_STATEMENT: EventStatementCard = {
@@ -29,7 +29,7 @@ const YOUR_STATEMENT: EventStatementCard = {
   id: "statement-yours",
   text: "Holiday shopping starts way too early now.",
   author: { kind: "you", animal: "rhino" },
-  voteCounts: { agree: 9, disagree: 2, pass: 1 },
+  voteCounts: { agree: 9, disagree: 2, pass: 1, superAgree: 0 },
 };
 
 const LONG_STATEMENT: EventStatementCard = {
@@ -37,7 +37,7 @@ const LONG_STATEMENT: EventStatementCard = {
   id: "statement-long",
   text: "Neighborhood meetings should happen in the evening, with childcare and food, so people who work days and parents with young kids can actually come and be heard.",
   author: { kind: "host" },
-  voteCounts: { agree: 27, disagree: 8, pass: 12 },
+  voteCounts: { agree: 27, disagree: 8, pass: 12, superAgree: 0 },
 };
 
 const UNVOTED_STATEMENT: EventStatementCard = {
@@ -45,7 +45,7 @@ const UNVOTED_STATEMENT: EventStatementCard = {
   id: "statement-unvoted",
   text: "Snow days should be remote school days.",
   author: { kind: "host" },
-  voteCounts: { agree: 0, disagree: 0, pass: 0 },
+  voteCounts: { agree: 0, disagree: 0, pass: 0, superAgree: 0 },
 };
 
 const VOTING_CASES: PostCardStoryCase[] = [
