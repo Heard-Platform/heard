@@ -12,6 +12,26 @@ export const SIMULATION_POSTS: EventPostDraft[] = [
       "Small businesses need help competing with chains.",
       "Streets should be safer for kids walking to school.",
     ],
+    cards: [
+      {
+        type: "picker",
+        text: "What should the neighborhood fix first?",
+        selection: "one",
+        layout: "list",
+        optionLabels: ["Rent", "Buses", "Parks", "Street safety"],
+      },
+      {
+        type: "ranker",
+        text: "Rank these by how much they matter to you",
+        optionLabels: ["Housing", "Transit", "Safety"],
+      },
+      {
+        type: "slider",
+        text: "How happy are you with your neighborhood?",
+        lowLabel: "Not at all",
+        highLabel: "Very",
+      },
+    ],
     requiresStatementApproval: true,
   },
   {
@@ -22,6 +42,26 @@ export const SIMULATION_POSTS: EventPostDraft[] = [
       "New hires learn faster in the office.",
       "Meetings should default to video so everyone can join.",
       "Commute time should count as work time.",
+    ],
+    cards: [
+      {
+        type: "picker",
+        text: "Pick the words for your ideal work week",
+        selection: "any",
+        layout: "cloud",
+        optionLabels: ["Flexible", "Quiet", "Social", "Short", "Focused"],
+      },
+      {
+        type: "ranker",
+        text: "Rank where you get the most done",
+        optionLabels: ["Office", "Home", "Coffee shop"],
+      },
+      {
+        type: "slider",
+        text: "How many office days a week feels right?",
+        lowLabel: "None",
+        highLabel: "Every day",
+      },
     ],
     requiresStatementApproval: true,
   },
@@ -34,6 +74,26 @@ export const SIMULATION_POSTS: EventPostDraft[] = [
       "Give it back to residents as a tax credit.",
       "Build more affordable housing.",
       "Hire more teachers.",
+    ],
+    cards: [
+      {
+        type: "picker",
+        text: "Where should most of the surplus go?",
+        selection: "one",
+        layout: "list",
+        optionLabels: ["Roads", "Savings", "Schools", "Housing"],
+      },
+      {
+        type: "ranker",
+        text: "Rank these spending ideas",
+        optionLabels: ["Tax credit", "Teachers", "Housing", "Roads"],
+      },
+      {
+        type: "slider",
+        text: "How much do you trust the city to spend it well?",
+        lowLabel: "Not at all",
+        highLabel: "Completely",
+      },
     ],
     requiresStatementApproval: true,
   },
