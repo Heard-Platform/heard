@@ -22,7 +22,11 @@ interface DeckScreenProps {
   cards: EventCard[];
   answeredCount: number;
   onAnswer: (card: EventCard, answer: EventCardAnswer) => void;
-  onAddCard: (newCard: NewEventCard) => Promise<boolean>;
+  onAddCard: (
+    newCard: NewEventCard,
+    isRewrite: boolean,
+  ) => Promise<boolean>;
+  onRewrite: () => void;
   onFinish: () => void;
 }
 
@@ -31,6 +35,7 @@ export function DeckScreen({
   answeredCount,
   onAnswer,
   onAddCard,
+  onRewrite,
   onFinish,
 }: DeckScreenProps) {
   const { t } = useTranslation(["deck"]);
@@ -77,7 +82,11 @@ export function DeckScreen({
   const handleRewrite = (text: string) => {
     setStartingStatement(text);
     setIsMakerOpen(true);
+    onRewrite();
   };
+
+  const handleAddCard = (newCard: NewEventCard) =>
+    onAddCard(newCard, startingStatement !== null);
 
   const handleRevealFinish = () => {
     setRevealingCard(null);
@@ -133,7 +142,7 @@ export function DeckScreen({
         isOpen={isMakerOpen}
         startingStatement={startingStatement}
         onClose={() => setIsMakerOpen(false)}
-        onAddCard={onAddCard}
+        onAddCard={handleAddCard}
       />
     </AttendeeFrame>
   );

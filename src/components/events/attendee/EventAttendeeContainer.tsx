@@ -232,11 +232,14 @@ function EventAttendeeFlow({ eventId }: { eventId: string }) {
 
   const handleAddCard = async (
     newCard: NewEventCard,
+    isRewrite: boolean,
   ): Promise<boolean> => {
     if (newCard.type === "statement") {
       return handleAddStatement(
         newCard.text,
-        "live_statement_added_mid_deck",
+        isRewrite
+          ? "live_rewrite_added"
+          : "live_statement_added_mid_deck",
       );
     }
     if (!currentRoomId) return false;
@@ -254,6 +257,13 @@ function EventAttendeeFlow({ eventId }: { eventId: string }) {
     toast.success(t("cardAdded"));
     addCard(currentRoomId, response.data.card);
     return true;
+  };
+
+  const handleRewrite = () => {
+    api.trackEvent(
+      "live_rewrite_tapped",
+      currentRoomId ?? undefined,
+    );
   };
 
   const handleVoteOnNewCards = () => {
@@ -307,6 +317,7 @@ function EventAttendeeFlow({ eventId }: { eventId: string }) {
             answeredCount={cardDeck.answeredCount}
             onAnswer={handleAnswer}
             onAddCard={handleAddCard}
+            onRewrite={handleRewrite}
             onFinish={handleDeckFinish}
           />
         );
