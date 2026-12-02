@@ -3,6 +3,7 @@ import {
   describeSessionStatus,
   formatElapsed,
   getFinishedPercent,
+  getCardVisibilityEventName,
   getStatementVisibilityEventName,
   getTotalVotes,
   getVoteMixPercents,
@@ -287,6 +288,13 @@ describe("splitAwaitingApprovalIntoSections", () => {
         splitAwaitingApprovalIntoSections(attendeeStatements, 1),
       ),
     ).toEqual([["first", "second"]]);
+  });
+});
+
+describe("getCardVisibilityEventName", () => {
+  it("names hiding and unhiding a card", () => {
+    expect(getCardVisibilityEventName(true)).toBe("live_card_hidden");
+    expect(getCardVisibilityEventName(false)).toBe("live_card_unhidden");
   });
 });
 

@@ -1,4 +1,4 @@
-import { countRecords, createClientFromEnv, deleteRecord, insert, insertAndReturn, insertMany, selectAll, selectAllWithoutLimit, updateMany, upsert, upsertMany } from "./db-utils.ts";
+import { countRecords, createClientFromEnv, deleteRecord, insert, insertAndReturn, insertMany, selectAll, selectAllWithoutLimit, update, updateMany, upsert, upsertMany } from "./db-utils.ts";
 import { toTimestamp } from "./time-utils.ts";
 import {
   AppFeedbackVote,
@@ -451,10 +451,31 @@ export const insertCard = async (card: Card) => {
 export const getCardsForRoom = async (roomId: string): Promise<Card[]> =>
   selectAllWithoutLimit<Card>("cards", { roomId }, "createdAt");
 
+export const getVisibleCardsForRoom = async (
+  roomId: string,
+): Promise<Card[]> =>
+  selectAllWithoutLimit<Card>(
+    "cards",
+    { roomId, isHidden: false },
+    "createdAt",
+  );
+
 export const getCardOrThrow = async (cardId: string): Promise<Card> => {
   const [card] = await selectAllWithoutLimit<Card>("cards", { id: cardId });
   if (!card) throw new RouteError("Card not found", 404);
   return card;
+};
+
+export const saveCardHidden = async (
+  cardId: string,
+  isHidden: boolean,
+) => {
+  const { success, error } = await update(
+    "cards",
+    { id: cardId },
+    { isHidden },
+  );
+  if (!success) throw new Error(error ?? "Couldn't update the card");
 };
 
 export const saveCardResponse = async (response: CardResponse) => {

@@ -137,6 +137,7 @@ interface CardFields {
   roomId: string;
   text: string;
   authorId: string;
+  isHidden: boolean;
   createdAt: number;
 }
 

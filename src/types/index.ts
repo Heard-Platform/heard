@@ -488,9 +488,20 @@ export interface SupportViewMinute {
   peopleJoined: number;
 }
 
+export interface SupportViewAttendeeCard {
+  id: string;
+  roomId: string;
+  postNumber: number;
+  type: EventPostCard["type"];
+  text: string;
+  isHidden: boolean;
+  createdAt: number;
+}
+
 export interface EventApprovalView {
   eventName: string;
   attendeeStatements: SupportViewAttendeeStatement[];
+  attendeeCards: SupportViewAttendeeCard[];
 }
 
 export interface SupportViewStats {

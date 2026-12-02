@@ -34,7 +34,10 @@ import {
 } from "./kv-utils.tsx";
 import { RouteError } from "./route-error.ts";
 import { loadAudienceBreakdown } from "./event-audience-breakdown-utils.ts";
-import { loadEventApprovalView } from "./event-approval-utils.ts";
+import {
+  loadEventApprovalView,
+  setEventCardHidden,
+} from "./event-approval-utils.ts";
 import {
   isValidOnboardingQuestionList,
   loadAttendeeOnboarding,
@@ -473,6 +476,37 @@ app.post(
       return { statement: await setEventStatementHidden(state, statementId, isHidden, userId) };
     },
     "Failed to update statement visibility",
+  ),
+);
+
+app.post(
+  "/make-server-f1a393b4/event/:eventId/support/card/:cardId/hidden",
+  defineRoute(
+    {
+      cardId: { type: "string", required: true },
+      isHidden: { type: "boolean", required: true },
+      displayKey: {
+        type: "string",
+        required: false,
+      },
+    },
+    async (
+      {
+        cardId,
+        isHidden,
+        displayKey,
+      }: { cardId: string; isHidden: boolean; displayKey?: string },
+      c: Context,
+    ) => ({
+      card: await setEventCardHidden(
+        parseEventId(c.req.param("eventId")),
+        c.get("userId"),
+        displayKey,
+        cardId,
+        isHidden,
+      ),
+    }),
+    "Failed to update card visibility",
   ),
 );
 

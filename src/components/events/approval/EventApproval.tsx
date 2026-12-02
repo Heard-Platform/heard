@@ -1,17 +1,32 @@
 import { Eye, EyeOff } from "lucide-react";
-import type { SupportViewAttendeeStatement } from "../../../types";
+import type {
+  SupportViewAttendeeCard,
+  SupportViewAttendeeStatement,
+} from "../../../types";
 import { formatElapsed, orderNewestFirst } from "../../../utils/event-support";
 import { Button } from "../../ui/button";
 import { AwaitingApprovalBox } from "./AwaitingApprovalBox";
 import { SupportNote, SupportPanel } from "../support/SupportParts";
 
+const CARD_TYPE_LABELS: Record<SupportViewAttendeeCard["type"], string> =
+  {
+    picker: "Pick",
+    ranker: "Rank",
+    slider: "Slider",
+  };
+
 interface EventApprovalProps {
   eventName: string;
   attendeeStatements: SupportViewAttendeeStatement[];
-  updatingStatementIds: string[];
+  attendeeCards: SupportViewAttendeeCard[];
+  updatingIds: string[];
   now: number;
   onSetStatementHidden: (
     statement: SupportViewAttendeeStatement,
+    isHidden: boolean,
+  ) => void;
+  onSetCardHidden: (
+    card: SupportViewAttendeeCard,
     isHidden: boolean,
   ) => void;
 }
@@ -19,13 +34,30 @@ interface EventApprovalProps {
 export function EventApproval({
   eventName,
   attendeeStatements,
-  updatingStatementIds,
+  attendeeCards,
+  updatingIds,
   now,
   onSetStatementHidden,
+  onSetCardHidden,
 }: EventApprovalProps) {
   const reviewedStatements = attendeeStatements.filter(
     (statement) => !statement.isAwaitingApproval,
   );
+  const reviewedRows = orderNewestFirst([
+    ...reviewedStatements.map((statement) => ({
+      item: statement,
+      createdAt: statement.createdAt,
+      typeLabel: null,
+      onToggleHidden: () =>
+        onSetStatementHidden(statement, !statement.isHidden),
+    })),
+    ...attendeeCards.map((card) => ({
+      item: card,
+      createdAt: card.createdAt,
+      typeLabel: CARD_TYPE_LABELS[card.type],
+      onToggleHidden: () => onSetCardHidden(card, !card.isHidden),
+    })),
+  ]);
 
   return (
     <div className="display-screen-bg min-h-dvh">
@@ -38,24 +70,23 @@ export function EventApproval({
         </header>
         <AwaitingApprovalBox
           attendeeStatements={attendeeStatements}
-          updatingStatementIds={updatingStatementIds}
+          updatingStatementIds={updatingIds}
           now={now}
           onSetStatementHidden={onSetStatementHidden}
         />
-        <SupportPanel
-          title={`Reviewed · ${reviewedStatements.length}`}
-        >
-          {reviewedStatements.length === 0 ? (
+        <SupportPanel title={`Reviewed · ${reviewedRows.length}`}>
+          {reviewedRows.length === 0 ? (
             <SupportNote>Nothing reviewed yet.</SupportNote>
           ) : (
             <ul className="divide-y">
-              {orderNewestFirst(reviewedStatements).map((statement) => (
-                <ReviewedStatementRow
-                  key={statement.id}
-                  statement={statement}
-                  isUpdating={updatingStatementIds.includes(statement.id)}
+              {reviewedRows.map(({ item, typeLabel, onToggleHidden }) => (
+                <ReviewedRow
+                  key={item.id}
+                  item={item}
+                  typeLabel={typeLabel}
+                  isUpdating={updatingIds.includes(item.id)}
                   now={now}
-                  onSetStatementHidden={onSetStatementHidden}
+                  onToggleHidden={onToggleHidden}
                 />
               ))}
             </ul>
@@ -66,41 +97,40 @@ export function EventApproval({
   );
 }
 
-interface ReviewedStatementRowProps {
-  statement: SupportViewAttendeeStatement;
+interface ReviewedRowProps {
+  item: Pick<
+    SupportViewAttendeeStatement,
+    "id" | "text" | "postNumber" | "isHidden" | "createdAt"
+  >;
+  typeLabel: string | null;
   isUpdating: boolean;
   now: number;
-  onSetStatementHidden: (
-    statement: SupportViewAttendeeStatement,
-    isHidden: boolean,
-  ) => void;
+  onToggleHidden: () => void;
 }
 
-function ReviewedStatementRow({
-  statement,
+function ReviewedRow({
+  item,
+  typeLabel,
   isUpdating,
   now,
-  onSetStatementHidden,
-}: ReviewedStatementRowProps) {
-  const handleToggleHidden = () =>
-    onSetStatementHidden(statement, !statement.isHidden);
-
+  onToggleHidden,
+}: ReviewedRowProps) {
   return (
     <li
-      className={`grid grid-cols-[minmax(0,1fr)_auto] items-center gap-4 py-3 ${statement.isHidden ? "opacity-50" : ""}`}
+      className={`grid grid-cols-[minmax(0,1fr)_auto] items-center gap-4 py-3 ${item.isHidden ? "opacity-50" : ""}`}
     >
       <div className="min-w-0 space-y-1.5">
         <p className="font-semibold leading-snug">
-          {statement.isHidden && (
+          {item.isHidden && (
             <span className="mr-2 text-xs font-bold uppercase tracking-wider secondary-text">
               Hidden
             </span>
           )}
-          {statement.text}
+          {item.text}
         </p>
         <SupportNote>
-          Q{statement.postNumber} ·{" "}
-          {formatElapsed(now - statement.createdAt)} ago
+          {typeLabel && `${typeLabel} · `}Q{item.postNumber} ·{" "}
+          {formatElapsed(now - item.createdAt)} ago
         </SupportNote>
       </div>
       <Button
@@ -108,14 +138,14 @@ function ReviewedStatementRow({
         size="sm"
         className="gap-1.5"
         disabled={isUpdating}
-        onClick={handleToggleHidden}
+        onClick={onToggleHidden}
       >
-        {statement.isHidden ? (
+        {item.isHidden ? (
           <Eye className="h-4 w-4" />
         ) : (
           <EyeOff className="h-4 w-4" />
         )}
-        {statement.isHidden ? "Unhide" : "Hide"}
+        {item.isHidden ? "Unhide" : "Hide"}
       </Button>
     </li>
   );

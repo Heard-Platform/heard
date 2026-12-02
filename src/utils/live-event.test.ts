@@ -350,6 +350,17 @@ describe("buildCardDeck", () => {
     expect(deck.answeredCount).toBe(1);
   });
 
+  it("keeps its place when an answered card is hidden", () => {
+    const deck = buildCardDeck(
+      post([], [slider("b", 2), slider("c", 3)]),
+      "me",
+      new Set(["hidden", "b"]),
+      null,
+    );
+    expect(deckIds(deck)).toEqual(["b", "c"]);
+    expect(deck.answeredCount).toBe(1);
+  });
+
   it("marks your own statements as yours", () => {
     const deck = buildCardDeck(
       post([statement("mine", { author: "me", timestamp: 5 })], []),

@@ -390,6 +390,18 @@ class ApiClient extends BaseApiClient {
     });
   }
 
+  async setEventCardHidden(
+    eventId: string,
+    cardId: string,
+    isHidden: boolean,
+    displayKey: string | null,
+  ) {
+    return this.request(`/event/${eventId}/support/card/${cardId}/hidden`, {
+      method: "POST",
+      body: JSON.stringify({ isHidden, displayKey: displayKey ?? undefined }),
+    });
+  }
+
   async setRoomInactive(roomId: string) {
     return this.request(`/room/${roomId}/inactive`, {
       method: "POST",

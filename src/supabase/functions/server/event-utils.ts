@@ -1,8 +1,8 @@
 import {
-  getCardsForRoom,
   getEventById,
   getResponsesForCards,
   getUserResponsesForCards,
+  getVisibleCardsForRoom,
 } from "./model-utils.ts";
 import {
   describeCardAuthor,
@@ -212,7 +212,7 @@ export const loadEventPost = async (
   const [room, statements, cards] = await Promise.all([
     getDebateOrThrow(roomId),
     loadStatements(roomId, viewerId),
-    getCardsForRoom(roomId),
+    getVisibleCardsForRoom(roomId),
   ]);
   const cardIds = cards.map((card) => card.id);
   const [responses, viewerResponses, hostIds] = await Promise.all([

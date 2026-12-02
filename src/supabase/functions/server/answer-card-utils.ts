@@ -22,6 +22,7 @@ export const answerCard = async (
     getCardOrThrow(cardId),
     getUserOrThrow(userId),
   ]);
+  if (card.isHidden) throw new RouteError("That card is hidden", 404);
   const cardAnswer = readCardAnswer(card, answer);
   if (!cardAnswer) {
     throw new RouteError("That answer doesn't fit this card", 400);
