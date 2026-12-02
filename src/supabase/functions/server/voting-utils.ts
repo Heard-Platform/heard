@@ -20,9 +20,10 @@ import { recomputeClustersIfNeeded } from "./cluster-freshness.ts";
 import { runInBackground } from "./background-utils.ts";
 import { checkEventVoting } from "./event-utils.ts";
 import {
-  applyVoteToStatement,
-  calculateVoteStats,
-} from "./vote-stats-utils.ts";
+  isEventVote,
+  trimVotersToViewer,
+} from "./event-content-utils.ts";
+import { calculateVoteStats } from "./vote-stats-utils.ts";
 
 export interface FlyerSource {
   flyerId: string;
@@ -113,12 +114,11 @@ const awardAuthorAndHostPoints = async (
 
 const NEW_VOTE_POINTS = 10;
 
-const recountStatementVotes = async (
+const tallyStatementVotes = (
   statement: Statement,
-): Promise<Statement> => {
-  const voteStats = calculateVoteStats(
-    await getVotesForStatement(statement.id),
-  );
+  votes: Vote[],
+): Statement => {
+  const voteStats = calculateVoteStats(votes);
   return {
     ...statement,
     agrees: voteStats.agrees,
@@ -127,6 +127,16 @@ const recountStatementVotes = async (
     superAgrees: voteStats.superAgrees,
     voters: voteStats.voters,
   };
+};
+
+const tallyEventStatementVotes = (
+  statement: Statement,
+  votes: Vote[],
+  viewerId: string,
+): Statement => {
+  const eventVotes = votes.filter(isEventVote);
+  const countedStatement = tallyStatementVotes(statement, eventVotes);
+  return trimVotersToViewer([countedStatement], viewerId)[0];
 };
 
 type ProcessVoteInputs = {
@@ -249,14 +259,10 @@ export const processVote = async ({
     );
   }
 
+  const statementVotes = await getVotesForStatement(statement.id);
   const updatedStatement = isEventVote
-    ? applyVoteToStatement(
-      statement,
-      userId,
-      currentVote?.voteType ?? null,
-      voteType,
-    )
-    : await recountStatementVotes(statement);
+    ? tallyEventStatementVotes(statement, statementVotes, userId)
+    : tallyStatementVotes(statement, statementVotes);
 
   if (pointsEarned > 0) {
     user.score += pointsEarned;

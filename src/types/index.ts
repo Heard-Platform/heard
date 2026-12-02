@@ -644,6 +644,7 @@ export interface EventPost {
   room: DebateRoom;
   statements: Statement[];
   cards: EventPostCard[];
+  answeredCardIds: string[];
 }
 
 export type VoteOnStatementOptions = {

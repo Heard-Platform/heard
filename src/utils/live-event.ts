@@ -152,7 +152,8 @@ export function buildCardDeck(
   const cardEntries = post.cards.map((card) => ({
     card,
     createdAt: card.createdAt,
-    isAnswered: answeredIds.has(card.id),
+    isAnswered:
+      post.answeredCardIds.includes(card.id) || answeredIds.has(card.id),
   }));
   const [answered, left] = _.partition(
     _.sortBy([...statementEntries, ...cardEntries], "createdAt"),

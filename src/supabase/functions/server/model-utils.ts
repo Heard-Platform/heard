@@ -31,7 +31,8 @@ import {
   Vote
   // @ts-ignore
 } from "./types.tsx";
-import type { Card } from "./card-types.ts";
+import type { Card, CardResponse } from "./card-types.ts";
+import { RouteError } from "./route-error.ts";
 
 const PRESENCE_TTL = 10_000;
 
@@ -449,6 +450,46 @@ export const insertCard = async (card: Card) => {
 
 export const getCardsForRoom = async (roomId: string): Promise<Card[]> =>
   selectAllWithoutLimit<Card>("cards", { roomId }, "createdAt");
+
+export const getCardOrThrow = async (cardId: string): Promise<Card> => {
+  const [card] = await selectAllWithoutLimit<Card>("cards", { id: cardId });
+  if (!card) throw new RouteError("Card not found", 404);
+  return card;
+};
+
+export const saveCardResponse = async (response: CardResponse) => {
+  const { success, error } = await upsert(
+    "responses",
+    response,
+    "itemId,userId",
+  );
+  if (!success) throw new Error(error ?? "Couldn't save the answer");
+};
+
+export const getResponsesForCards = async (
+  cardIds: string[],
+): Promise<CardResponse[]> => {
+  if (cardIds.length === 0) return [];
+  return selectAllWithoutLimit<CardResponse>(
+    "responses",
+    {},
+    "id",
+    (q: any) => q.in("itemId", cardIds),
+  );
+};
+
+export const getUserResponsesForCards = async (
+  userId: string,
+  cardIds: string[],
+): Promise<CardResponse[]> => {
+  if (cardIds.length === 0) return [];
+  return selectAllWithoutLimit<CardResponse>(
+    "responses",
+    { userId },
+    "id",
+    (q: any) => q.in("itemId", cardIds),
+  );
+};
 
 export const saveCoverCardSwipe = async (userId: string, roomId: string) =>
   upsert("cover_card_swipes", { userId, roomId, swipedAt: Date.now() }, "userId,roomId");

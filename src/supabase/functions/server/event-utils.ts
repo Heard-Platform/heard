@@ -1,9 +1,14 @@
-import { getCardsForRoom, getEventById } from "./model-utils.ts";
+import {
+  getCardsForRoom,
+  getEventById,
+  getResponsesForCards,
+  getUserResponsesForCards,
+} from "./model-utils.ts";
 import {
   describeCardAuthor,
   toEventPostCard,
 } from "./card-utils.ts";
-import type { Card, EventPostCard } from "./card-types.ts";
+import type { Card, CardResponse, EventPostCard } from "./card-types.ts";
 import {
   getAllDebates,
   getCommunity,
@@ -59,7 +64,7 @@ export const parseEventId = (eventIdStr: string | undefined): number => {
   return eventId;
 };
 
-const getDebateOrThrow = async (
+export const getDebateOrThrow = async (
   roomId: string,
 ): Promise<DebateRoom> => {
   const room = await getDebate(roomId);
@@ -181,6 +186,7 @@ export interface EventPost {
   room: DebateRoom;
   statements: Statement[];
   cards: EventPostCard[];
+  answeredCardIds: string[];
 }
 
 const loadEventPostStatementsWithVoteCounts = async (
@@ -208,31 +214,71 @@ export const loadEventPost = async (
     loadStatements(roomId, viewerId),
     getCardsForRoom(roomId),
   ]);
+  const cardIds = cards.map((card) => card.id);
+  const [responses, viewerResponses, hostIds] = await Promise.all([
+    includesVoteCounts ? getResponsesForCards(cardIds) : [],
+    loadViewerResponses(viewerId, cardIds),
+    loadCardHostIds(room, cards),
+  ]);
+  const answeredCardIds = viewerResponses.map(
+    (response) => response.itemId,
+  );
   return {
     room,
     statements,
-    cards: await describeEventCards(room, cards, viewerId),
+    cards: cards.map((card) =>
+      toEventPostCard(
+        card,
+        describeCardAuthor(
+          card.authorId,
+          viewerId,
+          hostIds.has(card.authorId),
+        ),
+        responses,
+      ),
+    ),
+    answeredCardIds,
   };
 };
 
-const describeEventCards = async (
+const loadViewerResponses = async (
+  viewerId: string | undefined,
+  cardIds: string[],
+): Promise<CardResponse[]> =>
+  viewerId ? getUserResponsesForCards(viewerId, cardIds) : [];
+
+const loadCardHostIds = async (
   room: DebateRoom,
   cards: Card[],
-  viewerId: string | undefined,
-): Promise<EventPostCard[]> => {
-  if (cards.length === 0 || room.eventId == null) return [];
+): Promise<Set<string>> => {
+  if (cards.length === 0 || room.eventId == null) return new Set();
   const event = await getEventById(room.eventId);
-  const community = event
-    ? await getCommunity(event.communityName)
-    : null;
-  return cards.map((card) => {
-    const isHostAuthor =
-      !!event && canModerateEvent(card.authorId, event, community);
-    return toEventPostCard(
-      card,
-      describeCardAuthor(card.authorId, viewerId, isHostAuthor),
-    );
-  });
+  if (!event) return new Set();
+  const community = await getCommunity(event.communityName);
+  const authorIds = new Set(cards.map((card) => card.authorId));
+  return new Set(
+    [...authorIds].filter((authorId) =>
+      canModerateEvent(authorId, event, community)
+    ),
+  );
+};
+
+export const describeCard = async (
+  card: Card,
+  viewerId: string,
+  eventId: number | null | undefined,
+): Promise<EventPostCard> => {
+  const [responses, isHostAuthor] = await Promise.all([
+    getResponsesForCards([card.id]),
+    eventId == null
+      ? false
+      : canModerateEventId(card.authorId, eventId),
+  ]);
+  return toEventPostCard(
+    card,
+    describeCardAuthor(card.authorId, viewerId, isHostAuthor),
+    responses,
+  );
 };
 
 export interface EventActionParams {

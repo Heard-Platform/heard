@@ -4,6 +4,29 @@ import type { EventPost, EventPostCard, Statement } from "../types";
 
 const POST_RETRY_MS = 3000;
 
+interface AnsweredResults {
+  statements: Record<string, Statement>;
+  cards: Record<string, EventPostCard>;
+}
+
+const createAnsweredResults = (): AnsweredResults => ({
+  statements: {},
+  cards: {},
+});
+
+const applyAnsweredResults = (
+  post: EventPost,
+  answeredResults: AnsweredResults,
+): EventPost => ({
+  ...post,
+  statements: post.statements.map(
+    (statement) => answeredResults.statements[statement.id] ?? statement,
+  ),
+  cards: post.cards.map(
+    (card) => answeredResults.cards[card.id] ?? card,
+  ),
+});
+
 const fetchEventPost = async (
   roomId: string,
   options: EventPostRequestOptions,
@@ -20,9 +43,11 @@ export function useEventPost(
   const [post, setPost] = useState<EventPost | null>(null);
   const roomIdRef = useRef(roomId);
   roomIdRef.current = roomId;
+  const answeredResultsRef = useRef(createAnsweredResults());
 
   useEffect(() => {
     setPost(null);
+    answeredResultsRef.current = createAnsweredResults();
     if (!roomId) return;
     let cancelled = false;
     let timer: ReturnType<typeof setTimeout> | undefined;
@@ -30,8 +55,11 @@ export function useEventPost(
     const load = async () => {
       const loaded = await fetchEventPost(roomId, { includesVoteCounts });
       if (cancelled) return;
-      if (loaded) setPost(loaded);
-      else timer = setTimeout(load, POST_RETRY_MS);
+      if (!loaded) {
+        timer = setTimeout(load, POST_RETRY_MS);
+        return;
+      }
+      setPost(applyAnsweredResults(loaded, answeredResultsRef.current));
     };
 
     load();
@@ -45,7 +73,9 @@ export function useEventPost(
     if (!roomId) return false;
     const loaded = await fetchEventPost(roomId, { includesVoteCounts });
     if (!loaded) return false;
-    if (roomIdRef.current === roomId) setPost(loaded);
+    if (roomIdRef.current === roomId) {
+      setPost(applyAnsweredResults(loaded, answeredResultsRef.current));
+    }
     return true;
   }, [roomId, includesVoteCounts]);
 
@@ -65,5 +95,42 @@ export function useEventPost(
     );
   }, []);
 
-  return { post, refresh, addStatement, addCard };
+  const updateStatement = useCallback((statement: Statement) => {
+    answeredResultsRef.current.statements[statement.id] = statement;
+    setPost((current) =>
+      current && current.room.id === statement.roomId
+        ? {
+            ...current,
+            statements: current.statements.map((shownStatement) =>
+              shownStatement.id === statement.id
+                ? statement
+                : shownStatement,
+            ),
+          }
+        : current,
+    );
+  }, []);
+
+  const updateCard = useCallback((card: EventPostCard) => {
+    answeredResultsRef.current.cards[card.id] = card;
+    setPost((current) =>
+      current
+        ? {
+            ...current,
+            cards: current.cards.map((shownCard) =>
+              shownCard.id === card.id ? card : shownCard,
+            ),
+          }
+        : current,
+    );
+  }, []);
+
+  return {
+    post,
+    refresh,
+    addStatement,
+    addCard,
+    updateStatement,
+    updateCard,
+  };
 }
