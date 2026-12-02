@@ -65,8 +65,10 @@ export function Stage({
     ? toStatementCard(spotlightStatement, startedAt)
     : cards.find((card) => card.id === spotlightCardId);
 
+  const isSpotlightShown = !!spotlightCard && mode !== "highlights";
+
   const renderBody = () => {
-    if (spotlightCard && mode !== "highlights") {
+    if (spotlightCard && isSpotlightShown) {
       return (
         <SpotlightView
           card={spotlightCard}
@@ -106,15 +108,17 @@ export function Stage({
       <Ticker
         entries={pickTickerEntries(statements, cards, startedAt)}
       />
-      <Header
-        title={title}
-        topicPosition={topicPosition}
-        topicCount={topicCount}
-        peopleHere={peopleHere}
-        isVotingPaused={isVotingPaused}
-        joinUrl={joinUrl}
-        joinLabel={joinLabel}
-      />
+      {!isSpotlightShown && (
+        <Header
+          title={title}
+          topicPosition={topicPosition}
+          topicCount={topicCount}
+          peopleHere={peopleHere}
+          isVotingPaused={isVotingPaused}
+          joinUrl={joinUrl}
+          joinLabel={joinLabel}
+        />
+      )}
       <div className={BODY_CLASS_NAME}>{renderBody()}</div>
     </div>
   );
