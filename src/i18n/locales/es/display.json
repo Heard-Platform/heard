@@ -5,7 +5,7 @@
   "topicPosition": "Tema {{position}} de {{total}}",
   "peopleHere": "{{count}} aquí",
   "votingPaused": "Votación en pausa",
-  "statementsHeading": "Afirmaciones sobre este tema",
+  "waitingForVotes": "esperando votos",
   "agree": "De acuerdo",
   "pass": "Paso",
   "disagree": "En desacuerdo",
