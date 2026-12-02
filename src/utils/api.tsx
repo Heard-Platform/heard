@@ -50,6 +50,8 @@ import {
   type EventApprovalView,
   type AudienceBreakdownQuestion,
   type EventPost,
+  type EventPostCard,
+  type NewEventCard,
   type EventReport,
   type LiveHeartbeat,
   EventSummary,
@@ -345,6 +347,16 @@ class ApiClient extends BaseApiClient {
   ): Promise<ApiResponse<{ post: EventPost }>> {
     const query = includesVoteCounts ? "" : "?includesVoteCounts=false";
     return this.request<{ post: EventPost }>(`/event-post/${roomId}${query}`);
+  }
+
+  async addCard(
+    roomId: string,
+    card: NewEventCard,
+  ): Promise<ApiResponse<{ card: EventPostCard }>> {
+    return this.request<{ card: EventPostCard }>(
+      `/room/${roomId}/card`,
+      { method: "POST", body: JSON.stringify({ card }) },
+    );
   }
 
   async getEventReport(

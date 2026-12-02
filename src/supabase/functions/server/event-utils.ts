@@ -1,4 +1,9 @@
-import { getEventById } from "./model-utils.ts";
+import { getCardsForRoom, getEventById } from "./model-utils.ts";
+import {
+  describeCardAuthor,
+  toEventPostCard,
+} from "./card-utils.ts";
+import type { Card, EventPostCard } from "./card-types.ts";
 import {
   getAllDebates,
   getCommunity,
@@ -106,7 +111,7 @@ const checkEventPostOpen = async (room: Pick<DebateRoom, "id" | "eventId">, even
   return closedReason ? { allowed: false, error: EVENT_POST_CLOSED_ERRORS[closedReason] } : ALLOWED;
 };
 
-const canModerateEventId = async (userId: string, eventId: number): Promise<boolean> => {
+export const canModerateEventId = async (userId: string, eventId: number): Promise<boolean> => {
   const event = await getEventById(eventId);
   if (!event) return false;
   return canModerateEvent(userId, event, await getCommunity(event.communityName));
@@ -175,6 +180,7 @@ export const loadEventRoomsInOrder = async (
 export interface EventPost {
   room: DebateRoom;
   statements: Statement[];
+  cards: EventPostCard[];
 }
 
 const loadEventPostStatementsWithVoteCounts = async (
@@ -197,11 +203,36 @@ export const loadEventPost = async (
   const loadStatements = includesVoteCounts
     ? loadEventPostStatementsWithVoteCounts
     : loadEventStatementsForViewer;
-  const [room, statements] = await Promise.all([
+  const [room, statements, cards] = await Promise.all([
     getDebateOrThrow(roomId),
     loadStatements(roomId, viewerId),
+    getCardsForRoom(roomId),
   ]);
-  return { room, statements };
+  return {
+    room,
+    statements,
+    cards: await describeEventCards(room, cards, viewerId),
+  };
+};
+
+const describeEventCards = async (
+  room: DebateRoom,
+  cards: Card[],
+  viewerId: string | undefined,
+): Promise<EventPostCard[]> => {
+  if (cards.length === 0 || room.eventId == null) return [];
+  const event = await getEventById(room.eventId);
+  const community = event
+    ? await getCommunity(event.communityName)
+    : null;
+  return cards.map((card) => {
+    const isHostAuthor =
+      !!event && canModerateEvent(card.authorId, event, community);
+    return toEventPostCard(
+      card,
+      describeCardAuthor(card.authorId, viewerId, isHostAuthor),
+    );
+  });
 };
 
 export interface EventActionParams {

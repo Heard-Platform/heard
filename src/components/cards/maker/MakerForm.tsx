@@ -36,23 +36,23 @@ const POST_BUTTON_CLASS_NAME =
 interface MakerFormProps {
   draft: CardDraft;
   questionPlaceholder: string;
-  isPosting: boolean;
+  isAdding: boolean;
   onDraftChange: (draft: CardDraft) => void;
-  onPost: () => void;
+  onAdd: () => void;
 }
 
 export function MakerForm({
   draft,
   questionPlaceholder,
-  isPosting,
+  isAdding,
   onDraftChange,
-  onPost,
+  onAdd,
 }: MakerFormProps) {
   const { t } = useTranslation(["cardMaker"]);
   const draftProblem = findCardDraftProblem(draft);
   const problemMessageKey =
     getCardDraftProblemMessageKey(draftProblem);
-  const isPostDisabled = draftProblem !== null || isPosting;
+  const isAddDisabled = draftProblem !== null || isAdding;
   const selectionChoices: MakerChoice<EventPickerSelection>[] = [
     { value: "one", label: t("selectionOne") },
     { value: "any", label: t("selectionAny") },
@@ -68,8 +68,8 @@ export function MakerForm({
 
   const handleSubmit = (event: FormEvent) => {
     event.preventDefault();
-    if (isPostDisabled) return;
-    onPost();
+    if (isAddDisabled) return;
+    onAdd();
   };
 
   return (
@@ -138,10 +138,10 @@ export function MakerForm({
       )}
       <Button
         type="submit"
-        disabled={isPostDisabled}
+        disabled={isAddDisabled}
         className={POST_BUTTON_CLASS_NAME}
       >
-        {isPosting ? t("posting") : t("post")}
+        {isAdding ? t("adding") : t("add")}
       </Button>
     </form>
   );

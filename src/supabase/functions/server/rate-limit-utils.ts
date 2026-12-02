@@ -11,6 +11,7 @@ export const RATE_LIMIT_WINDOW_MS: Record<
   number
 > = {
   statement: 5000,
+  card: 5000,
 };
 
 export const RATE_LIMIT_HIT_EVENTS: Record<
@@ -18,6 +19,7 @@ export const RATE_LIMIT_HIT_EVENTS: Record<
   string
 > = {
   statement: "rate_limited_statement",
+  card: "rate_limited_card",
 };
 
 export const isWithinRateLimitWindow = (

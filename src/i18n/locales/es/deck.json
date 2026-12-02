@@ -4,5 +4,8 @@
   "nextCard": "Siguiente: tarjeta {{position}} de {{total}}",
   "lastCard": "Esa fue la última tarjeta",
   "hold": "Toca para pausar",
-  "held": "En pausa · toca para seguir"
+  "held": "En pausa · toca para seguir",
+  "cardAdded": "¡Listo!",
+  "cardFailed": "No se pudo agregar. Inténtalo de nuevo.",
+  "cardRateLimited": "Espera unos segundos antes de agregar otra tarjeta."
 }

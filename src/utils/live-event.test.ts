@@ -1,6 +1,12 @@
 import { describe, expect, it } from "vitest";
-import type { Statement } from "../types";
+import type {
+  DebateRoom,
+  EventPost,
+  EventPostCard,
+  Statement,
+} from "../types";
 import {
+  buildCardDeck,
   buildPostDeck,
   getAttendeeScreen,
   HEARTBEAT_INTERVAL_MS,
@@ -237,25 +243,108 @@ describe("buildPostDeck", () => {
     const deck = buildPostDeck(
       [statement("a"), statement("b", { voters: { me: "agree" } }), statement("c")],
       "me",
-      {},
+      new Set(),
     );
     expect(deckIds(deck.statements)).toEqual(["b", "a", "c"]);
     expect(deck.votedCount).toBe(1);
   });
 
   it("counts votes made on this phone before the server knows", () => {
-    const deck = buildPostDeck([statement("a"), statement("b")], "me", { a: "pass" });
+    const deck = buildPostDeck([statement("a"), statement("b")], "me", new Set(["a"]));
     expect(deck.votedCount).toBe(1);
     expect(deckIds(deck.statements)).toEqual(["a", "b"]);
   });
 
   it("deals your own statements like any other", () => {
-    const deck = buildPostDeck([statement("a"), statement("mine", { author: "me" })], "me", {});
+    const deck = buildPostDeck([statement("a"), statement("mine", { author: "me" })], "me", new Set());
     expect(deckIds(deck.statements)).toEqual(["a", "mine"]);
     expect(deck.votedCount).toBe(0);
   });
 
   it("is empty for a post with no statements", () => {
-    expect(buildPostDeck([], "me", {})).toEqual({ statements: [], votedCount: 0 });
+    expect(buildPostDeck([], "me", new Set())).toEqual({ statements: [], votedCount: 0 });
+  });
+});
+
+describe("buildCardDeck", () => {
+  const statement = (id: string, overrides: Partial<Statement> = {}) =>
+    ({
+      id,
+      text: id,
+      author: "host",
+      agrees: 0,
+      disagrees: 0,
+      passes: 0,
+      timestamp: 0,
+      voters: {},
+      ...overrides,
+    }) as Statement;
+  const slider = (id: string, createdAt = 0): EventPostCard => ({
+    type: "slider",
+    id,
+    text: id,
+    author: { kind: "participant", animal: "koala" },
+    lowLabel: "Least",
+    highLabel: "Most",
+    answerCountsByValue: [],
+    createdAt,
+  });
+  const post = (
+    statements: Statement[],
+    cards: EventPostCard[],
+  ): EventPost => ({
+    room: { id: "room" } as DebateRoom,
+    statements,
+    cards,
+  });
+  const deckIds = (deck: { cards: { id: string }[] }) =>
+    deck.cards.map((card) => card.id);
+
+  it("mixes statements and cards by creation time", () => {
+    const deck = buildCardDeck(
+      post(
+        [statement("a", { timestamp: 1 }), statement("c", { timestamp: 3 })],
+        [slider("b", 2), slider("d", 4)],
+      ),
+      "me",
+      new Set(),
+      null,
+    );
+    expect(deckIds(deck)).toEqual(["a", "b", "c", "d"]);
+  });
+
+  it("puts answered ones first and counts them", () => {
+    const deck = buildCardDeck(
+      post(
+        [statement("a"), statement("b", { voters: { me: "agree" } })],
+        [slider("c", 1), slider("d", 2)],
+      ),
+      "me",
+      new Set(["d"]),
+      null,
+    );
+    expect(deckIds(deck)).toEqual(["b", "d", "a", "c"]);
+    expect(deck.answeredCount).toBe(2);
+  });
+
+  it("counts statement votes made on this phone", () => {
+    const deck = buildCardDeck(
+      post([statement("a"), statement("b")], []),
+      "me",
+      new Set(["b"]),
+      null,
+    );
+    expect(deckIds(deck)).toEqual(["b", "a"]);
+    expect(deck.answeredCount).toBe(1);
+  });
+
+  it("marks your own statements as yours", () => {
+    const deck = buildCardDeck(
+      post([statement("mine", { author: "me", timestamp: 5 })], []),
+      "me",
+      new Set(),
+      1,
+    );
+    expect(deck.cards[0].author.kind).toBe("you");
   });
 });

@@ -86,6 +86,10 @@ export type EventCard =
 
 export type EventCardType = EventCard["type"];
 
+export type EventPostCard = Exclude<EventCard, EventStatementCard> & {
+  createdAt: number;
+};
+
 export type NewEventCard =
   | { type: "statement"; text: string }
   | {

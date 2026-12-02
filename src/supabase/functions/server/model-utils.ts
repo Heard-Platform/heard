@@ -31,6 +31,7 @@ import {
   Vote
   // @ts-ignore
 } from "./types.tsx";
+import type { Card } from "./card-types.ts";
 
 const PRESENCE_TTL = 10_000;
 
@@ -440,6 +441,14 @@ export const saveRateLimitedAction = async (
   rateLimitedAction: RateLimitedAction,
 ) =>
   upsert("rate_limited_actions", rateLimitedAction, "userId,type");
+
+export const insertCard = async (card: Card) => {
+  const { success, error } = await insert("cards", card);
+  if (!success) throw new Error(error ?? "Couldn't save the card");
+};
+
+export const getCardsForRoom = async (roomId: string): Promise<Card[]> =>
+  selectAllWithoutLimit<Card>("cards", { roomId }, "createdAt");
 
 export const saveCoverCardSwipe = async (userId: string, roomId: string) =>
   upsert("cover_card_swipes", { userId, roomId, swipedAt: Date.now() }, "userId,roomId");

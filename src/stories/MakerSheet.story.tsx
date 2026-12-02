@@ -16,7 +16,7 @@ const POSTING_DELAY_MS = 900;
 interface MakerStoryCase {
   label: string;
   draft: CardDraft;
-  isPosting?: boolean;
+  isAdding?: boolean;
 }
 
 const draftOf = (changes: Partial<CardDraft>): CardDraft => ({
@@ -108,9 +108,9 @@ const PROBLEM_CASES: MakerStoryCase[] = [
     }),
   },
   {
-    label: "Posting",
+    label: "Adding",
     draft: FILLED_CASES[1].draft,
-    isPosting: true,
+    isAdding: true,
   },
 ];
 
@@ -122,9 +122,9 @@ function EditableMakerForm({ storyCase }: { storyCase: MakerStoryCase }) {
         <MakerForm
           draft={draft}
           questionPlaceholder="A hot dog is a sandwich."
-          isPosting={storyCase.isPosting ?? false}
+          isAdding={storyCase.isAdding ?? false}
           onDraftChange={setDraft}
-          onPost={() => {}}
+          onAdd={() => {}}
         />
       </div>
     </PhoneFrame>
@@ -149,14 +149,14 @@ function MakerCases({ storyCases }: { storyCases: MakerStoryCase[] }) {
 
 function OpenableMakerSheet() {
   const [isOpen, setIsOpen] = useState(false);
-  const [lastPostedCard, setLastPostedCard] =
+  const [lastAddedCard, setLastAddedCard] =
     useState<NewEventCard | null>(null);
 
-  const handlePostCard = async (newCard: NewEventCard) => {
+  const handleAddCard = async (newCard: NewEventCard) => {
     await new Promise((resolve) =>
       setTimeout(resolve, POSTING_DELAY_MS),
     );
-    setLastPostedCard(newCard);
+    setLastAddedCard(newCard);
     return true;
   };
 
@@ -165,15 +165,15 @@ function OpenableMakerSheet() {
       <Button type="button" onClick={() => setIsOpen(true)}>
         + New
       </Button>
-      {lastPostedCard && (
+      {lastAddedCard && (
         <pre className="max-w-md overflow-x-auto rounded-md border p-3 text-xs">
-          {JSON.stringify(lastPostedCard, null, 2)}
+          {JSON.stringify(lastAddedCard, null, 2)}
         </pre>
       )}
       <MakerSheet
         isOpen={isOpen}
         onClose={() => setIsOpen(false)}
-        onPostCard={handlePostCard}
+        onAddCard={handleAddCard}
       />
     </div>
   );
@@ -189,7 +189,7 @@ export function MakerSheetStory() {
           id: "sheet",
           label: "Sheet",
           description:
-            "Opens from + New. Posting takes a moment, then the sheet closes and shows what it sent.",
+            "Opens from + New. Adding takes a moment, then the sheet closes and shows what it sent.",
           children: <OpenableMakerSheet />,
         },
         {
@@ -204,7 +204,7 @@ export function MakerSheetStory() {
         },
         {
           id: "problems",
-          label: "Problems and posting",
+          label: "Problems and adding",
           children: <MakerCases storyCases={PROBLEM_CASES} />,
         },
       ]}

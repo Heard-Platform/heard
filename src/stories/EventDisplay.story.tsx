@@ -281,7 +281,7 @@ function LiveDemoRun({ initialState }: { initialState: LiveEventView }) {
     <ProjectorFrame>
       <EventDisplay
         eventState={{ ...state, currentRoomId: DEMO_POSTS[postIndex].room.id }}
-        post={{ room: DEMO_POSTS[postIndex].room, statements: statementsByPost[postIndex] }}
+        post={{ room: DEMO_POSTS[postIndex].room, statements: statementsByPost[postIndex], cards: [] }}
         joinUrl={JOIN_URL}
         joinLabel={JOIN_LABEL}
         reportUrl={REPORT_URL}
@@ -543,6 +543,7 @@ export function EventDisplayStory() {
               post={{
                 room: KEEPS_US_HOURLY.room,
                 statements: seedStatements(KEEPS_US_HOURLY),
+                cards: [],
               }}
             />
           ),

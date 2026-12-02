@@ -4,5 +4,8 @@
   "nextCard": "Next: card {{position}} of {{total}}",
   "lastCard": "That was the last card",
   "hold": "Tap to hold",
-  "held": "Held · tap to go on"
+  "held": "Held · tap to go on",
+  "cardAdded": "Added!",
+  "cardFailed": "Couldn't add that. Try again.",
+  "cardRateLimited": "Give it a few seconds before adding another card."
 }
