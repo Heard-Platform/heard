@@ -1,9 +1,10 @@
 import type {
   AttendeeOnboarding,
   DemographicQuestion,
+  EventPost,
+  EventPostCard,
   LiveEventView,
   LiveHeartbeat,
-  Statement,
 } from "../../src/types/index.ts";
 import {
   type AttendeeScreen,
@@ -19,8 +20,10 @@ import { type HeardApiClient, HeardApiError } from "../shared/heard-api-client.t
 import { sleep } from "../shared/sleep.ts";
 import {
   type AttendeePostPlan,
-  findCardsLeftToVote,
+  type DeckItem,
+  findDeckItemsLeft,
   MID_DECK_RESPONSE_VOTE_REQ,
+  pickCardAnswer,
   pickCardThinkingMs,
   pickFromList,
   pickOnboardingAnswers,
@@ -31,8 +34,15 @@ import {
   type RandomNumberSource,
   type StatementTiming,
 } from "./attendee-behavior.ts";
-import type { StateChangeTracker, VoteLedger } from "./simulation-measurements.ts";
-import { SIMULATED_ATTENDEE_STATEMENTS } from "./simulation-content.ts";
+import type {
+  CardAnswerLedger,
+  StateChangeTracker,
+  VoteLedger,
+} from "./simulation-measurements.ts";
+import {
+  SIMULATED_ATTENDEE_CARDS,
+  SIMULATED_ATTENDEE_STATEMENTS,
+} from "./simulation-content.ts";
 
 export const SIMULATED_ENVIRONMENT_NAME = "event-simulation";
 
@@ -51,12 +61,13 @@ export interface SimulatedAttendeeDependencies {
   random: RandomNumberSource;
   stateChanges: StateChangeTracker;
   voteLedger: VoteLedger;
+  cardAnswerLedger: CardAnswerLedger;
   onEventStateSeen: (eventState: LiveEventView) => void;
 }
 
 interface ShownPost {
   roomId: string;
-  statements: Statement[];
+  post: EventPost;
   shownAt: number;
 }
 
@@ -69,14 +80,16 @@ export class SimulatedAttendee {
   private onboarding: AttendeeOnboarding | null = null;
   private isLoadingOnboarding = false;
   private readonly answeredQuestionIds = new Set<string>();
-  private readonly votedStatementIds = new Set<string>();
+  private readonly answeredIds = new Set<string>();
   private readonly postPlansByRoomId = new Map<string, AttendeePostPlan>();
   private readonly roomIdsWithStatementWritten = new Set<string>();
+  private readonly roomIdsWithCardAdded = new Set<string>();
   private readonly roomIdsWithPhoneLocked = new Set<string>();
   private lastSentHeartbeat: SentHeartbeat | null = null;
   private consecutivePollFailures = 0;
   private phoneLockedUntil = 0;
   private isWritingStatement = false;
+  private isMakingCard = false;
 
   constructor(
     readonly attendeeNumber: number,
@@ -138,16 +151,18 @@ export class SimulatedAttendee {
     return this.shownPost && this.shownPost.roomId === this.currentRoomId() ? this.shownPost : null;
   }
 
-  private cardsLeftToVote(): Statement[] {
-    const post = this.currentPost();
-    return post ? findCardsLeftToVote(post.statements, this.userId, this.votedStatementIds) : [];
+  private deckItemsLeft(): DeckItem[] {
+    const shownPost = this.currentPost();
+    if (!shownPost) return [];
+    const { statements, cards } = shownPost.post;
+    return findDeckItemsLeft(statements, cards, this.userId, this.answeredIds);
   }
 
   private currentScreen(): AttendeeScreen | null {
     if (!this.eventState) return null;
     return getAttendeeScreen(this.eventState, {
       isAnsweringQuestions: this.nextUnansweredQuestion() !== null,
-      hasCardsLeft: this.cardsLeftToVote().length > 0,
+      hasCardsLeft: this.deckItemsLeft().length > 0,
       isWritingStatement: this.isWritingStatement,
     });
   }
@@ -233,7 +248,7 @@ export class SimulatedAttendee {
     while (!stopSignal.aborted && this.currentRoomId() === roomId) {
       try {
         const { post } = await this.api.getEventPost(roomId);
-        this.showPost(roomId, post.statements);
+        this.showPost(roomId, post);
         break;
       } catch {
         await sleep(POST_LOAD_RETRY_MS, stopSignal);
@@ -242,10 +257,11 @@ export class SimulatedAttendee {
     if (this.loadingRoomId === roomId) this.loadingRoomId = null;
   }
 
-  private showPost(roomId: string, statements: Statement[]) {
+  private showPost(roomId: string, post: EventPost) {
     if (this.currentRoomId() !== roomId) return;
     const shownAt = this.shownPost?.roomId === roomId ? this.shownPost.shownAt : Date.now();
-    this.shownPost = { roomId, statements, shownAt };
+    this.shownPost = { roomId, post, shownAt };
+    post.answeredCardIds.forEach((cardId) => this.answeredIds.add(cardId));
     if (!this.postPlansByRoomId.has(roomId)) {
       this.postPlansByRoomId.set(roomId, planAttendeePost(this.dependencies.random));
     }
@@ -262,7 +278,7 @@ export class SimulatedAttendee {
       else if (post && this.isTimeToWriteMidDeck(post)) {
         await this.writeStatement(post, stopSignal);
       }
-      else if (post && this.currentScreen() === "swiping") await this.voteOnNextCard(post, stopSignal);
+      else if (post && this.currentScreen() === "swiping") await this.answerNextItem(post, stopSignal);
       else if (post && this.currentScreen() === "waiting") await this.waitForMoreCards(post, stopSignal);
       else await sleep(IDLE_CHECK_MS, stopSignal);
     }
@@ -300,25 +316,38 @@ export class SimulatedAttendee {
     this.phoneLockedUntil = Date.now() + phoneLock.lastsMs;
   }
 
-  private async voteOnNextCard(post: ShownPost, stopSignal: AbortSignal) {
-    const card = this.cardsLeftToVote()[0];
+  private async answerNextItem(post: ShownPost, stopSignal: AbortSignal) {
+    const item = this.deckItemsLeft()[0];
     await sleep(pickCardThinkingMs(this.dependencies.random), stopSignal);
     if (stopSignal.aborted || this.currentPost() !== post || this.currentScreen() !== "swiping") return;
 
-    const vote = pickVote(this.dependencies.random);
-    this.votedStatementIds.add(card.id);
     try {
-      await this.api.voteOnStatement(card.id, vote);
-      this.dependencies.voteLedger.recordVoteCounted(card.id, vote);
+      if (item.type === "statement") await this.voteOnStatement(item.statement.id);
+      else await this.answerCard(item.card);
     } catch (error) {
       if (!(error instanceof HeardApiError)) throw error;
     }
+  }
+
+  private async voteOnStatement(statementId: string) {
+    const vote = pickVote(this.dependencies.random);
+    this.answeredIds.add(statementId);
+    await this.api.voteOnStatement(statementId, vote);
+    this.dependencies.voteLedger.recordVoteCounted(statementId, vote);
+  }
+
+  private async answerCard(card: EventPostCard) {
+    const answer = pickCardAnswer(this.dependencies.random, card);
+    this.answeredIds.add(card.id);
+    await this.api.answerCard(card.id, answer);
+    this.dependencies.cardAnswerLedger.recordAnswerCounted(card.id);
   }
 
   private async waitForMoreCards(post: ShownPost, stopSignal: AbortSignal) {
     if (this.shouldStartWritingStatement(post, "after_deck")) {
       this.writeStatement(post, stopSignal);
     }
+    if (this.shouldStartMakingCard(post)) this.makeCard(post, stopSignal);
     await this.refreshShownPost(post.roomId);
     await sleep(EVENT_POLL_MS, stopSignal);
   }
@@ -333,8 +362,8 @@ export class SimulatedAttendee {
   }
 
   private countMyVotesOnPost(post: ShownPost): number {
-    return post.statements.filter((statement) =>
-      this.votedStatementIds.has(statement.id)
+    return post.post.statements.filter((statement) =>
+      this.answeredIds.has(statement.id)
     ).length;
   }
 
@@ -357,10 +386,29 @@ export class SimulatedAttendee {
     this.isWritingStatement = false;
   }
 
+  private shouldStartMakingCard(post: ShownPost): boolean {
+    return !this.isMakingCard &&
+      !this.roomIdsWithCardAdded.has(post.roomId) &&
+      !!this.postPlansByRoomId.get(post.roomId)?.willAddCard;
+  }
+
+  private async makeCard(post: ShownPost, stopSignal: AbortSignal) {
+    this.isMakingCard = true;
+    this.roomIdsWithCardAdded.add(post.roomId);
+    await sleep(pickStatementWritingMs(this.dependencies.random), stopSignal);
+    const isStillOnPost = this.currentPost()?.roomId === post.roomId && this.eventState?.votingPaused === false;
+    if (!stopSignal.aborted && isStillOnPost) {
+      const card = pickFromList(this.dependencies.random, SIMULATED_ATTENDEE_CARDS);
+      await this.api.addCard(post.roomId, card).catch(() => {});
+      await this.refreshShownPost(post.roomId);
+    }
+    this.isMakingCard = false;
+  }
+
   private async refreshShownPost(roomId: string) {
     const response = await this.api
       .getEventPost(roomId)
       .catch(() => null);
-    if (response) this.showPost(roomId, response.post.statements);
+    if (response) this.showPost(roomId, response.post);
   }
 }

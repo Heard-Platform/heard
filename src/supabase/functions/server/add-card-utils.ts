@@ -5,6 +5,7 @@ import {
 import {
   buildCard,
   describeCardAuthor,
+  pickSeedCardTimes,
   toEventPostCard,
 } from "./card-utils.ts";
 import type { EventPostCard, NewCard } from "./card-types.ts";
@@ -13,6 +14,25 @@ import { getDebate, getUserOrThrow } from "./kv-utils.tsx";
 import { insertCard } from "./model-utils.ts";
 import { logActionUnlessRateLimited } from "./rate-limit-utils.ts";
 import { RouteError } from "./route-error.ts";
+
+export const addSeedCards = async (
+  roomId: string,
+  authorId: string,
+  seedCards: NewCard[],
+  seedTime: number,
+  statementCount: number,
+) => {
+  const cardTimes = pickSeedCardTimes(
+    seedTime,
+    statementCount,
+    seedCards.length,
+  );
+  for (const [index, newCard] of seedCards.entries()) {
+    await insertCard(
+      buildCard(newCard, roomId, authorId, cardTimes[index]),
+    );
+  }
+};
 
 export const addCard = async (
   roomId: string,

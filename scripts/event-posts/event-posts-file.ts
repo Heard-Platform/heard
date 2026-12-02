@@ -1,4 +1,5 @@
 import type { EventPostDraft } from "../shared/event-post-creation.ts";
+import { isValidNewCard } from "../../src/supabase/functions/server/card-utils.ts";
 
 export const MINIMUM_TOPIC_LENGTH = 5;
 export const MAXIMUM_TOPIC_LENGTH = 500;
@@ -35,8 +36,31 @@ function parseEventPostDraft(entry: unknown, postNumber: number): EventPostDraft
   if (typeof entry !== "object" || entry === null) {
     throw new EventPostsFileError(`Post ${postNumber} must be an object with "topic" and "statements".`);
   }
-  const { topic, statements } = entry as Record<string, unknown>;
-  return { topic: parseTopic(topic, postNumber), statements: parseStatements(statements, postNumber) };
+  const { topic, statements, cards } = entry as Record<string, unknown>;
+  const draft = {
+    topic: parseTopic(topic, postNumber),
+    statements: parseStatements(statements, postNumber),
+  };
+  return cards === undefined
+    ? draft
+    : { ...draft, cards: parseCards(cards, postNumber) };
+}
+
+function parseCards(
+  cards: unknown,
+  postNumber: number,
+): EventPostDraft["cards"] {
+  if (!Array.isArray(cards)) {
+    throw new EventPostsFileError(`Post ${postNumber}'s "cards" must be a list.`);
+  }
+  cards.forEach((card, index) => {
+    if (!isValidNewCard(card)) {
+      throw new EventPostsFileError(
+        `Post ${postNumber}, card ${index + 1} isn't a valid card. Check its type, text and options.`,
+      );
+    }
+  });
+  return cards;
 }
 
 function parseTopic(topic: unknown, postNumber: number): string {

@@ -2,7 +2,7 @@ import { AvatarAnimal } from "../utils/constants/avatars";
 import type { FeedbackStatement, FeedbackStatementKey } from "../utils/constants/feedback-statements";
 
 export * from "./cards";
-import type { EventPostCard } from "./cards";
+import type { EventPostCard, NewEventCard } from "./cards";
 
 export type Phase =
   | "lobby"
@@ -634,6 +634,7 @@ export type NewDebateRoom = Pick<
   | "eventId"
 > & {
   seedStatements?: string[];
+  seedCards?: Exclude<NewEventCard, { type: "statement" }>[];
   cover?: Cover;
   debateLength: number;
   demographicQuestions: NewDemographicQuestion[];

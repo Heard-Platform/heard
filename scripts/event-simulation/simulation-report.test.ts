@@ -15,6 +15,8 @@ const results = (overrides: Partial<SimulationResults>): SimulationResults => ({
   }],
   totalVotesSent: 400,
   undercountedVotes: [],
+  totalCardAnswersSent: 90,
+  undercountedCardAnswers: [],
   voteCheckError: null,
   ...overrides,
 });
@@ -47,6 +49,21 @@ Deno.test("formatSimulationReport lists missing votes", () => {
   }));
   assertStringIncludes(report, "3 of 400 accepted votes are missing");
   assertStringIncludes(report, `sent 12, counted 9  "Three tiers."`);
+});
+
+Deno.test("formatSimulationReport lists missing card answers", () => {
+  const report = formatSimulationReport(results({
+    undercountedCardAnswers: [{ cardText: "How hopeful?", answersSent: 12, answersCounted: 10 }],
+  }));
+  assertStringIncludes(report, "2 of 90 accepted card answers are missing");
+  assertStringIncludes(report, `sent 12, counted 10  "How hopeful?"`);
+});
+
+Deno.test("formatSimulationReport confirms every card answer counted", () => {
+  assertStringIncludes(
+    formatSimulationReport(results({})),
+    "All 90 accepted card answers are counted on the server.",
+  );
 });
 
 Deno.test("formatSimulationReport explains a vote check that couldn't run", () => {

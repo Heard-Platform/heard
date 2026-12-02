@@ -1,5 +1,8 @@
+import _ from "lodash";
 import type {
   DemographicQuestion,
+  EventCardAnswer,
+  EventPostCard,
   Statement,
   VoteType,
 } from "../../src/types/index.ts";
@@ -9,15 +12,26 @@ export type RandomNumberSource = () => number;
 
 export type SimulatedVote = Extract<VoteType, "agree" | "disagree" | "pass">;
 
+export type SimulatedCardAnswer = Exclude<
+  EventCardAnswer,
+  { type: "statement" }
+>;
+
+export type DeckItem =
+  | { type: "statement"; statement: Statement; createdAt: number }
+  | { type: "card"; card: EventPostCard; createdAt: number };
+
 export const AGREE_SHARE = 0.45;
 export const DISAGREE_SHARE = 0.35;
 export const STATEMENT_WRITER_SHARE = 0.15;
 export const MID_DECK_WRITER_SHARE = 0.5;
+export const CARD_MAKER_SHARE = 0.1;
 export const MID_DECK_RESPONSE_VOTE_REQ = 2;
 export const PHONE_LOCKER_SHARE = 0.1;
 export const OPT_OUT_SHARE = 0.1;
 export const SKIP_SHARE = 0.1;
 export const MAXIMUM_PICK_ANY_OPTIONS = 2;
+export const SLIDER_VALUE_COUNT = 11;
 
 const MINIMUM_CARD_THINKING_MS = 1500;
 const EXTRA_CARD_THINKING_MS = 7500;
@@ -39,6 +53,7 @@ export type StatementTiming = "mid_deck" | "after_deck";
 
 export interface AttendeePostPlan {
   statementTiming: StatementTiming | null;
+  willAddCard: boolean;
   phoneLock: PhoneLock | null;
 }
 
@@ -70,9 +85,11 @@ function pickStatementTiming(
 
 export function planAttendeePost(random: RandomNumberSource): AttendeePostPlan {
   const statementTiming = pickStatementTiming(random);
+  const willAddCard = random() < CARD_MAKER_SHARE;
   const willLockPhone = random() < PHONE_LOCKER_SHARE;
   return {
     statementTiming,
+    willAddCard,
     phoneLock: willLockPhone
       ? {
         startsAfterMs: Math.round(MINIMUM_PHONE_LOCK_DELAY_MS + EXTRA_PHONE_LOCK_DELAY_MS * random()),
@@ -98,6 +115,69 @@ export function findCardsLeftToVote(
       !statement.voters?.[userId] &&
       !votedStatementIds.has(statement.id),
   );
+}
+
+export function findDeckItemsLeft(
+  statements: Statement[],
+  cards: EventPostCard[],
+  userId: string,
+  answeredIds: ReadonlySet<string>,
+): DeckItem[] {
+  const statementItems = findCardsLeftToVote(
+    statements,
+    userId,
+    answeredIds,
+  ).map((statement): DeckItem => ({
+    type: "statement",
+    statement,
+    createdAt: statement.timestamp,
+  }));
+  const cardItems = cards
+    .filter((card) => !answeredIds.has(card.id))
+    .map((card): DeckItem => ({
+      type: "card",
+      card,
+      createdAt: card.createdAt,
+    }));
+  return _.sortBy([...statementItems, ...cardItems], "createdAt");
+}
+
+export function pickCardAnswer(
+  random: RandomNumberSource,
+  card: EventPostCard,
+): SimulatedCardAnswer {
+  switch (card.type) {
+    case "picker": {
+      const optionIds = card.options.map((option) => option.id);
+      if (card.selection === "one") {
+        return { type: "picker", optionIds: [pickFromList(random, optionIds)] };
+      }
+      const mostPicks = Math.min(
+        MAXIMUM_PICK_ANY_OPTIONS,
+        card.maximumPicks ?? optionIds.length,
+      );
+      const pickCount = 1 + Math.floor(random() * mostPicks);
+      return {
+        type: "picker",
+        optionIds: pickDistinctOptions(random, optionIds, pickCount),
+      };
+    }
+    case "ranker": {
+      const optionIds = card.options.map((option) => option.id);
+      return {
+        type: "ranker",
+        optionIds: pickDistinctOptions(random, optionIds, optionIds.length),
+      };
+    }
+    case "slider":
+      return {
+        type: "slider",
+        value: Math.min(
+          Math.floor(random() * SLIDER_VALUE_COUNT),
+          SLIDER_VALUE_COUNT - 1,
+        ),
+      };
+  }
 }
 
 export function pickQuestionAnsweringMs(

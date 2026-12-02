@@ -5,6 +5,7 @@ import {
   percentile,
   type StateChangeSummary,
   summarizeApiCalls,
+  type CardAnswerMismatch,
   type VoteCountMismatch,
 } from "./simulation-measurements.ts";
 
@@ -24,6 +25,8 @@ export interface SimulationResults {
   stateChanges: StateChangeSummary[];
   totalVotesSent: number;
   undercountedVotes: VoteCountMismatch[];
+  totalCardAnswersSent: number;
+  undercountedCardAnswers: CardAnswerMismatch[];
   voteCheckError: string | null;
 }
 
@@ -55,6 +58,8 @@ export function formatSimulationReport(results: SimulationResults): string {
     ...formatStateChangeSection(results.stateChanges),
     "",
     ...formatVoteCheckSection(results),
+    "",
+    ...formatCardAnswerCheckSection(results),
   ].join("\n");
 }
 
@@ -104,6 +109,25 @@ function formatVoteCheckSection(results: SimulationResults): string[] {
     `  ${missingVoteCount} of ${results.totalVotesSent} accepted votes are missing from the server's counts:`,
     ...results.undercountedVotes.map((mismatch) =>
       `  ${mismatch.vote.padEnd(8)} sent ${mismatch.votesSent}, counted ${mismatch.votesCounted}  "${mismatch.statementText}"`
+    ),
+  ];
+}
+
+function formatCardAnswerCheckSection(results: SimulationResults): string[] {
+  const heading = "CARD ANSWER CHECK (server counts vs. answers the simulated phones had accepted)";
+  if (results.voteCheckError) return [heading, `  Couldn't check: ${results.voteCheckError}`];
+  if (results.undercountedCardAnswers.length === 0) {
+    return [heading, `  All ${results.totalCardAnswersSent} accepted card answers are counted on the server.`];
+  }
+  const missingAnswerCount = results.undercountedCardAnswers.reduce(
+    (total, mismatch) => total + mismatch.answersSent - mismatch.answersCounted,
+    0,
+  );
+  return [
+    heading,
+    `  ${missingAnswerCount} of ${results.totalCardAnswersSent} accepted card answers are missing from the server's counts:`,
+    ...results.undercountedCardAnswers.map((mismatch) =>
+      `  sent ${mismatch.answersSent}, counted ${mismatch.answersCounted}  "${mismatch.cardText}"`
     ),
   ];
 }

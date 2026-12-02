@@ -1,5 +1,9 @@
 import _ from "lodash";
-import type { LiveEventView, Statement } from "../../src/types/index.ts";
+import type {
+  EventPostCard,
+  LiveEventView,
+  Statement,
+} from "../../src/types/index.ts";
 import { type ApiCallRecord, HeardApiClient } from "../shared/heard-api-client.ts";
 import {
   type HeardScriptEnvironment,
@@ -11,7 +15,11 @@ import { pickJoinDelayMs } from "./attendee-behavior.ts";
 import { SimulatedAttendee } from "./simulated-attendee.ts";
 import { createSimulationEvent } from "./simulation-event-setup.ts";
 import { buildEventLinks, formatEventLinks } from "../shared/event-links.ts";
-import { StateChangeTracker, VoteLedger } from "./simulation-measurements.ts";
+import {
+  CardAnswerLedger,
+  StateChangeTracker,
+  VoteLedger,
+} from "./simulation-measurements.ts";
 import { parseSimulationOptions, type SimulationOptions } from "./simulation-options.ts";
 import { formatProgressLine, formatSimulationReport, PROGRESS_WINDOW_MS } from "./simulation-report.ts";
 
@@ -22,6 +30,7 @@ const VOTE_CHECK_PENDING = "runs when the simulation ends";
 
 interface VoteCheck {
   serverStatements: Statement[] | null;
+  serverCards: EventPostCard[] | null;
   error: string | null;
 }
 
@@ -30,6 +39,7 @@ interface SimulationRun {
   records: ApiCallRecord[];
   stateChanges: StateChangeTracker;
   voteLedger: VoteLedger;
+  cardAnswerLedger: CardAnswerLedger;
   latestEventState: LiveEventView | null;
   unexpectedErrors: string[];
 }
@@ -80,6 +90,10 @@ function buildSimulationResults(
     undercountedVotes: voteCheck.serverStatements
       ? run.voteLedger.findUndercountedVotes(voteCheck.serverStatements)
       : [],
+    totalCardAnswersSent: run.cardAnswerLedger.totalAnswersSent,
+    undercountedCardAnswers: voteCheck.serverCards
+      ? run.cardAnswerLedger.findUndercountedAnswers(voteCheck.serverCards)
+      : [],
     voteCheckError: voteCheck.error,
   };
 }
@@ -99,7 +113,11 @@ function saveReportSnapshot(
   options: SimulationOptions,
   reportFilePath: string,
 ) {
-  const pendingVoteCheck = { serverStatements: null, error: VOTE_CHECK_PENDING };
+  const pendingVoteCheck = {
+    serverStatements: null,
+    serverCards: null,
+    error: VOTE_CHECK_PENDING,
+  };
   const report = formatSimulationReport(
     buildSimulationResults(run, options, [...run.records], pendingVoteCheck),
   );
@@ -131,6 +149,7 @@ async function simulateAttendees(
     records: [],
     stateChanges: new StateChangeTracker(),
     voteLedger: new VoteLedger(),
+    cardAnswerLedger: new CardAnswerLedger(),
     latestEventState: null,
     unexpectedErrors: [],
   };
@@ -153,6 +172,7 @@ async function simulateAttendees(
       random: Math.random,
       stateChanges: run.stateChanges,
       voteLedger: run.voteLedger,
+      cardAnswerLedger: run.cardAnswerLedger,
       onEventStateSeen: handleEventStateSeen,
     })
   );
@@ -193,14 +213,31 @@ async function checkVotes(
   const checkingApi = moderatorApi ?? run.attendees.find((attendee) => attendee.hasJoined)?.api;
   const roomIds = run.latestEventState?.roomOrder ?? [];
   if (!checkingApi || roomIds.length === 0) {
-    return { serverStatements: null, error: "no phone joined or the event never started" };
+    return {
+      serverStatements: null,
+      serverCards: null,
+      error: "no phone joined or the event never started",
+    };
   }
   await sleep(VOTE_SETTLE_MS);
   try {
-    const posts = await Promise.all(roomIds.map((roomId) => checkingApi.getPost(roomId)));
-    return { serverStatements: posts.flatMap((post) => post.statements), error: null };
+    const [posts, eventPosts] = await Promise.all([
+      Promise.all(roomIds.map((roomId) => checkingApi.getPost(roomId))),
+      Promise.all(
+        roomIds.map((roomId) => checkingApi.getEventPostWithCounts(roomId)),
+      ),
+    ]);
+    return {
+      serverStatements: posts.flatMap((post) => post.statements),
+      serverCards: eventPosts.flatMap(({ post }) => post.cards),
+      error: null,
+    };
   } catch (error) {
-    return { serverStatements: null, error: error instanceof Error ? error.message : String(error) };
+    return {
+      serverStatements: null,
+      serverCards: null,
+      error: error instanceof Error ? error.message : String(error),
+    };
   }
 }
 

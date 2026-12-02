@@ -1,6 +1,7 @@
 import { assertEquals } from "https://deno.land/std@0.224.0/assert/mod.ts";
 import type {
   DemographicQuestion,
+  EventPostCard,
   Statement,
 } from "../../src/types/index.ts";
 import { OPT_OUT_ANSWER } from "../../src/utils/demographic-questions.ts";
@@ -8,7 +9,9 @@ import {
   AGREE_SHARE,
   DISAGREE_SHARE,
   findCardsLeftToVote,
+  findDeckItemsLeft,
   OPT_OUT_SHARE,
+  pickCardAnswer,
   pickCardThinkingMs,
   pickFromList,
   pickJoinDelayMs,
@@ -60,16 +63,22 @@ Deno.test("pickCardThinkingMs leans toward quick swipes", () => {
 });
 
 Deno.test("planAttendeePost decides writing and phone locking per post", () => {
-  assertEquals(planAttendeePost(returnInOrder([0.99, 0.99])), { statementTiming: null, phoneLock: null });
-  assertEquals(planAttendeePost(returnInOrder([0, 0, 0, 0, 1])), {
+  assertEquals(planAttendeePost(returnInOrder([0.99, 0.99, 0.99])), {
+    statementTiming: null,
+    willAddCard: false,
+    phoneLock: null,
+  });
+  assertEquals(planAttendeePost(returnInOrder([0, 0, 0, 0, 0, 1])), {
     statementTiming: "mid_deck",
+    willAddCard: true,
     phoneLock: { startsAfterMs: 5000, lastsMs: 90_000 },
   });
 });
 
 Deno.test("planAttendeePost sends the other writers after the deck", () => {
-  assertEquals(planAttendeePost(returnInOrder([0, 0.99, 0.99])), {
+  assertEquals(planAttendeePost(returnInOrder([0, 0.99, 0.99, 0.99])), {
     statementTiming: "after_deck",
+    willAddCard: false,
     phoneLock: null,
   });
 });
@@ -91,6 +100,87 @@ Deno.test("findCardsLeftToVote skips voted, own and hidden statements", () => {
     findCardsLeftToVote(statements, "me", new Set(["voted-here"])).map((card) => card.id),
     ["open"],
   );
+});
+
+const AUTHOR = { kind: "participant", animal: "koala" } as const;
+
+const PICK_ONE_CARD: EventPostCard = {
+  type: "picker",
+  id: "pick-one",
+  text: "Pick one",
+  author: AUTHOR,
+  selection: "one",
+  layout: "list",
+  options: [
+    { id: "a", label: "A", pickCount: 0 },
+    { id: "b", label: "B", pickCount: 0 },
+    { id: "c", label: "C", pickCount: 0 },
+  ],
+  responderCount: 0,
+  createdAt: 2,
+};
+
+const RANKER_CARD: EventPostCard = {
+  type: "ranker",
+  id: "ranker",
+  text: "Rank",
+  author: AUTHOR,
+  options: [
+    { id: "x", label: "X", rankCounts: [] },
+    { id: "y", label: "Y", rankCounts: [] },
+    { id: "z", label: "Z", rankCounts: [] },
+  ],
+  responderCount: 0,
+  createdAt: 4,
+};
+
+const SLIDER_CARD: EventPostCard = {
+  type: "slider",
+  id: "slider",
+  text: "Slide",
+  author: AUTHOR,
+  lowLabel: "Low",
+  highLabel: "High",
+  answerCountsByValue: [],
+  createdAt: 6,
+};
+
+Deno.test("findDeckItemsLeft mixes statements and cards by creation time", () => {
+  const items = findDeckItemsLeft(
+    [statement({ id: "first", timestamp: 1 }), statement({ id: "third", timestamp: 3 })],
+    [PICK_ONE_CARD, RANKER_CARD],
+    "me",
+    new Set(),
+  );
+  assertEquals(
+    items.map((item) => item.type === "card" ? item.card.id : item.statement.id),
+    ["first", "pick-one", "third", "ranker"],
+  );
+});
+
+Deno.test("findDeckItemsLeft drops answered cards", () => {
+  const items = findDeckItemsLeft([], [PICK_ONE_CARD, RANKER_CARD], "me", new Set(["pick-one"]));
+  assertEquals(items.map((item) => item.type === "card" && item.card.id), ["ranker"]);
+});
+
+Deno.test("pickCardAnswer picks one option on a pick-one card", () => {
+  assertEquals(pickCardAnswer(alwaysReturn(0.5), PICK_ONE_CARD), { type: "picker", optionIds: ["b"] });
+});
+
+Deno.test("pickCardAnswer picks one or two different options on a pick-any card", () => {
+  const pickAny: EventPostCard = { ...PICK_ONE_CARD, selection: "any" };
+  assertEquals(pickCardAnswer(returnInOrder([0.99, 0, 0]), pickAny), { type: "picker", optionIds: ["a", "b"] });
+  assertEquals(pickCardAnswer(returnInOrder([0, 0.99]), pickAny), { type: "picker", optionIds: ["c"] });
+});
+
+Deno.test("pickCardAnswer ranks every option once", () => {
+  const answer = pickCardAnswer(returnInOrder([0.99, 0, 0]), RANKER_CARD);
+  assertEquals(answer, { type: "ranker", optionIds: ["z", "x", "y"] });
+});
+
+Deno.test("pickCardAnswer keeps slider answers between 0 and 10", () => {
+  assertEquals(pickCardAnswer(alwaysReturn(0), SLIDER_CARD), { type: "slider", value: 0 });
+  assertEquals(pickCardAnswer(alwaysReturn(0.999999), SLIDER_CARD), { type: "slider", value: 10 });
 });
 
 const onboardingQuestion = (

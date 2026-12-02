@@ -19,6 +19,12 @@ import {
   saveStatement,
 } from "./kv-utils.tsx";
 import { createNewRoomData } from "./room-utils.ts";
+import { addSeedCards } from "./add-card-utils.ts";
+import {
+  isValidNewCard,
+  NEW_CARD_ERROR_MESSAGE,
+  pickSeedStatementTime,
+} from "./card-utils.ts";
 import { insertAnalyticsEvent, insertDemographicQuestion, recordRoomEngagement, saveRoomView } from "./model-utils.ts";
 
 
@@ -35,6 +41,7 @@ app.post(
         description,
         subHeard: communityName,
         seedStatements,
+        seedCards,
         cover,
         allowAnonymous,
         requiresStatementApproval,
@@ -51,6 +58,13 @@ app.post(
           { error: "Topic must be at least 5 characters" },
           400,
         );
+      }
+
+      if (
+        seedCards !== undefined &&
+        (!Array.isArray(seedCards) || !seedCards.every(isValidNewCard))
+      ) {
+        return c.json({ error: NEW_CARD_ERROR_MESSAGE }, 400);
       }
 
       if (Array.isArray(demographicQuestions)) {
@@ -130,9 +144,11 @@ app.post(
 
       user.score += 100;
 
+      const seedTime = Date.now();
+
       // Create seed statements if provided (optional, for backwards compatibility)
       if (seedStatements && Array.isArray(seedStatements) && seedStatements.length > 0) {
-        const statements: Statement[] = seedStatements.map((text: string) => ({
+        const statements: Statement[] = seedStatements.map((text: string, index: number) => ({
           id: generateId(),
           text: text.substring(0, 1000), // Limit statement length
           author: userId,
@@ -141,7 +157,7 @@ app.post(
           passes: 0,
           superAgrees: 0,
           roomId: roomId,
-          timestamp: Date.now(),
+          timestamp: pickSeedStatementTime(seedTime, index),
           round: 1, // Seed statements are for round 1
           voters: {},
         }));
@@ -152,6 +168,16 @@ app.post(
         }
 
         console.log(`Created ${statements.length} seed statements for room ${roomId}`);
+      }
+
+      if (seedCards?.length > 0) {
+        await addSeedCards(
+          roomId,
+          userId,
+          seedCards,
+          seedTime,
+          Array.isArray(seedStatements) ? seedStatements.length : 0,
+        );
       }
 
       // Save demographic questions if provided

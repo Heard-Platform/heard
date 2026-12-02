@@ -3,13 +3,16 @@ import type {
   DebateRoom,
   DemographicQuestion,
   Event,
+  EventCardAnswer,
   EventOnboardingQuestionInput,
   EventPost,
+  EventPostCard,
   EventSummary,
   LiveEventView,
   LiveHeartbeat,
   NewDebateRoom,
   NewEvent,
+  NewEventCard,
   Statement,
   UserSession,
   VoteType,
@@ -126,10 +129,36 @@ export class HeardApiClient {
     );
   }
 
+  getEventPostWithCounts(roomId: string) {
+    return this.send<{ post: EventPost }>(
+      "GET",
+      "GET /event-post/:roomId counts",
+      `/event-post/${roomId}`,
+    );
+  }
+
   voteOnStatement(statementId: string, voteType: VoteType) {
     return this.send<{ statement: Statement }>("POST", "POST /statement/:id/vote", `/statement/${statementId}/vote`, {
       voteType,
       source: "event",
+    });
+  }
+
+  answerCard(
+    cardId: string,
+    answer: Exclude<EventCardAnswer, { type: "statement" }>,
+  ) {
+    return this.send<{ card: EventPostCard }>("POST", "POST /card/:id/answer", `/card/${cardId}/answer`, {
+      answer,
+    });
+  }
+
+  addCard(
+    roomId: string,
+    card: Exclude<NewEventCard, { type: "statement" }>,
+  ) {
+    return this.send<{ card: EventPostCard }>("POST", "POST /room/:id/card", `/room/${roomId}/card`, {
+      card,
     });
   }
 

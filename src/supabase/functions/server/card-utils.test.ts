@@ -7,6 +7,8 @@ import {
   isValidNewCard,
   MAXIMUM_OPTION_LENGTH,
   pickAuthorAnimal,
+  pickSeedCardTimes,
+  pickSeedStatementTime,
   toEventPostCard,
 } from "./card-utils.ts";
 import type {
@@ -302,4 +304,26 @@ Deno.test("readCardAnswer - keeps only the answer's own fields", () => {
     readCardAnswer(SLIDER_CARD, { type: "slider", value: 3, junk: "x" }),
     { type: "slider", value: 3 },
   );
+});
+
+const placeSeedCards = (statementCount: number, cardCount: number) => {
+  const statements = Array.from({ length: statementCount }, (_, index) => ({
+    id: `s${index + 1}`,
+    time: pickSeedStatementTime(NOW, index),
+  }));
+  const cards = pickSeedCardTimes(NOW, statementCount, cardCount).map(
+    (time, index) => ({ id: `c${index + 1}`, time }),
+  );
+  return [...statements, ...cards]
+    .sort((first, second) => first.time - second.time)
+    .map(({ id }) => id);
+};
+
+Deno.test("pickSeedCardTimes spreads seed cards evenly between seed statements", () => {
+  assertEquals(placeSeedCards(6, 2), ["s1", "s2", "c1", "s3", "s4", "c2", "s5", "s6"]);
+  assertEquals(placeSeedCards(7, 3), ["s1", "c1", "s2", "s3", "c2", "s4", "s5", "c3", "s6", "s7"]);
+});
+
+Deno.test("pickSeedCardTimes puts cards in order when there are no statements", () => {
+  assertEquals(placeSeedCards(0, 2), ["c1", "c2"]);
 });

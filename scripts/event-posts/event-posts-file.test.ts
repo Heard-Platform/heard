@@ -48,3 +48,22 @@ Deno.test("parseEventPostsFile names a blank or overlong statement", () => {
     "Post 1, statement 1",
   );
 });
+
+Deno.test("parseEventPostsFile keeps a post's cards", () => {
+  const slider = { type: "slider", text: "How hopeful?", lowLabel: "Low", highLabel: "High" } as const;
+  const [draft] = parseEventPostsFile(JSON.stringify([
+    { topic: "First question here?", statements: ["One."], cards: [slider] },
+  ]));
+  assertEquals(draft.cards, [slider]);
+});
+
+Deno.test("parseEventPostsFile names the post and card that isn't valid", () => {
+  assertThrows(
+    () =>
+      parseEventPostsFile(JSON.stringify([
+        { topic: "First question here?", statements: ["One."], cards: [{ type: "ranker", text: "Rank", optionLabels: ["Only one"] }] },
+      ])),
+    EventPostsFileError,
+    "Post 1, card 1",
+  );
+});

@@ -1,5 +1,10 @@
 import _ from "lodash";
-import type { LiveEventView, Statement } from "../../src/types/index.ts";
+import type {
+  EventPostCard,
+  LiveEventView,
+  Statement,
+} from "../../src/types/index.ts";
+import { countOpinionatedCardVotes } from "../../src/utils/card-results.ts";
 import type { ApiCallRecord } from "../shared/heard-api-client.ts";
 import type { SimulatedVote } from "./attendee-behavior.ts";
 
@@ -30,6 +35,12 @@ export interface StateChangeSummary {
   medianSecondsToSee: number;
   ninetyFifthPercentileSecondsToSee: number;
   slowestSecondsToSee: number;
+}
+
+export interface CardAnswerMismatch {
+  cardText: string;
+  answersSent: number;
+  answersCounted: number;
 }
 
 export interface VoteCountMismatch {
@@ -157,6 +168,31 @@ export class VoteLedger {
           votesCounted: statement[SERVER_COUNT_FIELDS[vote]] ?? 0,
         }))
         .filter((mismatch) => mismatch.votesCounted < mismatch.votesSent);
+    });
+  }
+}
+
+export class CardAnswerLedger {
+  private readonly answersSentByCardId = new Map<string, number>();
+
+  recordAnswerCounted(cardId: string) {
+    this.answersSentByCardId.set(
+      cardId,
+      (this.answersSentByCardId.get(cardId) ?? 0) + 1,
+    );
+  }
+
+  get totalAnswersSent(): number {
+    return _.sum([...this.answersSentByCardId.values()]);
+  }
+
+  findUndercountedAnswers(serverCards: EventPostCard[]): CardAnswerMismatch[] {
+    return serverCards.flatMap((card) => {
+      const answersSent = this.answersSentByCardId.get(card.id) ?? 0;
+      const answersCounted = countOpinionatedCardVotes(card);
+      return answersCounted < answersSent
+        ? [{ cardText: card.text, answersSent, answersCounted }]
+        : [];
     });
   }
 }
