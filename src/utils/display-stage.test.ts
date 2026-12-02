@@ -113,6 +113,14 @@ describe("pickStageStatements", () => {
     );
     expect(picked.map(({ id }) => id)).toEqual(["three"]);
   });
+
+  it("shows host statements before anyone votes", () => {
+    const picked = pickStageStatements(
+      [statement("unvoted")],
+      STARTED_AT,
+    );
+    expect(picked.map(({ id }) => id)).toEqual(["unvoted"]);
+  });
 });
 
 describe("buildStageCards", () => {
