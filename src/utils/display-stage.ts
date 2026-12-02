@@ -5,7 +5,6 @@ import type {
   EventStatementCard,
   Statement,
 } from "../types";
-import { countOpinionatedCardVotes } from "./card-results";
 import { AVATAR_ANIMALS } from "./constants/avatar-animals";
 import type { AvatarAnimal } from "./constants/avatars";
 import {
@@ -78,16 +77,21 @@ export const pickStageStatements = (
 
 export const buildStageCards = (
   statements: Statement[],
-  cards: EventCard[],
+  cards: EventPostCard[],
   startedAt: number | null,
 ): EventCard[] => {
-  const statementCards = statements
+  const statementEntries = statements
     .filter((statement) => !statement.isHidden)
-    .map((statement) => toStatementCard(statement, startedAt));
-  return _.orderBy(
-    [...statementCards, ...cards],
-    countOpinionatedCardVotes,
-    "desc",
+    .map((statement) => ({
+      card: toStatementCard(statement, startedAt),
+      createdAt: statement.timestamp,
+    }));
+  const cardEntries = cards.map((card) => ({
+    card,
+    createdAt: card.createdAt,
+  }));
+  return _.sortBy([...statementEntries, ...cardEntries], "createdAt").map(
+    (entry) => entry.card,
   );
 };
 

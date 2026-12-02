@@ -66,7 +66,16 @@
 }
 
 .stage-bg .card-leading-text {
-  color: var(--stage-accent);
+  color: var(--stage-ink);
+  font-weight: 800;
+}
+
+.stage-bg .card-leading-fill {
+  background-color: color-mix(
+    in oklab,
+    var(--stage-accent) 55%,
+    var(--stage-panel)
+  );
 }
 
 .stage-ticker-bg {
@@ -205,4 +214,20 @@
   .stage-ticker-arrive {
     animation: none;
   }
+}
+
+.stage-agree-tint-bg {
+  background-color: color-mix(
+    in oklab,
+    var(--stage-agree) 30%,
+    var(--stage-panel)
+  );
+}
+
+.stage-disagree-tint-bg {
+  background-color: color-mix(
+    in oklab,
+    var(--stage-disagree) 30%,
+    var(--stage-panel)
+  );
 }

@@ -5,7 +5,7 @@
   "topicPosition": "Topic {{position}} of {{total}}",
   "peopleHere": "{{count}} here",
   "votingPaused": "Voting paused",
-  "statementsHeading": "Statements on this topic",
+  "waitingForVotes": "waiting for votes",
   "agree": "Agree",
   "pass": "Pass",
   "disagree": "Disagree",
