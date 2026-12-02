@@ -1,6 +1,7 @@
 import _ from "lodash";
 import { getVoteSharesFromCounts } from "./event-display";
 import type {
+  EventCard,
   EventPickerCard,
   EventRankerCard,
   EventRankerOption,
@@ -158,6 +159,18 @@ export const describeSliderRoomAnswers = (
 
 export const formatSliderAverage = (summary: SliderSummary): string =>
   summary.averageValue.toFixed(1);
+
+export const countOpinionatedCardVotes = (card: EventCard): number => {
+  switch (card.type) {
+    case "statement":
+      return card.voteCounts.agree + card.voteCounts.disagree;
+    case "picker":
+    case "ranker":
+      return card.responderCount;
+    case "slider":
+      return _.sum(card.answerCountsByValue);
+  }
+};
 
 export const countEventStatementVotes = (
   voteCounts: EventStatementVoteCounts,

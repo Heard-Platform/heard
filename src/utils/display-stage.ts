@@ -4,6 +4,7 @@ import type {
   EventStatementCard,
   Statement,
 } from "../types";
+import { countOpinionatedCardVotes } from "./card-results";
 import {
   AVATAR_OPTIONS,
   type AvatarAnimal,
@@ -74,15 +75,16 @@ export const buildFeedCards = (
   statements: Statement[],
   cards: EventCard[],
   startedAt: number | null,
-): EventCard[] => [
-  ..._.orderBy(
-    statements.filter((statement) =>
-      isShownOnStage(statement, startedAt),
-    ),
-    "timestamp",
-  ).map((statement) => toStatementCard(statement, startedAt)),
-  ...cards,
-];
+): EventCard[] => {
+  const statementCards = statements
+    .filter((statement) => !statement.isHidden)
+    .map((statement) => toStatementCard(statement, startedAt));
+  return _.orderBy(
+    [...statementCards, ...cards],
+    countOpinionatedCardVotes,
+    "desc",
+  );
+};
 
 export const buildHighlightCards = (
   statements: Statement[],

@@ -114,20 +114,28 @@ describe("pickStageStatements", () => {
 });
 
 describe("buildFeedCards", () => {
-  it("puts statements in the order they were made, then cards", () => {
+  it("mixes statements and cards by opinionated votes", () => {
     const cards = buildFeedCards(
       [
-        statement("later", {}, { timestamp: 2 }),
-        statement("earlier", {}, { timestamp: 1 }),
+        statement("few", { agrees: 1, passes: 9 }),
+        statement("many", { agrees: 3, disagrees: 2 }),
       ],
-      [SLIDER_CARD],
+      [{ ...SLIDER_CARD, answerCountsByValue: [1, 2] }],
       STARTED_AT,
     );
-    expect(cards.map(({ id }) => id)).toEqual([
-      "earlier",
-      "later",
-      "slider",
-    ]);
+    expect(cards.map(({ id }) => id)).toEqual(["many", "slider", "few"]);
+  });
+
+  it("keeps unvoted attendee statements but not hidden ones", () => {
+    const cards = buildFeedCards(
+      [
+        attendeeStatement("new", {}),
+        statement("hidden", { agrees: 9 }, { isHidden: true }),
+      ],
+      [],
+      STARTED_AT,
+    );
+    expect(cards.map(({ id }) => id)).toEqual(["new"]);
   });
 });
 
