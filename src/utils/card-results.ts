@@ -31,16 +31,16 @@ export const getStatementVoteShares = (
   };
 };
 
-export interface PickerOptionShare {
+export interface PickerOptionResult {
   id: string;
   label: string;
   pickPercent: number;
   isLeading: boolean;
 }
 
-export const getPickerOptionShares = (
+export const getPickerOptionResults = (
   card: EventPickerCard,
-): PickerOptionShare[] => {
+): PickerOptionResult[] => {
   const highestPickCount =
     _.max(card.options.map((option) => option.pickCount)) ?? 0;
   return card.options.map((option) => ({
