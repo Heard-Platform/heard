@@ -5,7 +5,7 @@ import type {
   LiveEventView,
   ModeratorAction,
 } from "../../../types";
-import type { EventCard, EventPost } from "../../../types";
+import type { EventPost } from "../../../types";
 import { useIdle } from "../../../hooks/useIdle";
 import {
   FeatureFlags,
@@ -40,7 +40,6 @@ import { Stage } from "./stage/Stage";
 const CONTROLS_HIDE_AFTER_IDLE_MS = 1000;
 const SCREEN_FADE_SECONDS = 0.25;
 const LOADER_SHOW_AFTER_SECONDS = 0.5;
-const NO_CARDS: EventCard[] = [];
 
 export interface EventDisplayProps {
   eventState: LiveEventView;
@@ -182,7 +181,7 @@ export function EventDisplay({
           topicPosition={(eventState.currentIndex ?? 0) + 1}
           topicCount={postCount}
           statements={post.statements}
-          cards={NO_CARDS}
+          cards={post.cards}
           startedAt={eventState.startedAt}
           mode={mode}
           spotlightCardId={spotlightStatementId}

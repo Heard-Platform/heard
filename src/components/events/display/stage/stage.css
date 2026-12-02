@@ -186,3 +186,23 @@
 .stage-qr-bg {
   background-color: var(--stage-ink);
 }
+
+.stage-ticker-arrive {
+  animation: stage-ticker-arrive 2.4s ease-out;
+}
+
+@keyframes stage-ticker-arrive {
+  0%, 40% {
+    background-color: var(--stage-accent);
+    color: var(--stage-page);
+  }
+  100% {
+    background-color: transparent;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stage-ticker-arrive {
+    animation: none;
+  }
+}

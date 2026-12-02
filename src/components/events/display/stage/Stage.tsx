@@ -1,10 +1,9 @@
 import { useTranslation } from "react-i18next";
-import type { EventCard, Statement } from "../../../../types";
+import type { EventPostCard, Statement } from "../../../../types";
 import {
-  buildFeedCards,
-  buildHighlightCards,
+  buildStageCards,
   pickStageStatements,
-  pickTickerStatements,
+  pickTickerEntries,
   toStatementCard,
   type DisplayMode,
 } from "../../../../utils/display-stage";
@@ -28,7 +27,7 @@ interface StageProps {
   topicPosition: number;
   topicCount: number;
   statements: Statement[];
-  cards: EventCard[];
+  cards: EventPostCard[];
   startedAt: number | null;
   mode: DisplayMode;
   spotlightCardId: string | null;
@@ -57,7 +56,7 @@ export function Stage({
   onCloseSpotlight,
 }: StageProps) {
   const { t } = useTranslation(["display"]);
-  const feedCards = buildFeedCards(statements, cards, startedAt);
+  const stageCards = buildStageCards(statements, cards, startedAt);
   const spotlightStatement = statements.find(
     (statement) =>
       statement.id === spotlightCardId && !statement.isHidden,
@@ -94,21 +93,19 @@ export function Stage({
     }
     if (mode === "feed") {
       return (
-        <FeedView cards={feedCards} onSelectCard={onSpotlightCard} />
+        <FeedView cards={stageCards} onSelectCard={onSpotlightCard} />
       );
     }
     if (mode === "highlights") {
-      return (
-        <HighlightsView
-          cards={buildHighlightCards(statements, cards, startedAt)}
-        />
-      );
+      return <HighlightsView cards={stageCards} />;
     }
   };
 
   return (
     <div className={STAGE_CLASS_NAME}>
-      <Ticker statements={pickTickerStatements(statements, startedAt)} />
+      <Ticker
+        entries={pickTickerEntries(statements, cards, startedAt)}
+      />
       <Header
         title={title}
         topicPosition={topicPosition}

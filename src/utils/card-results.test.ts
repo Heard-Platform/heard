@@ -7,6 +7,7 @@ import type {
   EventSliderCard,
 } from "../types";
 import {
+  countOpinionatedCardVotes,
   getPickerOptionResults,
   getRankerStandings,
   getSliderSummary,
@@ -192,5 +193,28 @@ describe("getSliderSummary", () => {
     );
     expect(summary.averageValue).toBe(0);
     expect(summary.answerCount).toBe(0);
+  });
+});
+
+describe("countOpinionatedCardVotes", () => {
+  it("counts agrees and disagrees on a statement, not passes", () => {
+    expect(
+      countOpinionatedCardVotes({
+        type: "statement",
+        id: "statement",
+        text: "Say",
+        author: { kind: "host" },
+        voteCounts: { agree: 3, disagree: 2, pass: 7 },
+      }),
+    ).toBe(5);
+  });
+
+  it("counts everyone who answered a picker or ranker", () => {
+    expect(countOpinionatedCardVotes(pickerCard([], 4))).toBe(4);
+    expect(countOpinionatedCardVotes(rankerCard([], 6))).toBe(6);
+  });
+
+  it("counts every slider answer", () => {
+    expect(countOpinionatedCardVotes(sliderCard([1, 0, 2, 3]))).toBe(6);
   });
 });

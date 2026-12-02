@@ -1,14 +1,13 @@
 import { describe, expect, it } from "vitest";
-import type { EventCard, Statement } from "../types";
+import type { EventCard, EventPostCard, Statement } from "../types";
 import {
-  buildFeedCards,
-  buildHighlightCards,
+  buildStageCards,
   pickAuthorAnimal,
   pickNextCardId,
   pickStageStatements,
-  pickTickerStatements,
+  pickTickerEntries,
   toStatementCard,
-  TICKER_STATEMENT_LIMIT,
+  TICKER_ENTRY_LIMIT,
 } from "./display-stage";
 
 const STARTED_AT = 1_000;
@@ -38,7 +37,7 @@ const attendeeStatement = (
   timestamp = STARTED_AT + 1,
 ) => statement(id, votes, { timestamp, author: `user-${id}` });
 
-const SLIDER_CARD: EventCard = {
+const SLIDER_POST_CARD: EventPostCard = {
   type: "slider",
   id: "slider",
   text: "How hopeful?",
@@ -46,7 +45,10 @@ const SLIDER_CARD: EventCard = {
   lowLabel: "Not at all",
   highLabel: "Very",
   answerCountsByValue: [0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0],
+  createdAt: STARTED_AT,
 };
+
+const SLIDER_CARD: EventCard = SLIDER_POST_CARD;
 
 describe("pickAuthorAnimal", () => {
   it("gives the same author the same animal", () => {
@@ -100,50 +102,94 @@ describe("pickStageStatements", () => {
     );
     expect(picked.map(({ id }) => id)).toEqual(["voted"]);
   });
-});
 
-describe("buildFeedCards", () => {
-  it("puts statements in the order they were made, then cards", () => {
-    const cards = buildFeedCards(
+  it("shows attendee statements once they pass 2 votes", () => {
+    const picked = pickStageStatements(
       [
-        statement("later", {}, { timestamp: 2 }),
-        statement("earlier", {}, { timestamp: 1 }),
+        attendeeStatement("two", { agrees: 1, disagrees: 1 }),
+        attendeeStatement("three", { agrees: 1, disagrees: 1, passes: 1 }),
       ],
-      [SLIDER_CARD],
       STARTED_AT,
     );
-    expect(cards.map(({ id }) => id)).toEqual([
-      "earlier",
-      "later",
-      "slider",
-    ]);
+    expect(picked.map(({ id }) => id)).toEqual(["three"]);
+  });
+
+  it("shows host statements before anyone votes", () => {
+    const picked = pickStageStatements(
+      [statement("unvoted")],
+      STARTED_AT,
+    );
+    expect(picked.map(({ id }) => id)).toEqual(["unvoted"]);
   });
 });
 
-describe("buildHighlightCards", () => {
-  it("adds cards after the board statements", () => {
-    const cards = buildHighlightCards(
-      [statement("s1", { agrees: 2 })],
-      [SLIDER_CARD],
+describe("buildStageCards", () => {
+  it("mixes statements and cards by opinionated votes", () => {
+    const cards = buildStageCards(
+      [
+        statement("few", { agrees: 1, passes: 9 }),
+        statement("many", { agrees: 3, disagrees: 2 }),
+      ],
+      [{ ...SLIDER_CARD, answerCountsByValue: [1, 2] }],
       STARTED_AT,
     );
-    expect(cards.map(({ id }) => id)).toEqual(["s1", "slider"]);
+    expect(cards.map(({ id }) => id)).toEqual(["many", "slider", "few"]);
+  });
+
+  it("keeps unvoted attendee statements but not hidden ones", () => {
+    const cards = buildStageCards(
+      [
+        attendeeStatement("new", {}),
+        statement("hidden", { agrees: 9 }, { isHidden: true }),
+      ],
+      [],
+      STARTED_AT,
+    );
+    expect(cards.map(({ id }) => id)).toEqual(["new"]);
   });
 });
 
-describe("pickTickerStatements", () => {
+describe("pickTickerEntries", () => {
   it("shows the newest attendee statements first, up to the limit", () => {
     const statements = Array.from(
-      { length: TICKER_STATEMENT_LIMIT + 2 },
+      { length: TICKER_ENTRY_LIMIT + 2 },
       (_, index) =>
         attendeeStatement(`a${index}`, {}, STARTED_AT + index),
     );
-    const picked = pickTickerStatements(
+    const entries = pickTickerEntries(
       [statement("seed"), ...statements],
+      [],
       STARTED_AT,
     );
-    expect(picked).toHaveLength(TICKER_STATEMENT_LIMIT);
-    expect(picked[0].id).toBe(`a${TICKER_STATEMENT_LIMIT + 1}`);
+    expect(entries).toHaveLength(TICKER_ENTRY_LIMIT);
+    expect(entries[0].id).toBe(`a${TICKER_ENTRY_LIMIT + 1}`);
+  });
+
+  it("mixes in attendee cards by time and skips host cards", () => {
+    const attendeeCard: EventPostCard = {
+      ...SLIDER_POST_CARD,
+      id: "attendee-card",
+      author: { kind: "participant", animal: "koala" },
+      createdAt: STARTED_AT + 5,
+    };
+    const hostCard: EventPostCard = {
+      ...SLIDER_POST_CARD,
+      id: "host-card",
+      createdAt: STARTED_AT + 9,
+    };
+    const entries = pickTickerEntries(
+      [
+        attendeeStatement("old", {}, STARTED_AT + 1),
+        {
+          ...attendeeStatement("hidden", {}, STARTED_AT + 7),
+          isHidden: true,
+        },
+      ],
+      [attendeeCard, hostCard],
+      STARTED_AT,
+    );
+    expect(entries.map(({ id }) => id)).toEqual(["attendee-card", "old"]);
+    expect(entries[0].animal).toBe("koala");
   });
 });
 

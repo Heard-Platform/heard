@@ -1,20 +1,27 @@
 import _ from "lodash";
 import type {
   EventCard,
+  EventPostCard,
   EventStatementCard,
   Statement,
 } from "../types";
+import { countOpinionatedCardVotes } from "./card-results";
 import {
   AVATAR_OPTIONS,
   type AvatarAnimal,
 } from "./constants/avatars";
 import {
-  ATTENDEE_STATEMENT_MIN_VOTES_FOR_BOARD,
   getVoteShares,
   isAttendeeStatement,
-  pickBoardStatements,
   sortByAgreeShare,
 } from "./event-display";
+
+export interface TickerEntry {
+  id: string;
+  text: string;
+  animal: AvatarAnimal;
+  createdAt: number;
+}
 
 export type DisplayMode = "statements" | "feed" | "highlights";
 
@@ -25,7 +32,8 @@ export const DISPLAY_MODES: DisplayMode[] = [
 ];
 
 export const HIGHLIGHT_ROTATE_MS = 8000;
-export const TICKER_STATEMENT_LIMIT = 5;
+export const TICKER_ENTRY_LIMIT = 5;
+export const STAGE_ATTENDEE_STATEMENT_MIN_VOTES = 3;
 
 export const pickAuthorAnimal = (authorId: string): AvatarAnimal => {
   const characterSum = _.sumBy(authorId.split(""), (character) =>
@@ -58,7 +66,7 @@ const isShownOnStage = (
   !statement.isHidden &&
   (!isAttendeeStatement(statement, startedAt) ||
     getVoteShares(statement).total >=
-      ATTENDEE_STATEMENT_MIN_VOTES_FOR_BOARD);
+      STAGE_ATTENDEE_STATEMENT_MIN_VOTES);
 
 export const pickStageStatements = (
   statements: Statement[],
@@ -70,43 +78,55 @@ export const pickStageStatements = (
     ),
   );
 
-export const buildFeedCards = (
+export const buildStageCards = (
   statements: Statement[],
   cards: EventCard[],
   startedAt: number | null,
-): EventCard[] => [
-  ..._.orderBy(
-    statements.filter((statement) =>
-      isShownOnStage(statement, startedAt),
-    ),
-    "timestamp",
-  ).map((statement) => toStatementCard(statement, startedAt)),
-  ...cards,
-];
+): EventCard[] => {
+  const statementCards = statements
+    .filter((statement) => !statement.isHidden)
+    .map((statement) => toStatementCard(statement, startedAt));
+  return _.orderBy(
+    [...statementCards, ...cards],
+    countOpinionatedCardVotes,
+    "desc",
+  );
+};
 
-export const buildHighlightCards = (
+export const pickTickerEntries = (
   statements: Statement[],
-  cards: EventCard[],
+  cards: EventPostCard[],
   startedAt: number | null,
-): EventCard[] => [
-  ...pickBoardStatements(statements, startedAt).map((statement) =>
-    toStatementCard(statement, startedAt),
-  ),
-  ...cards,
-];
-
-export const pickTickerStatements = (
-  statements: Statement[],
-  startedAt: number | null,
-): Statement[] =>
-  _.orderBy(
-    statements.filter(
+): TickerEntry[] => {
+  const statementEntries = statements
+    .filter(
       (statement) =>
         !statement.isHidden && isAttendeeStatement(statement, startedAt),
-    ),
-    "timestamp",
+    )
+    .map((statement) => ({
+      id: statement.id,
+      text: statement.text,
+      animal: pickAuthorAnimal(statement.author),
+      createdAt: statement.timestamp,
+    }));
+  const cardEntries = cards.flatMap((card) =>
+    card.author.kind === "host"
+      ? []
+      : [
+          {
+            id: card.id,
+            text: card.text,
+            animal: card.author.animal,
+            createdAt: card.createdAt,
+          },
+        ],
+  );
+  return _.orderBy(
+    [...statementEntries, ...cardEntries],
+    "createdAt",
     "desc",
-  ).slice(0, TICKER_STATEMENT_LIMIT);
+  ).slice(0, TICKER_ENTRY_LIMIT);
+};
 
 export const pickNextCardId = (
   cardIds: string[],
