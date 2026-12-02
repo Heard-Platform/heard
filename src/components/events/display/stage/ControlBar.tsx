@@ -79,43 +79,79 @@ export function ControlBar({
   onHideScreen,
 }: ControlBarProps) {
   const { t } = useTranslation(["display"]);
-  const pauseLabel = isVotingPaused
-    ? t("resumeVoting")
-    : t("pauseVoting");
+  const attendeeStatsText = t("attendeeStats", {
+    here: peopleHere,
+    finished: finishedCurrentPost,
+  });
+
+  return (
+    <div
+      className={cn(BAR_CLASS_NAME, isHidden && HIDDEN_BAR_CLASS_NAME)}
+    >
+      <PlayControls
+        isVotingPaused={isVotingPaused}
+        canGoBack={canGoBack}
+        isLastPost={isLastPost}
+        isBusy={isBusy}
+        onAction={onAction}
+        onEndRequest={onEndRequest}
+      />
+      <Divider />
+      <ModeTabs mode={mode} onModeChange={onModeChange} />
+      <Divider />
+      <span className={STATS_CLASS_NAME}>{attendeeStatsText}</span>
+      <IconButton
+        label={t("whosInTheRoom")}
+        icon={<Users />}
+        onClick={onShowAudienceBreakdown}
+      />
+      <IconButton
+        label={t("hideScreen")}
+        icon={<EyeOff />}
+        onClick={onHideScreen}
+      />
+    </div>
+  );
+}
+
+interface PlayControlsProps {
+  isVotingPaused: boolean;
+  canGoBack: boolean;
+  isLastPost: boolean;
+  isBusy: boolean;
+  onAction: (action: ModeratorAction) => void;
+  onEndRequest: () => void;
+}
+
+function PlayControls({
+  isVotingPaused,
+  canGoBack,
+  isLastPost,
+  isBusy,
+  onAction,
+  onEndRequest,
+}: PlayControlsProps) {
+  const { t } = useTranslation(["display"]);
 
   const handleTogglePause = () => {
     onAction(isVotingPaused ? "resume" : "pause");
   };
 
   return (
-    <div
-      className={cn(BAR_CLASS_NAME, isHidden && HIDDEN_BAR_CLASS_NAME)}
-    >
-      <Button
-        type="button"
-        size="icon"
-        aria-label={t("back")}
-        title={t("back")}
-        disabled={isBusy || !canGoBack}
+    <>
+      <IconButton
+        label={t("back")}
+        icon={<ChevronLeft />}
+        isDisabled={isBusy || !canGoBack}
         onClick={() => onAction("back")}
-        className={ICON_BUTTON_CLASS_NAME}
-      >
-        <ChevronLeft />
-      </Button>
-      <Button
-        type="button"
-        size="icon"
-        aria-label={pauseLabel}
-        title={pauseLabel}
-        disabled={isBusy}
+      />
+      <IconButton
+        label={isVotingPaused ? t("resumeVoting") : t("pauseVoting")}
+        icon={isVotingPaused ? <Play /> : <Pause />}
+        isDisabled={isBusy}
+        isHighlighted={isVotingPaused}
         onClick={handleTogglePause}
-        className={cn(
-          ICON_BUTTON_CLASS_NAME,
-          isVotingPaused && PAUSED_BUTTON_CLASS_NAME,
-        )}
-      >
-        {isVotingPaused ? <Play /> : <Pause />}
-      </Button>
+      />
       {isLastPost ? (
         <Button
           type="button"
@@ -126,67 +162,83 @@ export function ControlBar({
           {t("endSession")}
         </Button>
       ) : (
-        <Button
-          type="button"
-          size="icon"
-          aria-label={t("next")}
-          title={t("next")}
-          disabled={isBusy}
+        <IconButton
+          label={t("next")}
+          icon={<ChevronRight />}
+          isDisabled={isBusy}
           onClick={() => onAction("next")}
-          className={ICON_BUTTON_CLASS_NAME}
-        >
-          <ChevronRight />
-        </Button>
+        />
       )}
-      <span className={DIVIDER_CLASS_NAME} />
-      <div
-        role="group"
-        aria-label={t("displayMode")}
-        className="flex gap-1"
-      >
-        {DISPLAY_MODES.map((displayMode) => (
-          <Button
-            key={displayMode}
-            type="button"
-            aria-pressed={displayMode === mode}
-            onClick={() => onModeChange(displayMode)}
-            className={cn(
-              TAB_CLASS_NAME,
-              displayMode === mode && SELECTED_TAB_CLASS_NAME,
-            )}
-          >
-            {MODE_ICONS[displayMode]}
-            {t(MODE_LABEL_KEYS[displayMode])}
-          </Button>
-        ))}
-      </div>
-      <span className={DIVIDER_CLASS_NAME} />
-      <span className={STATS_CLASS_NAME}>
-        {t("attendeeStats", {
-          here: peopleHere,
-          finished: finishedCurrentPost,
-        })}
-      </span>
-      <Button
-        type="button"
-        size="icon"
-        aria-label={t("whosInTheRoom")}
-        title={t("whosInTheRoom")}
-        onClick={onShowAudienceBreakdown}
-        className={ICON_BUTTON_CLASS_NAME}
-      >
-        <Users />
-      </Button>
-      <Button
-        type="button"
-        size="icon"
-        aria-label={t("hideScreen")}
-        title={t("hideScreen")}
-        onClick={onHideScreen}
-        className={ICON_BUTTON_CLASS_NAME}
-      >
-        <EyeOff />
-      </Button>
+    </>
+  );
+}
+
+interface ModeTabsProps {
+  mode: DisplayMode;
+  onModeChange: (mode: DisplayMode) => void;
+}
+
+function ModeTabs({ mode, onModeChange }: ModeTabsProps) {
+  const { t } = useTranslation(["display"]);
+
+  return (
+    <div
+      role="group"
+      aria-label={t("displayMode")}
+      className="flex gap-1"
+    >
+      {DISPLAY_MODES.map((displayMode) => (
+        <Button
+          key={displayMode}
+          type="button"
+          aria-pressed={displayMode === mode}
+          onClick={() => onModeChange(displayMode)}
+          className={cn(
+            TAB_CLASS_NAME,
+            displayMode === mode && SELECTED_TAB_CLASS_NAME,
+          )}
+        >
+          {MODE_ICONS[displayMode]}
+          {t(MODE_LABEL_KEYS[displayMode])}
+        </Button>
+      ))}
     </div>
   );
+}
+
+interface IconButtonProps {
+  label: string;
+  icon: ReactNode;
+  isDisabled?: boolean;
+  isHighlighted?: boolean;
+  onClick: () => void;
+}
+
+function IconButton({
+  label,
+  icon,
+  isDisabled = false,
+  isHighlighted = false,
+  onClick,
+}: IconButtonProps) {
+  return (
+    <Button
+      type="button"
+      size="icon"
+      aria-label={label}
+      title={label}
+      disabled={isDisabled}
+      onClick={onClick}
+      className={cn(
+        ICON_BUTTON_CLASS_NAME,
+        isHighlighted && PAUSED_BUTTON_CLASS_NAME,
+      )}
+    >
+      {icon}
+    </Button>
+  );
+}
+
+function Divider() {
+  return <span className={DIVIDER_CLASS_NAME} />;
 }
