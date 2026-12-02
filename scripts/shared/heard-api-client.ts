@@ -128,6 +128,14 @@ export class HeardApiClient {
     );
   }
 
+  getEventPostWithCounts(roomId: string) {
+    return this.send<{ post: EventPost }>(
+      "GET",
+      "GET /event-post/:roomId counts",
+      `/event-post/${roomId}`,
+    );
+  }
+
   voteOnStatement(statementId: string, voteType: VoteType) {
     return this.send<{ statement: Statement }>("POST", "POST /statement/:id/vote", `/statement/${statementId}/vote`, {
       voteType,

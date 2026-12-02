@@ -15,6 +15,8 @@ const results = (overrides: Partial<SimulationResults>): SimulationResults => ({
   }],
   totalVotesSent: 400,
   undercountedVotes: [],
+  totalCardAnswersSent: 90,
+  undercountedCardAnswers: [],
   voteCheckError: null,
   ...overrides,
 });

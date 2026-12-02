@@ -34,7 +34,11 @@ import {
   type RandomNumberSource,
   type StatementTiming,
 } from "./attendee-behavior.ts";
-import type { StateChangeTracker, VoteLedger } from "./simulation-measurements.ts";
+import type {
+  CardAnswerLedger,
+  StateChangeTracker,
+  VoteLedger,
+} from "./simulation-measurements.ts";
 import { SIMULATED_ATTENDEE_STATEMENTS } from "./simulation-content.ts";
 
 export const SIMULATED_ENVIRONMENT_NAME = "event-simulation";
@@ -54,6 +58,7 @@ export interface SimulatedAttendeeDependencies {
   random: RandomNumberSource;
   stateChanges: StateChangeTracker;
   voteLedger: VoteLedger;
+  cardAnswerLedger: CardAnswerLedger;
   onEventStateSeen: (eventState: LiveEventView) => void;
 }
 
@@ -330,6 +335,7 @@ export class SimulatedAttendee {
     const answer = pickCardAnswer(this.dependencies.random, card);
     this.answeredIds.add(card.id);
     await this.api.answerCard(card.id, answer);
+    this.dependencies.cardAnswerLedger.recordAnswerCounted(card.id);
   }
 
   private async waitForMoreCards(post: ShownPost, stopSignal: AbortSignal) {
