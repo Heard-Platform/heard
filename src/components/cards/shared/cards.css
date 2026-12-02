@@ -182,7 +182,7 @@
 .reveal-timer-fill {
   transform-origin: left;
   background-color: var(--card-ink);
-  animation: reveal-timer-fill 4s linear forwards;
+  animation: reveal-timer-fill 3s linear forwards;
 }
 
 .reveal-timer-fill-held {
