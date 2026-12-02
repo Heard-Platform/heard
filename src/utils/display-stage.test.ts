@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { EventCard, EventPostCard, Statement } from "../types";
+import type { EventPostCard, Statement } from "../types";
 import {
   buildStageCards,
   pickAuthorAnimal,
@@ -47,8 +47,6 @@ const SLIDER_POST_CARD: EventPostCard = {
   answerCountsByValue: [0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0],
   createdAt: STARTED_AT,
 };
-
-const SLIDER_CARD: EventCard = SLIDER_POST_CARD;
 
 describe("pickAuthorAnimal", () => {
   it("gives the same author the same animal", () => {
@@ -124,16 +122,16 @@ describe("pickStageStatements", () => {
 });
 
 describe("buildStageCards", () => {
-  it("mixes statements and cards by opinionated votes", () => {
+  it("mixes statements and cards by creation time, oldest first", () => {
     const cards = buildStageCards(
       [
-        statement("few", { agrees: 1, passes: 9 }),
-        statement("many", { agrees: 3, disagrees: 2 }),
+        attendeeStatement("newest", { agrees: 9 }, STARTED_AT + 5),
+        statement("seed", {}, { timestamp: 1 }),
       ],
-      [{ ...SLIDER_CARD, answerCountsByValue: [1, 2] }],
+      [{ ...SLIDER_POST_CARD, createdAt: STARTED_AT + 2 }],
       STARTED_AT,
     );
-    expect(cards.map(({ id }) => id)).toEqual(["many", "slider", "few"]);
+    expect(cards.map(({ id }) => id)).toEqual(["seed", "slider", "newest"]);
   });
 
   it("keeps unvoted attendee statements but not hidden ones", () => {
