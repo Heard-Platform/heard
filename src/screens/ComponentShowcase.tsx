@@ -94,6 +94,7 @@ import { PickerPostCardStory } from "../stories/PickerPostCard.story";
 import { RankerPostCardStory } from "../stories/RankerPostCard.story";
 import { SliderPostCardStory } from "../stories/SliderPostCard.story";
 import { MakerSheetStory } from "../stories/MakerSheet.story";
+import { DeckScreenStory } from "../stories/DeckScreen.story";
 import { ProfilePicStory } from "../stories/ProfilePic.story";
 
 interface ComponentShowcaseProps {
@@ -247,6 +248,7 @@ export function ComponentShowcase({ onExit }: ComponentShowcaseProps) {
                 <TabsTrigger value="ranker-post-card">Ranker Post Card</TabsTrigger>
                 <TabsTrigger value="slider-post-card">Slider Post Card</TabsTrigger>
                 <TabsTrigger value="maker-sheet">Maker Sheet</TabsTrigger>
+                <TabsTrigger value="deck-screen">Deck Screen</TabsTrigger>
                 <TabsTrigger value="profile-pic">Profile Pic</TabsTrigger>
               </TabsList>
 
@@ -525,6 +527,9 @@ export function ComponentShowcase({ onExit }: ComponentShowcaseProps) {
               </TabsContent>
               <TabsContent value="maker-sheet">
                 <MakerSheetStory />
+              </TabsContent>
+              <TabsContent value="deck-screen">
+                <DeckScreenStory />
               </TabsContent>
               <TabsContent value="profile-pic">
                 <ProfilePicStory />

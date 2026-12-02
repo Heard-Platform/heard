@@ -13,7 +13,7 @@ import type {
 } from "../../../types";
 
 interface PickerVotingCardProps extends VotingCardProps<EventPickerCard> {
-  onAddOption: (label: string) => void;
+  onAddOption?: (label: string) => void;
 }
 
 type PickerCardProps =

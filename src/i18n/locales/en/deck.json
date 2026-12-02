@@ -1,0 +1,8 @@
+{
+  "newCard": "New",
+  "newCardLabel": "Ask the room something",
+  "nextCard": "Next: card {{position}} of {{total}}",
+  "lastCard": "That was the last card",
+  "hold": "Tap to hold",
+  "held": "Held · tap to go on"
+}

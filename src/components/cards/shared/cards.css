@@ -159,3 +159,31 @@
   border-color: var(--card-primary);
   color: #1e4aa8;
 }
+
+.card-ink-border {
+  border-color: var(--card-ink);
+}
+
+.reveal-timer-track-bg {
+  background-color: #e2dacb;
+}
+
+.reveal-timer-fill {
+  transform-origin: left;
+  background-color: var(--card-ink);
+  animation: reveal-timer-fill 4s linear forwards;
+}
+
+.reveal-timer-fill-held {
+  background-color: #b9b0a1;
+  animation-play-state: paused;
+}
+
+@keyframes reveal-timer-fill {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}

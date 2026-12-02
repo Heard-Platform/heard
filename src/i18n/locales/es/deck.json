@@ -1,0 +1,8 @@
+{
+  "newCard": "Nueva",
+  "newCardLabel": "Pregúntale algo a la sala",
+  "nextCard": "Siguiente: tarjeta {{position}} de {{total}}",
+  "lastCard": "Esa fue la última tarjeta",
+  "hold": "Toca para pausar",
+  "held": "En pausa · toca para seguir"
+}
