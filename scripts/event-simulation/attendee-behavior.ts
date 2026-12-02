@@ -1,5 +1,8 @@
+import _ from "lodash";
 import type {
   DemographicQuestion,
+  EventCardAnswer,
+  EventPostCard,
   Statement,
   VoteType,
 } from "../../src/types/index.ts";
@@ -8,6 +11,15 @@ import { OPT_OUT_ANSWER } from "../../src/utils/demographic-questions.ts";
 export type RandomNumberSource = () => number;
 
 export type SimulatedVote = Extract<VoteType, "agree" | "disagree" | "pass">;
+
+export type SimulatedCardAnswer = Exclude<
+  EventCardAnswer,
+  { type: "statement" }
+>;
+
+export type DeckItem =
+  | { type: "statement"; statement: Statement; createdAt: number }
+  | { type: "card"; card: EventPostCard; createdAt: number };
 
 export const AGREE_SHARE = 0.45;
 export const DISAGREE_SHARE = 0.35;
@@ -18,6 +30,7 @@ export const PHONE_LOCKER_SHARE = 0.1;
 export const OPT_OUT_SHARE = 0.1;
 export const SKIP_SHARE = 0.1;
 export const MAXIMUM_PICK_ANY_OPTIONS = 2;
+export const SLIDER_VALUE_COUNT = 11;
 
 const MINIMUM_CARD_THINKING_MS = 1500;
 const EXTRA_CARD_THINKING_MS = 7500;
@@ -98,6 +111,69 @@ export function findCardsLeftToVote(
       !statement.voters?.[userId] &&
       !votedStatementIds.has(statement.id),
   );
+}
+
+export function findDeckItemsLeft(
+  statements: Statement[],
+  cards: EventPostCard[],
+  userId: string,
+  answeredIds: ReadonlySet<string>,
+): DeckItem[] {
+  const statementItems = findCardsLeftToVote(
+    statements,
+    userId,
+    answeredIds,
+  ).map((statement): DeckItem => ({
+    type: "statement",
+    statement,
+    createdAt: statement.timestamp,
+  }));
+  const cardItems = cards
+    .filter((card) => !answeredIds.has(card.id))
+    .map((card): DeckItem => ({
+      type: "card",
+      card,
+      createdAt: card.createdAt,
+    }));
+  return _.sortBy([...statementItems, ...cardItems], "createdAt");
+}
+
+export function pickCardAnswer(
+  random: RandomNumberSource,
+  card: EventPostCard,
+): SimulatedCardAnswer {
+  switch (card.type) {
+    case "picker": {
+      const optionIds = card.options.map((option) => option.id);
+      if (card.selection === "one") {
+        return { type: "picker", optionIds: [pickFromList(random, optionIds)] };
+      }
+      const mostPicks = Math.min(
+        MAXIMUM_PICK_ANY_OPTIONS,
+        card.maximumPicks ?? optionIds.length,
+      );
+      const pickCount = 1 + Math.floor(random() * mostPicks);
+      return {
+        type: "picker",
+        optionIds: pickDistinctOptions(random, optionIds, pickCount),
+      };
+    }
+    case "ranker": {
+      const optionIds = card.options.map((option) => option.id);
+      return {
+        type: "ranker",
+        optionIds: pickDistinctOptions(random, optionIds, optionIds.length),
+      };
+    }
+    case "slider":
+      return {
+        type: "slider",
+        value: Math.min(
+          Math.floor(random() * SLIDER_VALUE_COUNT),
+          SLIDER_VALUE_COUNT - 1,
+        ),
+      };
+  }
 }
 
 export function pickQuestionAnsweringMs(

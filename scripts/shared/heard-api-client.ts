@@ -3,8 +3,10 @@ import type {
   DebateRoom,
   DemographicQuestion,
   Event,
+  EventCardAnswer,
   EventOnboardingQuestionInput,
   EventPost,
+  EventPostCard,
   EventSummary,
   LiveEventView,
   LiveHeartbeat,
@@ -130,6 +132,15 @@ export class HeardApiClient {
     return this.send<{ statement: Statement }>("POST", "POST /statement/:id/vote", `/statement/${statementId}/vote`, {
       voteType,
       source: "event",
+    });
+  }
+
+  answerCard(
+    cardId: string,
+    answer: Exclude<EventCardAnswer, { type: "statement" }>,
+  ) {
+    return this.send<{ card: EventPostCard }>("POST", "POST /card/:id/answer", `/card/${cardId}/answer`, {
+      answer,
     });
   }
 
