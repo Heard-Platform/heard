@@ -1,6 +1,6 @@
 import { useState } from "react";
 import type {
-  EventCard,
+  EventPostCard,
   ModeratorAction,
   Statement,
 } from "../types";
@@ -105,7 +105,7 @@ const MANY_STATEMENTS = [
   })),
 ].map(toStatement);
 
-const PICKER_CARD: EventCard = {
+const PICKER_CARD: EventPostCard = {
   type: "picker",
   id: "picker-energy",
   text: "Should Democrats be more aggressive, cooperative or agile?",
@@ -120,9 +120,10 @@ const PICKER_CARD: EventCard = {
     { id: "local", label: "Win local races first", pickCount: 10 },
   ],
   responderCount: 81,
+  createdAt: STARTED_AT + 50,
 };
 
-const CLOUD_CARD: EventCard = {
+const CLOUD_CARD: EventPostCard = {
   type: "picker",
   id: "picker-year-words",
   text: "Pick the words for how 2026 felt",
@@ -138,9 +139,10 @@ const CLOUD_CARD: EventCard = {
     { id: "lonely", label: "Lonely", pickCount: 5 },
   ],
   responderCount: 41,
+  createdAt: STARTED_AT,
 };
 
-const SLIDER_CARD: EventCard = {
+const SLIDER_CARD: EventPostCard = {
   type: "slider",
   id: "slider-hopeful",
   text: "How hopeful are you about the country in 2027?",
@@ -148,9 +150,10 @@ const SLIDER_CARD: EventCard = {
   lowLabel: "Not at all",
   highLabel: "Very",
   answerCountsByValue: [1, 1, 2, 3, 5, 7, 8, 7, 6, 4, 3],
+  createdAt: STARTED_AT,
 };
 
-const RANKER_CARD: EventCard = {
+const RANKER_CARD: EventPostCard = {
   type: "ranker",
   id: "ranker-priorities",
   text: "Rank what matters most to you next year",
@@ -169,6 +172,7 @@ const RANKER_CARD: EventCard = {
     },
   ],
   responderCount: 34,
+  createdAt: STARTED_AT + 40,
 };
 
 const CARDS = [PICKER_CARD, SLIDER_CARD, CLOUD_CARD, RANKER_CARD];
@@ -184,7 +188,7 @@ const MANY_CARDS = [
 
 interface StageStoryCase {
   statements: Statement[];
-  cards: EventCard[];
+  cards: EventPostCard[];
   startingMode: DisplayMode;
   startingSpotlightCardId?: string;
   isVotingPaused?: boolean;

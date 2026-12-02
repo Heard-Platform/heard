@@ -1,9 +1,9 @@
 import { useTranslation } from "react-i18next";
-import type { EventCard, Statement } from "../../../../types";
+import type { EventPostCard, Statement } from "../../../../types";
 import {
   buildStageCards,
   pickStageStatements,
-  pickTickerStatements,
+  pickTickerEntries,
   toStatementCard,
   type DisplayMode,
 } from "../../../../utils/display-stage";
@@ -27,7 +27,7 @@ interface StageProps {
   topicPosition: number;
   topicCount: number;
   statements: Statement[];
-  cards: EventCard[];
+  cards: EventPostCard[];
   startedAt: number | null;
   mode: DisplayMode;
   spotlightCardId: string | null;
@@ -103,7 +103,9 @@ export function Stage({
 
   return (
     <div className={STAGE_CLASS_NAME}>
-      <Ticker statements={pickTickerStatements(statements, startedAt)} />
+      <Ticker
+        entries={pickTickerEntries(statements, cards, startedAt)}
+      />
       <Header
         title={title}
         topicPosition={topicPosition}

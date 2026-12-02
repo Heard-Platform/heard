@@ -1,4 +1,5 @@
-import { useEffect, useMemo, useState, type ReactElement } from "react";
+import type { ReactElement } from "react";
+import { useNewlyAddedIds } from "../../../hooks/useNewlyAddedIds";
 import type { Statement } from "../../../types";
 import {
   findMostSplitStatementId,
@@ -171,15 +172,4 @@ function DisplayLegend({ view }: { view: DisplayView }) {
       ))}
     </div>
   );
-}
-
-function useNewlyAddedIds(currentIds: string[]): Set<string> {
-  const [seenIds, setSeenIds] = useState(() => new Set(currentIds));
-  const newIdsKey = currentIds.filter((id) => !seenIds.has(id)).join(",");
-
-  useEffect(() => {
-    if (newIdsKey) setSeenIds((previousSeenIds) => new Set([...previousSeenIds, ...newIdsKey.split(",")]));
-  }, [newIdsKey]);
-
-  return useMemo(() => new Set(newIdsKey ? newIdsKey.split(",") : []), [newIdsKey]);
 }

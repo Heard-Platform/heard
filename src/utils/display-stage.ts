@@ -1,6 +1,7 @@
 import _ from "lodash";
 import type {
   EventCard,
+  EventPostCard,
   EventStatementCard,
   Statement,
 } from "../types";
@@ -15,6 +16,13 @@ import {
   sortByAgreeShare,
 } from "./event-display";
 
+export interface TickerEntry {
+  id: string;
+  text: string;
+  animal: AvatarAnimal;
+  createdAt: number;
+}
+
 export type DisplayMode = "statements" | "feed" | "highlights";
 
 export const DISPLAY_MODES: DisplayMode[] = [
@@ -24,7 +32,7 @@ export const DISPLAY_MODES: DisplayMode[] = [
 ];
 
 export const HIGHLIGHT_ROTATE_MS = 8000;
-export const TICKER_STATEMENT_LIMIT = 5;
+export const TICKER_ENTRY_LIMIT = 5;
 export const STAGE_ATTENDEE_STATEMENT_MIN_VOTES = 3;
 
 export const pickAuthorAnimal = (authorId: string): AvatarAnimal => {
@@ -85,18 +93,40 @@ export const buildStageCards = (
   );
 };
 
-export const pickTickerStatements = (
+export const pickTickerEntries = (
   statements: Statement[],
+  cards: EventPostCard[],
   startedAt: number | null,
-): Statement[] =>
-  _.orderBy(
-    statements.filter(
+): TickerEntry[] => {
+  const statementEntries = statements
+    .filter(
       (statement) =>
         !statement.isHidden && isAttendeeStatement(statement, startedAt),
-    ),
-    "timestamp",
+    )
+    .map((statement) => ({
+      id: statement.id,
+      text: statement.text,
+      animal: pickAuthorAnimal(statement.author),
+      createdAt: statement.timestamp,
+    }));
+  const cardEntries = cards.flatMap((card) =>
+    card.author.kind === "host"
+      ? []
+      : [
+          {
+            id: card.id,
+            text: card.text,
+            animal: card.author.animal,
+            createdAt: card.createdAt,
+          },
+        ],
+  );
+  return _.orderBy(
+    [...statementEntries, ...cardEntries],
+    "createdAt",
     "desc",
-  ).slice(0, TICKER_STATEMENT_LIMIT);
+  ).slice(0, TICKER_ENTRY_LIMIT);
+};
 
 export const pickNextCardId = (
   cardIds: string[],
