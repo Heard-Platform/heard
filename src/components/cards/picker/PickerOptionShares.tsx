@@ -1,6 +1,7 @@
 import _ from "lodash";
 import { motion } from "motion/react";
 import { GROW_TRANSITION, GrowingFill } from "../shared/GrowingFill";
+import { cn } from "../../ui/utils";
 import {
   getPickerOptionShares,
   type PickerOptionShare,
@@ -19,6 +20,10 @@ interface PickerOptionSharesSizes {
 }
 
 type CloudTier = "largest" | "large" | "medium" | "small";
+
+const SHARE_ROW_CLASS_NAME =
+  "card-option-bg relative flex items-center gap-2 overflow-hidden font-semibold";
+const LEADING_SHARE_ROW_CLASS_NAME = "card-leading-text";
 
 const SIZES_BY_SURFACE: Record<
   EventCardResultsSurface,
@@ -113,12 +118,18 @@ function ShareRow({ optionShare, sizes, isYourPick }: ShareRowProps) {
   const borderClassName = isYourPick
     ? "card-your-answer-border border-2"
     : "card-option-border border-2";
-  const fillClassName = isYourPick
-    ? "card-your-answer-fill"
-    : "card-results-fill";
+  const fillClassName = getShareFillClassName(
+    isYourPick,
+    optionShare.isLeading,
+  );
   return (
     <div
-      className={`card-option-bg relative flex items-center gap-2 overflow-hidden font-semibold ${sizes.row} ${borderClassName}`}
+      className={cn(
+        SHARE_ROW_CLASS_NAME,
+        sizes.row,
+        borderClassName,
+        optionShare.isLeading && LEADING_SHARE_ROW_CLASS_NAME,
+      )}
     >
       <GrowingFill
         edge="left"
@@ -196,4 +207,12 @@ const getCloudTier = (
   if (shareOfLeader >= 0.45) return "large";
   if (shareOfLeader >= 0.2) return "medium";
   return "small";
+};
+
+const getShareFillClassName = (
+  isYourPick: boolean,
+  isLeading: boolean,
+): string => {
+  if (isYourPick) return "card-your-answer-fill";
+  return isLeading ? "card-leading-fill" : "card-results-fill";
 };

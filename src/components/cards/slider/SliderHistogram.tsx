@@ -70,6 +70,13 @@ export function SliderHistogram({
   const barHeightPercentByValue = card.answerCountsByValue.map(
     (count) => toHeightPercent(count, summary.highestCount),
   );
+  const getBarClassName = (value: number): string => {
+    if (value === yourValue) return "card-primary-bg";
+    const count = card.answerCountsByValue[value];
+    return count > 0 && count === summary.highestCount
+      ? "card-leading-bar"
+      : "card-neutral-fill";
+  };
   const averagePositionPercent =
     ((summary.averageValue + 0.5) / SLIDER_VALUES.length) * 100;
 
@@ -81,7 +88,7 @@ export function SliderHistogram({
         {SLIDER_VALUES.map((value) => (
           <motion.div
             key={value}
-            className={`flex-1 ${sizes.bar} ${value === yourValue ? "card-primary-bg" : "card-neutral-fill"}`}
+            className={`flex-1 ${sizes.bar} ${getBarClassName(value)}`}
             initial={{ height: 0 }}
             animate={{ height: `${barHeightPercentByValue[value]}%` }}
             transition={GROW_TRANSITION}

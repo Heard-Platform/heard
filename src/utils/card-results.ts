@@ -164,6 +164,13 @@ export const describeStatementResponders = (
 ): string =>
   formatAnsweredCount(getStatementVoteShares(voteCounts).voteCount);
 
+export const describeStatementVotes = (
+  voteCounts: EventStatementVoteCounts,
+): string => {
+  const { voteCount } = getStatementVoteShares(voteCounts);
+  return `${voteCount} ${voteCount === 1 ? "vote" : "votes"}`;
+};
+
 export const describePickerYourPicks = (
   card: EventPickerCard,
   yourPickedOptionIds?: string[],

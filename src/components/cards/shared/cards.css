@@ -36,6 +36,17 @@
   );
 }
 
+.card-leading-bar {
+  background-color: var(--card-leading, var(--card-neutral));
+}
+
+.card-leading-fill {
+  background-color: var(
+    --card-leading,
+    color-mix(in oklab, var(--card-ink) 8%, transparent)
+  );
+}
+
 .card-neutral-fill {
   background-color: var(--card-neutral);
 }

@@ -1,0 +1,121 @@
+import _ from "lodash";
+import type {
+  EventCard,
+  EventStatementCard,
+  Statement,
+} from "../types";
+import {
+  AVATAR_OPTIONS,
+  type AvatarAnimal,
+} from "./constants/avatars";
+import {
+  ATTENDEE_STATEMENT_MIN_VOTES_FOR_BOARD,
+  getVoteShares,
+  isAttendeeStatement,
+  pickBoardStatements,
+  sortByAgreeShare,
+} from "./event-display";
+
+export type DisplayMode = "statements" | "feed" | "highlights";
+
+export const DISPLAY_MODES: DisplayMode[] = [
+  "statements",
+  "feed",
+  "highlights",
+];
+
+export const HIGHLIGHT_ROTATE_MS = 8000;
+export const TICKER_STATEMENT_LIMIT = 5;
+
+export const pickAuthorAnimal = (authorId: string): AvatarAnimal => {
+  const characterSum = _.sumBy(authorId.split(""), (character) =>
+    character.charCodeAt(0),
+  );
+  return AVATAR_OPTIONS[characterSum % AVATAR_OPTIONS.length].value;
+};
+
+export const toStatementCard = (
+  statement: Statement,
+  startedAt: number | null,
+): EventStatementCard => ({
+  type: "statement",
+  id: statement.id,
+  text: statement.text,
+  author: isAttendeeStatement(statement, startedAt)
+    ? { kind: "participant", animal: pickAuthorAnimal(statement.author) }
+    : { kind: "host" },
+  voteCounts: {
+    agree: statement.agrees,
+    disagree: statement.disagrees,
+    pass: statement.passes,
+  },
+});
+
+const isShownOnStage = (
+  statement: Statement,
+  startedAt: number | null,
+): boolean =>
+  !statement.isHidden &&
+  (!isAttendeeStatement(statement, startedAt) ||
+    getVoteShares(statement).total >=
+      ATTENDEE_STATEMENT_MIN_VOTES_FOR_BOARD);
+
+export const pickStageStatements = (
+  statements: Statement[],
+  startedAt: number | null,
+): Statement[] =>
+  sortByAgreeShare(
+    statements.filter((statement) =>
+      isShownOnStage(statement, startedAt),
+    ),
+  );
+
+export const buildFeedCards = (
+  statements: Statement[],
+  cards: EventCard[],
+  startedAt: number | null,
+): EventCard[] => [
+  ..._.orderBy(
+    statements.filter((statement) =>
+      isShownOnStage(statement, startedAt),
+    ),
+    "timestamp",
+  ).map((statement) => toStatementCard(statement, startedAt)),
+  ...cards,
+];
+
+export const buildHighlightCards = (
+  statements: Statement[],
+  cards: EventCard[],
+  startedAt: number | null,
+): EventCard[] => [
+  ...pickBoardStatements(statements, startedAt).map((statement) =>
+    toStatementCard(statement, startedAt),
+  ),
+  ...cards,
+];
+
+export const pickTickerStatements = (
+  statements: Statement[],
+  startedAt: number | null,
+): Statement[] =>
+  _.orderBy(
+    statements.filter(
+      (statement) =>
+        !statement.isHidden && isAttendeeStatement(statement, startedAt),
+    ),
+    "timestamp",
+    "desc",
+  ).slice(0, TICKER_STATEMENT_LIMIT);
+
+export const pickNextCardId = (
+  cardIds: string[],
+  currentCardId: string | null,
+): string | null => {
+  if (cardIds.length === 0) return null;
+  const currentIndex = Math.max(
+    currentCardId === null ? 0 : cardIds.indexOf(currentCardId),
+    0,
+  );
+  return cardIds[(currentIndex + 1) % cardIds.length];
+};

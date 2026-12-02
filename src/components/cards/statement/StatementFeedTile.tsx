@@ -1,7 +1,7 @@
 import { CardFace } from "../shared/CardFace";
 import { ResultsFootnote } from "../shared/ResultsFootnote";
 import { StatementShareBar } from "./StatementShareBar";
-import { describeStatementResponders } from "../../../utils/card-results";
+import { describeStatementVotes } from "../../../utils/card-results";
 import type { EventStatementCard } from "../../../types";
 
 interface StatementFeedTileProps {
@@ -17,7 +17,7 @@ export function StatementFeedTile({ card }: StatementFeedTileProps) {
       />
       <ResultsFootnote
         surface="display-feed"
-        details={describeStatementResponders(card.voteCounts)}
+        details={describeStatementVotes(card.voteCounts)}
       />
     </CardFace>
   );

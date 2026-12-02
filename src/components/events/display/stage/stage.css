@@ -1,0 +1,188 @@
+.stage-bg,
+.stage-control-bar {
+  --stage-page: #2b1541;
+  --stage-deep: #1a0c29;
+  --stage-panel: #3d2459;
+  --stage-line: #4a2f68;
+  --stage-dim: #6b4c8f;
+  --stage-muted: #c9b8de;
+  --stage-ink: #f5efe6;
+  --stage-accent: #e5a852;
+  --stage-agree: #5b8def;
+  --stage-agree-ink: #8fb2f5;
+  --stage-disagree: #e8794a;
+  --stage-disagree-ink: #f2a07c;
+  --stage-ticker-end: #3a1a5e;
+}
+
+.stage-bg {
+  --card-ink: var(--stage-ink);
+  --card-primary: var(--stage-agree);
+  --card-disagree: var(--stage-disagree);
+  --card-neutral: var(--stage-dim);
+  --card-option: var(--stage-panel);
+  --card-option-line: var(--stage-line);
+  --card-leading: var(--stage-accent);
+  background-color: var(--stage-page);
+  color: var(--stage-ink);
+}
+
+.stage-bg .normal-bg {
+  background-color: var(--stage-panel);
+}
+
+.stage-bg .dark-text {
+  color: var(--stage-ink);
+}
+
+.stage-bg .secondary-text,
+.stage-bg .secondary-text-strong {
+  color: var(--stage-muted);
+}
+
+.stage-bg .dark-bg {
+  background-color: var(--stage-ink);
+}
+
+.stage-bg .normal-text {
+  color: var(--stage-page);
+}
+
+.stage-bg .card-shadow {
+  box-shadow: none;
+  border: 1px solid var(--stage-line);
+}
+
+.stage-bg .card-agree-text {
+  color: var(--stage-agree-ink);
+}
+
+.stage-bg .card-disagree-text {
+  color: var(--stage-disagree-ink);
+}
+
+.stage-bg .card-results-fill {
+  background-color: var(--stage-dim);
+}
+
+.stage-bg .card-leading-text {
+  color: var(--stage-accent);
+}
+
+.stage-ticker-bg {
+  background-image: linear-gradient(
+    90deg,
+    var(--stage-deep) 0%,
+    var(--stage-ticker-end) 100%
+  );
+}
+
+.stage-brand-bg {
+  background-image: linear-gradient(
+    90deg,
+    transparent 0%,
+    var(--stage-page) 4.5cqw
+  );
+}
+
+.stage-page-bg {
+  background-color: var(--stage-page);
+}
+
+.stage-panel-bg {
+  background-color: var(--stage-panel);
+}
+
+.stage-page-border {
+  border-color: var(--stage-page);
+}
+
+.stage-panel-border {
+  border-color: var(--stage-line);
+}
+
+.stage-muted-text {
+  color: var(--stage-muted);
+}
+
+.stage-dim-text {
+  color: var(--stage-dim);
+}
+
+.stage-accent-text {
+  color: var(--stage-accent);
+}
+
+.stage-pill {
+  background-color: var(--stage-ink);
+  color: var(--stage-page);
+}
+
+.stage-agree-fill {
+  background-color: var(--stage-agree);
+}
+
+.stage-pass-fill {
+  background-color: var(--stage-dim);
+}
+
+.stage-disagree-fill {
+  background-color: var(--stage-disagree);
+}
+
+.stage-agree-text {
+  color: var(--stage-agree-ink);
+}
+
+.stage-disagree-text {
+  color: var(--stage-disagree-ink);
+}
+
+.stage-dot {
+  background-color: var(--stage-dim);
+}
+
+.stage-dot-current {
+  background-color: var(--stage-accent);
+}
+
+.stage-control-bar {
+  background-color: color-mix(
+    in oklab,
+    var(--stage-deep) 92%,
+    transparent
+  );
+  border-color: var(--stage-line);
+  color: var(--stage-ink);
+  box-shadow: 0 10px 30px rgb(0 0 0 / 0.35);
+}
+
+.stage-control-button,
+.stage-control-button:hover {
+  background-color: transparent;
+  color: var(--stage-ink);
+}
+
+.stage-control-button:hover {
+  background-color: var(--stage-panel);
+}
+
+.stage-control-selected,
+.stage-control-selected:hover {
+  background-color: var(--stage-ink);
+  color: var(--stage-page);
+}
+
+.stage-control-paused,
+.stage-control-paused:hover {
+  background-color: var(--stage-accent);
+  color: var(--stage-page);
+}
+
+.stage-control-divider {
+  background-color: var(--stage-line);
+}
+
+.stage-qr-bg {
+  background-color: var(--stage-ink);
+}
