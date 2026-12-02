@@ -26,13 +26,13 @@ const CLOSE_BUTTON_CLASS_NAME =
 interface MakerSheetProps {
   isOpen: boolean;
   onClose: () => void;
-  onPostCard: (newCard: NewEventCard) => Promise<boolean>;
+  onAddCard: (newCard: NewEventCard) => Promise<boolean>;
 }
 
 export function MakerSheet({
   isOpen,
   onClose,
-  onPostCard,
+  onAddCard,
 }: MakerSheetProps) {
   const { t } = useTranslation(["cardMaker"]);
   const defaultSliderLabels = {
@@ -45,19 +45,19 @@ export function MakerSheet({
   const [placeholderKeys, setPlaceholderKeys] = useState(
     pickQuestionPlaceholderKeys,
   );
-  const [isPosting, setIsPosting] = useState(false);
+  const [isAdding, setIsAdding] = useState(false);
 
   const handleOpenChange = (isNowOpen: boolean) => {
     if (!isNowOpen) onClose();
   };
 
-  const handlePost = async () => {
-    setIsPosting(true);
+  const handleAdd = async () => {
+    setIsAdding(true);
     try {
-      const wasPosted = await onPostCard(buildNewEventCard(draft));
-      if (!wasPosted) return;
+      const wasAdded = await onAddCard(buildNewEventCard(draft));
+      if (!wasAdded) return;
     } finally {
-      setIsPosting(false);
+      setIsAdding(false);
     }
     setDraft(createEmptyCardDraft(defaultSliderLabels));
     setPlaceholderKeys(pickQuestionPlaceholderKeys());
@@ -85,9 +85,9 @@ export function MakerSheet({
           <MakerForm
             draft={draft}
             questionPlaceholder={t(placeholderKeys[draft.type])}
-            isPosting={isPosting}
+            isAdding={isAdding}
             onDraftChange={setDraft}
-            onPost={handlePost}
+            onAdd={handleAdd}
           />
         </motion.div>
       </DrawerContent>

@@ -1,11 +1,15 @@
 import _ from "lodash";
 import type {
+  EventCard,
+  EventPost,
+  EventStatementCard,
   LiveEventStatus,
   LiveEventView,
   LiveHeartbeat,
   LiveScreen,
   Statement,
 } from "../types";
+import { pickAuthorAnimal, toStatementCard } from "./display-stage";
 
 export function orderByRoomOrder<T extends { id: string }>(
   rooms: T[],
@@ -106,11 +110,56 @@ export interface PostDeck {
 export function buildPostDeck(
   statements: Statement[],
   userId: string,
-  localVotes: Record<string, unknown>,
+  answeredIds: Set<string>,
 ): PostDeck {
   const [done, left] = _.partition(
     statements,
-    (statement) => !!statement.voters?.[userId] || statement.id in localVotes,
+    (statement) => !!statement.voters?.[userId] || answeredIds.has(statement.id),
   );
   return { statements: [...done, ...left], votedCount: done.length };
+}
+
+export interface CardDeck {
+  cards: EventCard[];
+  answeredCount: number;
+}
+
+const toDeckStatementCard = (
+  statement: Statement,
+  userId: string,
+  startedAt: number | null,
+): EventStatementCard => {
+  const card = toStatementCard(statement, startedAt);
+  if (statement.author !== userId) return card;
+  return {
+    ...card,
+    author: { kind: "you", animal: pickAuthorAnimal(userId) },
+  };
+};
+
+export function buildCardDeck(
+  post: EventPost,
+  userId: string,
+  answeredIds: Set<string>,
+  startedAt: number | null,
+): CardDeck {
+  const statementEntries = post.statements.map((statement) => ({
+    card: toDeckStatementCard(statement, userId, startedAt),
+    createdAt: statement.timestamp,
+    isAnswered:
+      !!statement.voters?.[userId] || answeredIds.has(statement.id),
+  }));
+  const cardEntries = post.cards.map((card) => ({
+    card,
+    createdAt: card.createdAt,
+    isAnswered: answeredIds.has(card.id),
+  }));
+  const [answered, left] = _.partition(
+    _.sortBy([...statementEntries, ...cardEntries], "createdAt"),
+    "isAnswered",
+  );
+  return {
+    cards: [...answered, ...left].map((entry) => entry.card),
+    answeredCount: answered.length,
+  };
 }

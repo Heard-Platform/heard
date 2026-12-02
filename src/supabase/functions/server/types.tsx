@@ -673,7 +673,7 @@ export interface InternalVar {
   value: string;
 }
 
-export type RateLimitedActionType = "statement";
+export type RateLimitedActionType = "statement" | "card";
 
 export interface RateLimitedAction {
   userId: string;

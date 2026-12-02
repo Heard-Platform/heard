@@ -53,9 +53,9 @@
   "sliderHighDefault": "Most",
   "sliderPreviewTitle": "PREVIEW",
   "sliderPreviewLabel": "Preview: 0 is {{lowLabel}}, 10 is {{highLabel}}",
-  "post": "Post to the room",
-  "posting": "Posting…",
-  "questionTooLong": "Shorten the question to post it as this card",
+  "add": "Add to the room",
+  "adding": "Adding…",
+  "questionTooLong": "Shorten the question to add it as this card",
   "tooFewOptions": "Add at least {{minimumOptions}} options",
   "missingSliderLabel": "Say what 0 and 10 mean"
 }

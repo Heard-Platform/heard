@@ -106,11 +106,11 @@ function WaitingDemo({
   arrivingStatementCount: number;
 }) {
   const [statementText, setStatementText] = useState(initialStatementText);
-  const [newStatementCount, setNewStatementCount] = useState(0);
+  const [newCardCount, setNewCardCount] = useState(0);
 
   useEffect(() => {
     if (arrivingStatementCount === 0) return;
-    const timer = setTimeout(() => setNewStatementCount(arrivingStatementCount), NEW_STATEMENTS_ARRIVE_MS);
+    const timer = setTimeout(() => setNewCardCount(arrivingStatementCount), NEW_STATEMENTS_ARRIVE_MS);
     return () => clearTimeout(timer);
   }, [arrivingStatementCount]);
 
@@ -123,20 +123,20 @@ function WaitingDemo({
       }, STORY_DELAY_MS);
     });
 
-  const voteOnNewStatementsInStory = () => {
+  const voteOnNewCardsInStory = () => {
     console.log("[Story] vote on new statements, typed text cleared");
     setStatementText("");
-    setNewStatementCount(0);
+    setNewCardCount(0);
   };
 
   return (
     <EventLobby
       moment="waiting"
       statementText={statementText}
-      newStatementCount={newStatementCount}
+      newCardCount={newCardCount}
       onStatementTextChange={setStatementText}
       onAddStatement={addStatementInStory}
-      onVoteOnNewStatements={voteOnNewStatementsInStory}
+      onVoteOnNewCards={voteOnNewCardsInStory}
     />
   );
 }

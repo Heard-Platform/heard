@@ -1,9 +1,22 @@
 // @ts-ignore
 import { toast } from "sonner@2.0.3";
 import { useEffect, useMemo, useRef, useState } from "react";
+import { useTranslation } from "react-i18next";
 import * as Sentry from "@sentry/react";
-import type { LiveHeartbeat, Statement, VoteType } from "../../../types";
+import type {
+  EventCard,
+  EventCardAnswer,
+  LiveHeartbeat,
+  NewEventCard,
+  Statement,
+  VoteType,
+} from "../../../types";
 import { api } from "../../../utils/api";
+import { RATE_LIMITED_ERROR } from "../../../utils/constants/errors";
+import {
+  FeatureFlags,
+  isFeatureEnabled,
+} from "../../../utils/constants/feature-flags";
 import { APPROVAL_PENDING_MESSAGE } from "../../../utils/constants/text";
 import { useAttendeeOnboarding } from "../../../hooks/useAttendeeOnboarding";
 import { useDebateSession } from "../../../hooks/useDebateSession";
@@ -11,9 +24,16 @@ import { useEventPolling } from "../../../hooks/useEventPolling";
 import { useEventPost } from "../../../hooks/useEventPost";
 import { usePolling } from "../../../hooks/usePolling";
 import { useReloadOnNonceChange } from "../../../hooks/useReloadOnNonceChange";
-import { buildPostDeck, EVENT_POLL_MS, getAttendeeScreen, toLiveScreen } from "../../../utils/live-event";
+import {
+  buildCardDeck,
+  buildPostDeck,
+  EVENT_POLL_MS,
+  getAttendeeScreen,
+  toLiveScreen,
+} from "../../../utils/live-event";
 import { Loader } from "../../widgets/Loader";
 import { AttendeeFrame, AttendeeMessage } from "./AttendeeFrame";
+import { DeckScreen } from "./DeckScreen";
 import { EventLobby } from "./EventLobby";
 import { EventOnboarding } from "./EventOnboarding";
 import { EventSwipeScreen } from "./EventSwipeScreen";
@@ -31,8 +51,11 @@ export function EventAttendeeContainer({ eventId }: { eventId: string }) {
 }
 
 function EventAttendeeFlow({ eventId }: { eventId: string }) {
+  const { t } = useTranslation(["deck"]);
   const { user, voteOnStatement, submitStatement } = useDebateSession();
-  const [localVotes, setLocalVotes] = useState<Record<string, VoteType>>({});
+  const [answeredIds, setAnsweredIds] = useState(new Set<string>());
+  const [isRevealingLastCard, setIsRevealingLastCard] = useState(false);
+  const isCardsEnabled = isFeatureEnabled(FeatureFlags.EVENT_CARDS);
   const [statementText, setStatementText] = useState("");
   const heartbeatRef = useRef<LiveHeartbeat | null>(null);
   const { eventState, error } = useEventPolling(eventId, {
@@ -40,7 +63,12 @@ function EventAttendeeFlow({ eventId }: { eventId: string }) {
     getHeartbeat: () => heartbeatRef.current,
   });
   const currentRoomId = eventState?.status === "live" ? eventState.currentRoomId : null;
-  const { post, refresh: refreshPost, addStatement } = useEventPost(currentRoomId, {
+  const {
+    post,
+    refresh: refreshPost,
+    addStatement,
+    addCard,
+  } = useEventPost(currentRoomId, {
     includesVoteCounts: false,
   });
   const canAnswerQuestions =
@@ -59,15 +87,28 @@ function EventAttendeeFlow({ eventId }: { eventId: string }) {
   const userId = user?.id ?? "";
 
   const deck = useMemo(
-    () => (shownPost ? buildPostDeck(shownPost.statements, userId, localVotes) : null),
-    [shownPost, userId, localVotes],
+    () => (shownPost && !isCardsEnabled ? buildPostDeck(shownPost.statements, userId, answeredIds) : null),
+    [shownPost, userId, answeredIds, isCardsEnabled],
   );
-  const cardsLeftCount = deck ? deck.statements.length - deck.votedCount : 0;
+  const startedAt = eventState?.startedAt ?? null;
+  const cardDeck = useMemo(
+    () =>
+      shownPost && isCardsEnabled
+        ? buildCardDeck(shownPost, userId, answeredIds, startedAt)
+        : null,
+    [shownPost, userId, answeredIds, startedAt, isCardsEnabled],
+  );
+  const statementsLeftCount = deck
+    ? deck.statements.length - deck.votedCount
+    : 0;
+  const cardsLeftCount = cardDeck
+    ? cardDeck.cards.length - cardDeck.answeredCount
+    : statementsLeftCount;
   const isWritingStatement = statementText.trim().length > 0;
   const screen = eventState
     ? getAttendeeScreen(eventState, {
         isAnsweringQuestions,
-        hasCardsLeft: cardsLeftCount > 0,
+        hasCardsLeft: cardsLeftCount > 0 || isRevealingLastCard,
         isWritingStatement,
       })
     : null;
@@ -92,22 +133,45 @@ function EventAttendeeFlow({ eventId }: { eventId: string }) {
 
   useEffect(() => {
     setStatementText("");
+    setIsRevealingLastCard(false);
   }, [currentRoomId]);
+
+  useEffect(() => {
+    if (screen !== "swiping") setIsRevealingLastCard(false);
+  }, [screen]);
 
   usePolling(refreshPost, {
     intervalMs: EVENT_POLL_MS,
     isEnabled: screen === "waiting",
   });
 
-  const handleVote = (statement: Statement, vote: VoteType) => {
-    setLocalVotes((current) => ({ ...current, [statement.id]: vote }));
-    voteOnStatement(statement.id, vote, { source: "event" }).catch(
+  const markAnswered = (id: string) => {
+    setAnsweredIds((current) => new Set(current).add(id));
+  };
+
+  const sendVote = (statementId: string, vote: VoteType) => {
+    voteOnStatement(statementId, vote, { source: "event" }).catch(
       (voteError: Error) => {
         toast.error(
           voteError.message || "That vote didn't go through.",
         );
       },
     );
+  };
+
+  const handleVote = (statement: Statement, vote: VoteType) => {
+    markAnswered(statement.id);
+    sendVote(statement.id, vote);
+  };
+
+  const handleAnswer = (card: EventCard, answer: EventCardAnswer) => {
+    if (cardsLeftCount === 1) setIsRevealingLastCard(true);
+    markAnswered(card.id);
+    if (answer.type === "statement") sendVote(card.id, answer.vote);
+  };
+
+  const handleDeckFinish = () => {
+    setIsRevealingLastCard(false);
   };
 
   const handleSuperAgree = (statement: Statement) => {
@@ -141,7 +205,33 @@ function EventAttendeeFlow({ eventId }: { eventId: string }) {
     }
   };
 
-  const handleVoteOnNewStatements = () => {
+  const handleAddCard = async (
+    newCard: NewEventCard,
+  ): Promise<boolean> => {
+    if (newCard.type === "statement") {
+      return handleAddStatement(
+        newCard.text,
+        "live_statement_added_mid_deck",
+      );
+    }
+    if (!currentRoomId) return false;
+    const response = await api.addCard(currentRoomId, newCard);
+    if (!response.success || !response.data) {
+      const isRateLimited = response.error === RATE_LIMITED_ERROR;
+      toast.error(
+        isRateLimited
+          ? t("cardRateLimited")
+          : response.error || t("cardFailed"),
+      );
+      return false;
+    }
+    api.trackEvent("live_card_added", currentRoomId);
+    toast.success(t("cardAdded"));
+    addCard(currentRoomId, response.data.card);
+    return true;
+  };
+
+  const handleVoteOnNewCards = () => {
     api.trackEvent("live_new_statements_tapped", currentRoomId ?? undefined);
     setStatementText("");
   };
@@ -178,13 +268,24 @@ function EventAttendeeFlow({ eventId }: { eventId: string }) {
         <EventLobby
           moment="waiting"
           statementText={statementText}
-          newStatementCount={cardsLeftCount}
+          newCardCount={cardsLeftCount}
           onStatementTextChange={setStatementText}
           onAddStatement={handleAddStatement}
-          onVoteOnNewStatements={handleVoteOnNewStatements}
+          onVoteOnNewCards={handleVoteOnNewCards}
         />
       );
     case "swiping":
+      if (cardDeck) {
+        return (
+          <DeckScreen
+            cards={cardDeck.cards}
+            answeredCount={cardDeck.answeredCount}
+            onAnswer={handleAnswer}
+            onAddCard={handleAddCard}
+            onFinish={handleDeckFinish}
+          />
+        );
+      }
       return (
         <EventSwipeScreen
           room={shownPost!.room}

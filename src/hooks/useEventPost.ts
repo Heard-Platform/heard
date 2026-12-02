@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { api, type EventPostRequestOptions } from "../utils/api";
-import type { EventPost, Statement } from "../types";
+import type { EventPost, EventPostCard, Statement } from "../types";
 
 const POST_RETRY_MS = 3000;
 
@@ -57,5 +57,13 @@ export function useEventPost(
     );
   }, []);
 
-  return { post, refresh, addStatement };
+  const addCard = useCallback((roomId: string, card: EventPostCard) => {
+    setPost((current) =>
+      current && current.room.id === roomId
+        ? { ...current, cards: [...current.cards, card] }
+        : current,
+    );
+  }, []);
+
+  return { post, refresh, addStatement, addCard };
 }

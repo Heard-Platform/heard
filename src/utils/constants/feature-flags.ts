@@ -19,6 +19,7 @@ export enum FeatureFlags {
   FLYER_EVENT_INVITE = "FLYER_EVENT_INVITE",
   SUPER_AGREE = "SUPER_AGREE",
   NEW_EVENT_DISPLAY = "NEW_EVENT_DISPLAY",
+  EVENT_CARDS = "EVENT_CARDS",
 }
 
 export interface FeatureFlagsConfig {
@@ -38,6 +39,7 @@ export interface FeatureFlagsConfig {
   [FeatureFlags.FLYER_EVENT_INVITE]: boolean;
   [FeatureFlags.SUPER_AGREE]: boolean;
   [FeatureFlags.NEW_EVENT_DISPLAY]: boolean;
+  [FeatureFlags.EVENT_CARDS]: boolean;
 }
 
 export const FEATURE_FLAGS: Record<Environment, FeatureFlagsConfig> = {
@@ -58,6 +60,7 @@ export const FEATURE_FLAGS: Record<Environment, FeatureFlagsConfig> = {
     FLYER_EVENT_INVITE: true,
     SUPER_AGREE: true,
     NEW_EVENT_DISPLAY: false,
+    EVENT_CARDS: false,
   },
   development: {
     ONLY_JOINED_COMMUNITIES: true,
@@ -76,6 +79,7 @@ export const FEATURE_FLAGS: Record<Environment, FeatureFlagsConfig> = {
     FLYER_EVENT_INVITE: true,
     SUPER_AGREE: true,
     NEW_EVENT_DISPLAY: true,
+    EVENT_CARDS: true,
   }
 }
 

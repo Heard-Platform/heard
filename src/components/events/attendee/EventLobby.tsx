@@ -1,5 +1,4 @@
 import { useState, type FormEvent } from "react";
-import { pluralizeStatement } from "../../../utils/text";
 import { Button } from "../../ui/button";
 import { Textarea } from "../../ui/textarea";
 import { STATEMENT_MAX_LENGTH } from "../constants";
@@ -13,10 +12,10 @@ type EventLobbyProps =
   | {
       moment: "waiting";
       statementText: string;
-      newStatementCount: number;
+      newCardCount: number;
       onStatementTextChange: (text: string) => void;
       onAddStatement: (text: string) => Promise<boolean>;
-      onVoteOnNewStatements: () => void;
+      onVoteOnNewCards: () => void;
     };
 
 export function EventLobby(props: EventLobbyProps) {
@@ -62,10 +61,10 @@ type WaitingForOthersProps = Omit<
 
 function WaitingForOthers({
   statementText,
-  newStatementCount,
+  newCardCount,
   onStatementTextChange,
   onAddStatement,
-  onVoteOnNewStatements,
+  onVoteOnNewCards,
 }: WaitingForOthersProps) {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const trimmedStatementText = statementText.trim();
@@ -97,10 +96,10 @@ function WaitingForOthers({
         }
       />
 
-      {newStatementCount > 0 && (
-        <NewStatementsNote
-          newStatementCount={newStatementCount}
-          onVoteOnNewStatements={onVoteOnNewStatements}
+      {newCardCount > 0 && (
+        <NewCardsNote
+          newCardCount={newCardCount}
+          onVoteOnNewCards={onVoteOnNewCards}
         />
       )}
 
@@ -118,16 +117,16 @@ function WaitingForOthers({
   );
 }
 
-interface NewStatementsNoteProps {
-  newStatementCount: number;
-  onVoteOnNewStatements: () => void;
+interface NewCardsNoteProps {
+  newCardCount: number;
+  onVoteOnNewCards: () => void;
 }
 
-function NewStatementsNote({ newStatementCount, onVoteOnNewStatements }: NewStatementsNoteProps) {
+function NewCardsNote({ newCardCount, onVoteOnNewCards }: NewCardsNoteProps) {
   return (
     <div className="mt-4 text-center">
-      <Button type="button" variant="outline" size="sm" className="rounded-full" onClick={onVoteOnNewStatements}>
-        Vote on {newStatementCount} new {pluralizeStatement(newStatementCount)}
+      <Button type="button" variant="outline" size="sm" className="rounded-full" onClick={onVoteOnNewCards}>
+        Vote on {newCardCount} new {newCardCount === 1 ? "card" : "cards"}
       </Button>
       <p className="mt-1.5 text-xs secondary-text">Clears what you've typed</p>
     </div>

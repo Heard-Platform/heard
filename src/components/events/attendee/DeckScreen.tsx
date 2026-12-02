@@ -13,6 +13,8 @@ import type {
   NewEventCard,
 } from "../../../types";
 
+const CARD_AREA_CLASS_NAME =
+  "relative mt-3 max-h-[560px] min-h-[360px] flex-1";
 const NEW_CARD_BUTTON_CLASS_NAME =
   "normal-bg dark-text card-ink-border h-10 rounded-full border-[1.5px] px-3.5 text-sm font-bold";
 
@@ -20,7 +22,7 @@ interface DeckScreenProps {
   cards: EventCard[];
   answeredCount: number;
   onAnswer: (card: EventCard, answer: EventCardAnswer) => void;
-  onPostCard: (newCard: NewEventCard) => Promise<boolean>;
+  onAddCard: (newCard: NewEventCard) => Promise<boolean>;
   onFinish: () => void;
 }
 
@@ -28,7 +30,7 @@ export function DeckScreen({
   cards,
   answeredCount,
   onAnswer,
-  onPostCard,
+  onAddCard,
   onFinish,
 }: DeckScreenProps) {
   const { t } = useTranslation(["deck"]);
@@ -89,8 +91,8 @@ export function DeckScreen({
   return (
     <AttendeeFrame header={header}>
       {shownCard && (
-        <>
-          <div className="relative mt-3 min-h-[360px] flex-1">
+        <div className="flex flex-1 flex-col justify-center">
+          <div className={CARD_AREA_CLASS_NAME}>
             <div className="absolute inset-0">
               <PostCard
                 mode="voting"
@@ -111,12 +113,12 @@ export function DeckScreen({
               />
             )}
           </div>
-        </>
+        </div>
       )}
       <MakerSheet
         isOpen={isMakerOpen}
         onClose={() => setIsMakerOpen(false)}
-        onPostCard={onPostCard}
+        onAddCard={onAddCard}
       />
     </AttendeeFrame>
   );

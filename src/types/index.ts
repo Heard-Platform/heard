@@ -2,6 +2,7 @@ import { AvatarAnimal } from "../utils/constants/avatars";
 import type { FeedbackStatement, FeedbackStatementKey } from "../utils/constants/feedback-statements";
 
 export * from "./cards";
+import type { EventPostCard } from "./cards";
 
 export type Phase =
   | "lobby"
@@ -642,6 +643,7 @@ export type RoomEdits = Partial<
 export interface EventPost {
   room: DebateRoom;
   statements: Statement[];
+  cards: EventPostCard[];
 }
 
 export type VoteOnStatementOptions = {

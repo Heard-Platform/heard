@@ -94,7 +94,7 @@ const toEventCard = (
   newCard: NewEventCard,
   position: number,
 ): EventCard => {
-  const id = `posted-${position}`;
+  const id = `added-${position}`;
   const author = { kind: "you" as const, animal: "koala" as const };
   switch (newCard.type) {
     case "statement":
@@ -156,7 +156,7 @@ function PlayableDeck({ startingCards }: PlayableDeckProps) {
     setAnsweredCount((count) => count + 1);
   };
 
-  const handlePostCard = async (newCard: NewEventCard) => {
+  const handleAddCard = async (newCard: NewEventCard) => {
     await new Promise((resolve) =>
       setTimeout(resolve, POSTING_DELAY_MS),
     );
@@ -192,7 +192,7 @@ function PlayableDeck({ startingCards }: PlayableDeckProps) {
             cards={cards}
             answeredCount={answeredCount}
             onAnswer={handleAnswer}
-            onPostCard={handlePostCard}
+            onAddCard={handleAddCard}
             onFinish={() => setIsFinished(true)}
           />
         )}
@@ -214,7 +214,7 @@ export function DeckScreenStory() {
           id: "mixed",
           label: "Mixed deck",
           description:
-            "A statement, a pick, a slider, a rank, then another statement. Cards you post join the end of the deck.",
+            "A statement, a pick, a slider, a rank, then another statement. Cards you add join the end of the deck.",
           children: <PlayableDeck startingCards={MIXED_DECK} />,
         },
         {

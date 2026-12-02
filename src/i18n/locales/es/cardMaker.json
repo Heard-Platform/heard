@@ -53,9 +53,9 @@
   "sliderHighDefault": "Más",
   "sliderPreviewTitle": "VISTA PREVIA",
   "sliderPreviewLabel": "Vista previa: 0 es {{lowLabel}}, 10 es {{highLabel}}",
-  "post": "Publicar en la sala",
-  "posting": "Publicando…",
-  "questionTooLong": "Acorta la pregunta para publicarla como esta tarjeta",
+  "add": "Agregar a la sala",
+  "adding": "Agregando…",
+  "questionTooLong": "Acorta la pregunta para agregarla como esta tarjeta",
   "tooFewOptions": "Agrega al menos {{minimumOptions}} opciones",
   "missingSliderLabel": "Di qué significan el 0 y el 10"
 }
