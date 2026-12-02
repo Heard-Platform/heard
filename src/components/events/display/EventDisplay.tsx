@@ -75,7 +75,9 @@ export function EventDisplay({
   const { isIdle, resetIdleTimer } = useIdle(CONTROLS_HIDE_AFTER_IDLE_MS);
   const [view, setView] = useState<DisplayView>("agree-vs-disagree");
   const [mode, setMode] = useState<DisplayMode>("statements");
-  const isStageEnabled = isFeatureEnabled(FeatureFlags.DISPLAY_STAGE);
+  const isNewDisplayEnabled = isFeatureEnabled(
+    FeatureFlags.NEW_EVENT_DISPLAY,
+  );
   const [spotlightStatementId, setSpotlightStatementId] = useState<string | null>(null);
   const [isConfirmingEnd, setIsConfirmingEnd] = useState(false);
   const [isScreenHidden, setIsScreenHidden] = useState(false);
@@ -173,7 +175,7 @@ export function EventDisplay({
         />
       );
     }
-    if (isStageEnabled) {
+    if (isNewDisplayEnabled) {
       return (
         <Stage
           title={post.room.topic}
@@ -246,7 +248,7 @@ export function EventDisplay({
         />
       );
     }
-    if (screen === "board" && isStageEnabled) {
+    if (screen === "board" && isNewDisplayEnabled) {
       return (
         <ControlBar
           mode={mode}
