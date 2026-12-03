@@ -32,6 +32,7 @@ import {
   recordRoomEngagement,
   getVotesForStatement,
   saveVote,
+  insertAnalyticsEvent,
 } from "./model-utils.ts";
 import type {
   User, Statement,
@@ -51,7 +52,11 @@ import { filterFeedRooms, sortRoomsForFeed } from "./feed-utils.ts";
 import { checkEventPosting } from "./event-utils.ts";
 import { getContentSource } from "./content-source-utils.ts";
 import { createLlmClient } from "./llm-provider.ts";
-import { makeRantExtractionPrompt, stripMarkdownFences } from "./rant-prompt-utils.ts";
+import {
+  makeRantExtractionPrompt,
+  RANT_LIST_USED_AS_WRITTEN_EVENT,
+  stripMarkdownFences,
+} from "./rant-prompt-utils.ts";
 import { validateDeveloper } from "./internal-utils.ts";
 import { defineRoute } from "./route-wrapper.tsx";
 import { validateSession } from "./auth-utils.ts";
@@ -800,6 +805,16 @@ app.post(
         return c.json(
           { error: "Invalid AI response format" },
           500,
+        );
+      }
+
+      if (extracted.isExistingList === true) {
+        runInBackground(
+          insertAnalyticsEvent({
+            type: RANT_LIST_USED_AS_WRITTEN_EVENT,
+            userId: userId ?? null,
+          }),
+          "rant list used as written event",
         );
       }
 

@@ -456,6 +456,15 @@ export function FeatureResultsTracker({ onExit }: FeatureResultsTrackerProps) {
     },
     {
       icon: Sparkles,
+      iconColor: "text-violet-600",
+      bgColor: "bg-violet-100",
+      title: "Rant Lists Used As Written",
+      description: "Rants pasted as a title plus a list of statements, kept word for word instead of rephrased",
+      getValue: (s) => s.rantListsUsedAsWritten,
+      getDate: (s) => s.rantListsUsedAsWrittenSince,
+    },
+    {
+      icon: Sparkles,
       iconColor: "text-fuchsia-600",
       bgColor: "bg-fuchsia-100",
       title: "Response Votes Notification Emails",

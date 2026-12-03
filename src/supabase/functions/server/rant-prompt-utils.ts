@@ -5,6 +5,9 @@ export function stripMarkdownFences(text: string): string {
   return text.replace(/^```(?:json)?\s*\n?/i, "").replace(/\n?```\s*$/i, "").trim();
 }
 
+export const RANT_LIST_USED_AS_WRITTEN_EVENT =
+  "rant_list_used_as_written";
+
 export const RANT_EXTRACTION_RULES = `STRICT Rules:
 - Each statement must be something a stranger with no connection to the author can read and vote agree or disagree on from their own perspective. The voters are random users who do not know the author or the author's situation.
 - Rephrase first-person statements into general claims about the subject. For example, "I like the music they were playing" should become "They play good music". Preserve the author's opinion but remove the author's personal framing.
@@ -28,9 +31,17 @@ These statements will be shown to other users, who are strangers to the author, 
 Rant:
 ${rant.trim()}
 
-Please extract:
+First, check whether the text is already a list of seed statements: a title or question, followed by a list of items that each start with a number or a bullet. Plain sentences on separate lines are not a list. If it is:
+- Use the title exactly as the topic, unchanged.
+- Use every item exactly as written as a statement, in the same order. Do not rephrase, fix grammar, merge, split, drop, or add items. Ignore the STRICT Rules below.
+- Only remove list markers (numbers, bullets, dashes) and surrounding whitespace.
+- Keep every item, even if there are more than 5.
+- Set "isExistingList" to true.
+
+Otherwise, extract:
 1. A clear, concise debate topic (as a question if possible)
 2. 3-5 seed statements that capture the main opinions or claims in the rant, rephrased as general claims that anyone could agree or disagree with
+and set "isExistingList" to false.
 
 ${RANT_EXTRACTION_RULES}
 
@@ -41,7 +52,8 @@ Return ONLY in this exact JSON format, with no other text before or after it:
     "first statement",
     "second statement",
     "third statement"
-  ]
+  ],
+  "isExistingList": false
 }`,
   };
 }
