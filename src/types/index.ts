@@ -1179,6 +1179,8 @@ export interface FeatureResults {
   sessionExpiryBypassedSince: number;
   rateLimitedStatements: number;
   rateLimitHitsSince: number;
+  rantListsUsedAsWritten: number;
+  rantListsUsedAsWrittenSince: number;
   anonResponseTripwireShown: number;
   anonResponseTripwireEmailSubmitted: number;
   anonResponseTripwireSince: number;
