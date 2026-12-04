@@ -18,8 +18,11 @@ import { AnonResponseTripwire } from "./AnonResponseTripwire";
 import { DebateAnalysisView } from "./analysis/DebateAnalysisView";
 import { useState, useEffect, useRef } from "react";
 import { updateUrlForAnalysis } from "../utils/url";
-import { useAddResponseNudge } from "../hooks/useAddResponseNudge";
-import { hasUserAuthoredStatement } from "../utils/add-response-nudge";
+import {
+  hasUserAuthoredStatement,
+  isDisagreeOrSuperAgree,
+  shouldNudgeRespond,
+} from "../utils/add-response-nudge";
 import { ANONYMOUS_ACTION_NOT_ALLOWED_ERROR } from "../utils/constants/errors";
 import { DebateRoom, Statement, VoteType, UserSession, FullCoverData } from "../types";
 import { RoomCardMenu } from "./room/RoomCardMenu";
@@ -106,7 +109,8 @@ export function RoomCard({
   const descriptionRef = useRef<HTMLSpanElement>(null);
   const [showFullscreenImage, setShowFullscreenImage] = useState(false);
   const [showAddResponseModal, setShowAddResponseModal] = useState(false);
-  const [wasAddResponseOpenedAfterNudge, setWasAddResponseOpenedAfterNudge] = useState(false);
+  const [isRespondNudging, setIsRespondNudging] = useState(false);
+  const hasNudgedRespondRef = useRef(false);
   const [showDeduplication, setShowDeduplication] = useState(false);
   const [showVoteMatrix, setShowVoteMatrix] = useState(false);
   const [showEditRoom, setShowEditRoom] = useState(false);
@@ -215,23 +219,18 @@ export function RoomCard({
   const isCompleted =
     room.phase === "results" || hasRealtimeEnded;
 
-  const isAddResponseNudgeEligible =
+  const canNudgeRespond =
     isActive &&
-    hasSwipedAll &&
     !isCompleted &&
     !room.responsesPaused &&
     !hasUserAuthoredStatement(statements, user.id);
 
-  const {
-    hasShimmerToShow: hasAddResponseShimmerToShow,
-    shimmersShownCount: addResponseShimmersShownCount,
-  } = useAddResponseNudge(isAddResponseNudgeEligible);
-
-  useEffect(() => {
-    if (addResponseShimmersShownCount === 1) {
-      api.trackEvent("add_response_nudge_shown", room.id);
-    }
-  }, [addResponseShimmersShownCount, room.id]);
+  const maybeNudgeRespond = () => {
+    if (!canNudgeRespond) return;
+    if (!shouldNudgeRespond(hasNudgedRespondRef.current)) return;
+    hasNudgedRespondRef.current = true;
+    setIsRespondNudging(true);
+  };
 
   // Handle voting
   const handleVote = async (
@@ -264,6 +263,9 @@ export function RoomCard({
   ) => {
     setPendingVoteBump((n) => n + 1);
     setVotedThisVisit(true);
+    if (isDisagreeOrSuperAgree(voteType)) {
+      maybeNudgeRespond();
+    }
     try {
       await handleVote(statement, voteType);
     } finally {
@@ -346,18 +348,7 @@ export function RoomCard({
   };
 
   const handleOpenAddResponseModal = () => {
-    if (hasAddResponseShimmerToShow) {
-      api.trackEvent("add_response_nudge_tapped", room.id);
-    }
-    setWasAddResponseOpenedAfterNudge(hasAddResponseShimmerToShow);
     setShowAddResponseModal(true);
-  };
-
-  const handleSubmitStatementFromAddResponseModal = async (text: string) => {
-    await handleSubmitStatement(text);
-    if (wasAddResponseOpenedAfterNudge) {
-      api.trackEvent("add_response_nudge_submitted", room.id);
-    }
   };
 
   return (
@@ -575,10 +566,10 @@ export function RoomCard({
               >
                 <MessageCirclePlus className="w-4 h-4" />
                 {t("respond")}
-                {hasAddResponseShimmerToShow && (
+                {isRespondNudging && (
                   <span
-                    key={addResponseShimmersShownCount}
                     className="add-response-shimmer"
+                    onAnimationEnd={() => setIsRespondNudging(false)}
                     aria-hidden
                   />
                 )}
@@ -698,7 +689,7 @@ export function RoomCard({
         allowAnonymous={!!room.allowAnonymous}
         isAnonymous={!!user?.isAnonymous}
         onOpenChange={setShowAddResponseModal}
-        onSubmitStatement={handleSubmitStatementFromAddResponseModal}
+        onSubmitStatement={handleSubmitStatement}
         onShowAccountSetupModal={onShowAccountSetupModal}
       />
 

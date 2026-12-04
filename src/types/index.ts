@@ -1195,12 +1195,6 @@ export interface FeatureResults {
     emailSignups: number;
   };
   feedbackCardsSince: number;
-  addResponseNudge: {
-    shown: number;
-    tapped: number;
-    submitted: number;
-  };
-  addResponseNudgeSince: number;
   eventInvite: {
     shown: number;
     tappedGoToEvent: number;

@@ -104,22 +104,6 @@ const georgetownEventRoom = {
   demographicQuestions: CAMPUS_EVENT_QUESTIONS,
 };
 
-const markVotedByStoryUser = (statement: Statement): Statement => ({
-  ...statement,
-  voters: { ...statement.voters, [mockUser.id]: "agree" },
-});
-
-const oneSwipeLeftStatements: Statement[] = noCoverStatements.map(
-  (statement, statementIndex) =>
-    statementIndex === noCoverStatements.length - 1
-      ? statement
-      : markVotedByStoryUser(statement),
-);
-
-const allSwipedStatements: Statement[] = noCoverStatements.map(
-  markVotedByStoryUser,
-);
-
 const buildStoryUserStatement = (roomId: string, text: string): Statement => ({
   id: `story-user-statement-${Date.now()}`,
   text,
@@ -262,22 +246,14 @@ export function RoomCardStory() {
             ),
           },
           {
-            id: "add-response-nudge-last-swipe",
-            label: "Add response nudge: one swipe left",
+            id: "add-response-nudge",
+            label: "Add response nudge",
+            description:
+              "The first disagree or super agree makes the Respond button shimmer once; after that, each one has a 1 in 3 chance. Agree and pass don't.",
             children: (
               <RoomCardWrapper
                 room={noCoverRoom}
-                statements={oneSwipeLeftStatements}
-              />
-            ),
-          },
-          {
-            id: "add-response-nudge-returning",
-            label: "Add response nudge: returning, all swiped",
-            children: (
-              <RoomCardWrapper
-                room={noCoverRoom}
-                statements={allSwipedStatements}
+                statements={noCoverStatements}
               />
             ),
           },

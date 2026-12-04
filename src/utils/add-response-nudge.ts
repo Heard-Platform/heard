@@ -1,8 +1,6 @@
-import type { Statement } from "../types";
+import type { Statement, VoteType } from "../types";
 
-export const DELAY_MS = 1000;
-export const INTERVAL_MS = 10000;
-export const MAX_PER_VISIT = 3;
+export const REPEAT_NUDGE_CHANCE = 1 / 3;
 
 export const hasUserAuthoredStatement = (
   statements: Statement[],
@@ -10,13 +8,11 @@ export const hasUserAuthoredStatement = (
 ): boolean =>
   statements.some((statement) => statement.author === userId);
 
-export const getDelayUntilNextShimmerMs = (
-  shimmersShownCount: number,
-): number | null => {
-  if (shimmersShownCount >= MAX_PER_VISIT) {
-    return null;
-  }
-  return shimmersShownCount === 0
-    ? DELAY_MS
-    : INTERVAL_MS;
-};
+export const isDisagreeOrSuperAgree = (voteType: VoteType): boolean =>
+  voteType === "disagree" || voteType === "super_agree";
+
+export const shouldNudgeRespond = (
+  hasNudgedThisVisit: boolean,
+  randomValue: number = Math.random(),
+): boolean =>
+  !hasNudgedThisVisit || randomValue < REPEAT_NUDGE_CHANCE;
