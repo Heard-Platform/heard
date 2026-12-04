@@ -57,3 +57,13 @@ To print the insights report or save it as a PDF, tap the **Print** (🖨️) ic
 When participants submit statements, it's common for similar ideas to be expressed in different words. As the room creator, you can merge these duplicates together so that votes are consolidated under a single statement. This only affects the **insights view** — participants will still see and vote on statements as normal. Merges can be added or removed at any time.
 
 <img width="640" height="900" alt="dedupe" src="https://github.com/user-attachments/assets/4bdd5d60-fad7-4410-8453-5035a21a408f" />
+
+## Making a Post from a List
+
+Already know the question and the answers you want people to vote on? Paste them straight into the rant box. Tap **+** to start a post, type your question on the first line, then list each answer on its own line below it.
+
+<img width="400" alt="rant list" src="rant-list.png" />
+
+Tap **Continue** and Heard drafts the post with your question as the **Topic** and each line as a take for people to vote agree or disagree on.
+
+<img width="400" alt="review list post" src="rant-list-review.png" />
