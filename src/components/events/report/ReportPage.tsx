@@ -1,3 +1,4 @@
+import { useState } from "react";
 import type {
   EventReport,
   EventReportAudience,
@@ -6,6 +7,7 @@ import { listTimedPosts } from "../../../utils/event-report";
 import { BridgesSection } from "./BridgesSection";
 import { CampsSection } from "./CampsSection";
 import { CommonGroundSection } from "./CommonGroundSection";
+import { DemographicsModal } from "./DemographicsModal";
 import { FloorSection } from "./FloorSection";
 import { Footer } from "./Footer";
 import { Navigation } from "./Navigation";
@@ -26,7 +28,17 @@ export function ReportPage({
   audience,
   onAudienceChange,
 }: ReportPageProps) {
-  const { opening, posts, floor, campAnalysis, timeline } = report;
+  const {
+    opening,
+    posts,
+    floor,
+    campAnalysis,
+    timeline,
+    demographics,
+  } = report;
+  const [isDemographicsOpen, setIsDemographicsOpen] = useState(false);
+  const handleDemographicsOpen = () => setIsDemographicsOpen(true);
+  const handleDemographicsClose = () => setIsDemographicsOpen(false);
 
   return (
     <div className="normal-bg dark-text">
@@ -35,6 +47,7 @@ export function ReportPage({
         hasTimeline={timeline !== null}
         audience={audience}
         onAudienceChange={onAudienceChange}
+        onDemographicsOpen={handleDemographicsOpen}
       />
       <OpeningSection opening={opening} />
       <TimeSection
@@ -64,6 +77,11 @@ export function ReportPage({
       )}
       <SummarySection report={report} />
       <Footer />
+      <DemographicsModal
+        questions={demographics}
+        isOpen={isDemographicsOpen}
+        onClose={handleDemographicsClose}
+      />
     </div>
   );
 }

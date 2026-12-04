@@ -1,9 +1,5 @@
 import _ from "lodash";
-import {
-  getEventOrThrow,
-  getEventPresences,
-  getLiveEventState,
-} from "./kv-utils.tsx";
+import { getEventOrThrow, getEventPresences } from "./kv-utils.tsx";
 import {
   getDemographicAnswersForQuestionIds,
   getDemographicQuestionsForEvent,
@@ -11,10 +7,9 @@ import {
 import { OPT_OUT_ANSWER } from "./demographics-utils.ts";
 import { requireCanDriveEvent } from "./event-utils.ts";
 import {
-  loadEventContent,
+  type EventContent,
   selectAudienceContent,
 } from "./event-content-utils.ts";
-import { eventStateOrDefault } from "./live-event-utils.ts";
 import type {
   AudienceBreakdownOption,
   AudienceBreakdownQuestion,
@@ -171,17 +166,16 @@ const loadBreakdownForUserIds = async (
   return calcAudienceBreakdown(questions, answers, userIds);
 };
 
-const loadFeedVoterIds = async (eventId: number): Promise<string[]> => {
-  const state = eventStateOrDefault(
-    await getLiveEventState(eventId),
-    Date.now(),
+export const listFeedVoterIds = (content: EventContent): string[] =>
+  _.uniq(
+    selectAudienceContent(content, "feed").votes.map(
+      (vote) => vote.userId,
+    ),
   );
-  const content = await loadEventContent(state.roomOrder);
-  const feedVotes = selectAudienceContent(content, "feed").votes;
-  return _.uniq(feedVotes.map((vote) => vote.userId));
-};
 
-const listPresenceUserIds = async (eventId: number): Promise<string[]> =>
+const listPresenceUserIds = async (
+  eventId: number,
+): Promise<string[]> =>
   (await getEventPresences(eventId)).map((presence) => presence.userId);
 
 export const loadAudienceBreakdown = async (
@@ -198,18 +192,21 @@ export const loadAudienceBreakdown = async (
   return loadBreakdownForUserIds(questions, presenceUserIds);
 };
 
-export const loadSpecificAudienceBreakdown = async (
+export const loadReportDemographics = async (
   eventId: number,
   audience: EventReportAudience,
+  content: EventContent,
 ): Promise<AudienceBreakdownQuestion[]> => {
-  await getEventOrThrow(eventId);
-  const [questions, presenceUserIds, feedVoterIds] = await Promise.all([
+  const [questions, presenceUserIds] = await Promise.all([
     getDemographicQuestionsForEvent(eventId),
     listPresenceUserIds(eventId),
-    loadFeedVoterIds(eventId),
   ]);
   return loadBreakdownForUserIds(
     questions,
-    listReportAudienceUserIds(audience, presenceUserIds, feedVoterIds),
+    listReportAudienceUserIds(
+      audience,
+      presenceUserIds,
+      listFeedVoterIds(content),
+    ),
   );
 };

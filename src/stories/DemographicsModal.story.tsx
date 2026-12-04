@@ -12,7 +12,7 @@ const DEMOGRAPHICS_MODAL_DESCRIPTION =
   "Opens from the event report's top bar for moderators: the same who's in the room screen the display shows, full screen, for whichever audience the report is showing.";
 
 interface DemographicsModalDemoProps {
-  questions: AudienceBreakdownQuestion[] | null;
+  questions: AudienceBreakdownQuestion[];
 }
 
 function DemographicsModalDemo({ questions }: DemographicsModalDemoProps) {
@@ -38,11 +38,6 @@ export function DemographicsModalStory() {
       title="Demographics Modal"
       description={DEMOGRAPHICS_MODAL_DESCRIPTION}
       variants={[
-        {
-          id: "loading",
-          label: "Loading",
-          children: <DemographicsModalDemo questions={null} />,
-        },
         {
           id: "full",
           label: "Full breakdown",

@@ -24,6 +24,7 @@ import {
   selectAudienceContent,
 } from "./event-content-utils.ts";
 import { loadEventRoomsInOrder } from "./event-utils.ts";
+import { loadReportDemographics } from "./event-audience-breakdown-utils.ts";
 import { RouteError } from "./route-error.ts";
 import { percentOf } from "./utils.tsx";
 import {
@@ -31,6 +32,7 @@ import {
 } from "./support-view-utils.ts";
 import { toSimpleVote } from "./vote-type-utils.ts";
 import type {
+  AudienceBreakdownQuestion,
   Community,
   DebateRoom,
   Event,
@@ -72,6 +74,7 @@ export interface EventReportInputs {
   rooms: Pick<DebateRoom, "id" | "topic">[];
   content: EventContent;
   audience: EventReportAudience;
+  demographics: AudienceBreakdownQuestion[];
   now: number;
 }
 
@@ -533,6 +536,7 @@ export const buildEventReport = (
     timeline: sessionTimes
       ? buildTimeline(inputs.state, sessionVotes, tallies, sessionTimes)
       : null,
+    demographics: inputs.demographics,
   };
   return { report, campNamingRequest };
 };
@@ -552,6 +556,11 @@ export const loadEventReport = async (
     loadEventRoomsInOrder(state.roomOrder),
     loadEventContent(state.roomOrder),
   ]);
+  const demographics = await loadReportDemographics(
+    event.id,
+    audience,
+    content,
+  );
   const { report, campNamingRequest } = buildEventReport({
     event,
     community,
@@ -559,6 +568,7 @@ export const loadEventReport = async (
     rooms,
     content,
     audience,
+    demographics,
     now,
   });
   const campNames = await loadEventReportCampNames(

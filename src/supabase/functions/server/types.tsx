@@ -545,6 +545,7 @@ export type EventReport = {
   floor: EventReportFloor;
   campAnalysis: EventReportCampAnalysis;
   timeline: EventReportTimeline | null;
+  demographics: AudienceBreakdownQuestion[];
 };
 
 export type EventReportCampNames = {

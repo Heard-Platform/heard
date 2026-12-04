@@ -158,6 +158,7 @@ const inputs = ({
 }: InputOverrides = {}): EventReportInputs => ({
   content: { statements, votes, merges: [] },
   audience: "attendees",
+  demographics: [],
   event: {
     name: "How has AI changed your pricing?",
     subtitle: "",

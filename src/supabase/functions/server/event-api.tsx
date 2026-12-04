@@ -36,10 +36,7 @@ import {
   saveLiveEventState,
 } from "./kv-utils.tsx";
 import { RouteError } from "./route-error.ts";
-import {
-  loadAudienceBreakdown,
-  loadSpecificAudienceBreakdown,
-} from "./event-audience-breakdown-utils.ts";
+import { loadAudienceBreakdown } from "./event-audience-breakdown-utils.ts";
 import {
   loadEventApprovalView,
   setEventCardHidden,
@@ -61,15 +58,7 @@ import {
   eventStateOrDefault,
   isLiveScreen,
 } from "./live-event-utils.ts";
-import type {
-  AudienceBreakdownQuestion,
-  Event,
-  CommunityMembership,
-  EventOnboardingQuestionInput,
-  EventReport,
-  EventReportAudience,
-  LiveScreen,
-} from "./types.tsx";
+import type { Event, CommunityMembership, EventOnboardingQuestionInput, EventReport, EventReportAudience, LiveScreen } from "./types.tsx";
 
 const app = new Hono();
 
@@ -471,30 +460,6 @@ app.get(
       ),
     }),
     "Failed to load the event report",
-  ),
-);
-
-app.get(
-  "/make-server-f1a393b4/event/:eventId/report/audience-breakdown",
-  defineRoute<
-    { audience?: EventReportAudience },
-    { questions: AudienceBreakdownQuestion[] }
-  >(
-    {
-      audience: {
-        type: "string",
-        required: false,
-        validate: isEventReportAudience,
-        errorMessage: "audience must be attendees, feed or both",
-      },
-    },
-    async ({ audience }, c: Context) => ({
-      questions: await loadSpecificAudienceBreakdown(
-        parseEventId(c.req.param("eventId")),
-        audience ?? "attendees",
-      ),
-    }),
-    "Failed to load the report's demographics",
   ),
 );
 
