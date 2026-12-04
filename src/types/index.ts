@@ -411,6 +411,8 @@ export interface EventReportTimeline {
   attendeeStatementsAdded: EventReportAttendeeStatementAdded[];
 }
 
+export type EventReportAudience = "attendees" | "feed" | "both";
+
 export interface EventReport {
   opening: EventReportOpening;
   posts: EventReportPost[];

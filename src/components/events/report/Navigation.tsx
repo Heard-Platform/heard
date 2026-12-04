@@ -1,14 +1,26 @@
+import type { EventReportAudience } from "../../../types";
+import {
+  FeatureFlags,
+  isFeatureEnabled,
+} from "../../../utils/constants/feature-flags";
 import { HEARD_HOME_URL } from "../../../utils/constants/links";
 import { MonkeyAvatar } from "../../MonkeyAvatar";
-import { REPORT_NAVIGATION_LINKS } from "./report-sections";
+import { AudienceSwitch } from "./AudienceSwitch";
+import { listNavigationLinks } from "./report-sections";
 import { ShareButton } from "./ShareButton";
 import "./report.css";
 
 interface NavigationProps {
   eventName: string;
+  audience: EventReportAudience;
+  onAudienceChange: (audience: EventReportAudience) => void;
 }
 
-export function Navigation({ eventName }: NavigationProps) {
+export function Navigation({
+  eventName,
+  audience,
+  onAudienceChange,
+}: NavigationProps) {
   return (
     <nav className="normal-bg sticky top-0 z-10 border-b">
       <div className="mx-auto flex max-w-5xl flex-wrap items-center gap-x-5 gap-y-2 px-6 py-2.5">
@@ -23,7 +35,7 @@ export function Navigation({ eventName }: NavigationProps) {
           {eventName}
         </span>
         <div className="flex flex-wrap gap-1">
-          {REPORT_NAVIGATION_LINKS.map((navigationLink) => (
+          {listNavigationLinks(audience).map((navigationLink) => (
             <a
               key={navigationLink.sectionId}
               href={`#${navigationLink.sectionId}`}
@@ -35,6 +47,14 @@ export function Navigation({ eventName }: NavigationProps) {
         </div>
         <ShareButton variant="default" className="h-10" />
       </div>
+      {isFeatureEnabled(FeatureFlags.REPORT_AUDIENCE_SWITCH) && (
+        <div className="mx-auto max-w-5xl px-6 pb-2.5">
+          <AudienceSwitch
+            audience={audience}
+            onAudienceChange={onAudienceChange}
+          />
+        </div>
+      )}
     </nav>
   );
 }

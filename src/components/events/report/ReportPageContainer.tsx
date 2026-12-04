@@ -1,5 +1,8 @@
 import { useEffect, useState } from "react";
-import type { EventReport } from "../../../types";
+import type {
+  EventReport,
+  EventReportAudience,
+} from "../../../types";
 import { api } from "../../../utils/api";
 import { Loader } from "../../widgets/Loader";
 import { ReportPage } from "./ReportPage";
@@ -15,8 +18,23 @@ export function ReportPageContainer({
   eventId,
 }: ReportPageContainerProps) {
   const { report, error } = useEventReport(eventId);
+  const [audience, setAudience] =
+    useState<EventReportAudience>("attendees");
+  const handleAudienceChange = (
+    selectedAudience: EventReportAudience,
+  ) => {
+    setAudience(selectedAudience);
+  };
 
-  if (report) return <ReportPage report={report} />;
+  if (report) {
+    return (
+      <ReportPage
+        report={report}
+        audience={audience}
+        onAudienceChange={handleAudienceChange}
+      />
+    );
+  }
 
   if (error) {
     return (

@@ -16,9 +16,17 @@ import "./report.css";
 
 interface SummarySectionProps {
   report: EventReport;
+  isRoomOnly: boolean;
 }
 
-export function SummarySection({ report }: SummarySectionProps) {
+export function SummarySection({
+  report,
+  isRoomOnly,
+}: SummarySectionProps) {
+  const headerText = isRoomOnly
+    ? "The session on one page"
+    : "The results on one page";
+
   return (
     <section
       id={REPORT_SECTION_IDS.summary}
@@ -27,17 +35,24 @@ export function SummarySection({ report }: SummarySectionProps) {
       <div className="report-section-content py-20">
         <div className="flex flex-col gap-2">
           <p className="report-label text-xs opacity-70">Summary</p>
-          <h2 className="report-header">The session on one page</h2>
+          <h2 className="report-header">{headerText}</h2>
         </div>
         <SummaryStats report={report} />
-        <SummaryTakeaways report={report} />
+        <SummaryTakeaways
+          report={report}
+          isRoomOnly={isRoomOnly}
+        />
         <CallToAction />
       </div>
     </section>
   );
 }
 
-function SummaryStats({ report }: SummarySectionProps) {
+interface SummaryStatsProps {
+  report: EventReport;
+}
+
+function SummaryStats({ report }: SummaryStatsProps) {
   const { opening, campAnalysis } = report;
 
   return (
@@ -89,7 +104,10 @@ function SummaryStat({ value, valueIcon, label }: SummaryStatProps) {
   );
 }
 
-function SummaryTakeaways({ report }: SummarySectionProps) {
+function SummaryTakeaways({
+  report,
+  isRoomOnly,
+}: SummarySectionProps) {
   const mostAgreed = findMostAgreedStatement(report.posts);
   const mostSplit = findMostSplitStatement(report.posts);
   const [floorFavorite] = report.floor.topAttendeeStatements;
@@ -127,7 +145,7 @@ function SummaryTakeaways({ report }: SummarySectionProps) {
           {floorFavorite.text}
         </SummaryTakeaway>
       )}
-      {longestPost && (
+      {isRoomOnly && longestPost && (
         <SummaryTakeaway
           label="Longest discussion"
           labelClassName="secondary-text-strong"

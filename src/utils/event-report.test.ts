@@ -20,6 +20,7 @@ import {
   getAverageVoterCount,
   getOneInHowMany,
   getSessionMinutes,
+  isRoomOnly,
 } from "./event-report";
 import { ONE_MINUTE_MS } from "./time";
 
@@ -308,5 +309,16 @@ describe("buildTimelineColumns", () => {
     expect(columns.map((column) => column.postNumber)).toEqual([
       1, 1, 1, 2,
     ]);
+  });
+});
+
+describe("isRoomOnly", () => {
+  it("is room only for people in the room", () => {
+    expect(isRoomOnly("attendees")).toBe(true);
+  });
+
+  it("is not room only for feed voters or everyone", () => {
+    expect(isRoomOnly("feed")).toBe(false);
+    expect(isRoomOnly("both")).toBe(false);
   });
 });

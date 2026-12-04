@@ -202,3 +202,18 @@
     0 0 0 3px var(--color-white),
     0 0 0 6px var(--color-amber-400);
 }
+
+.audience-switch-bg {
+  background-color: var(--color-stone-100);
+}
+
+.audience-switch-selected-option {
+  background-color: var(--color-white);
+  box-shadow: 0 1px 3px
+    color-mix(in oklab, var(--color-stone-900) 18%, transparent);
+}
+
+.audience-switch-option,
+.audience-switch-option:hover {
+  background-color: transparent;
+}

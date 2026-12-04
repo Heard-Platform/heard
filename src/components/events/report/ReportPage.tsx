@@ -1,4 +1,8 @@
-import type { EventReport } from "../../../types";
+import type {
+  EventReport,
+  EventReportAudience,
+} from "../../../types";
+import { isRoomOnly } from "../../../utils/event-report";
 import { BridgesSection } from "./BridgesSection";
 import { CampsSection } from "./CampsSection";
 import { CommonGroundSection } from "./CommonGroundSection";
@@ -13,17 +17,36 @@ import { TimeSection } from "./TimeSection";
 
 interface ReportPageProps {
   report: EventReport;
+  audience: EventReportAudience;
+  onAudienceChange: (audience: EventReportAudience) => void;
 }
 
-export function ReportPage({ report }: ReportPageProps) {
+export function ReportPage({
+  report,
+  audience,
+  onAudienceChange,
+}: ReportPageProps) {
   const { opening, posts, floor, campAnalysis, timeline } = report;
+  const isRoomOnlyBool = isRoomOnly(audience);
 
   return (
     <div className="normal-bg dark-text">
-      <Navigation eventName={opening.eventName} />
-      <OpeningSection opening={opening} />
-      <TimeSection posts={posts} peopleCount={opening.peopleCount} />
-      <PromptsSection posts={posts} />
+      <Navigation
+        eventName={opening.eventName}
+        audience={audience}
+        onAudienceChange={onAudienceChange}
+      />
+      <OpeningSection
+        opening={opening}
+        isRoomOnly={isRoomOnlyBool}
+      />
+      {isRoomOnlyBool && (
+        <TimeSection posts={posts} peopleCount={opening.peopleCount} />
+      )}
+      <PromptsSection
+        posts={posts}
+        isRoomOnly={isRoomOnlyBool}
+      />
       <FloorSection
         floor={floor}
         posts={posts}
@@ -37,12 +60,17 @@ export function ReportPage({ report }: ReportPageProps) {
         commonGroundStatement={campAnalysis.commonGroundStatement}
         posts={posts}
       />
-      <TimelineSection
-        timeline={timeline}
-        posts={posts}
-        sessionStartedAt={opening.sessionStartedAt}
+      {isRoomOnlyBool && (
+        <TimelineSection
+          timeline={timeline}
+          posts={posts}
+          sessionStartedAt={opening.sessionStartedAt}
+        />
+      )}
+      <SummarySection
+        report={report}
+        isRoomOnly={isRoomOnlyBool}
       />
-      <SummarySection report={report} />
       <Footer />
     </div>
   );
