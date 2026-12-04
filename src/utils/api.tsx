@@ -54,6 +54,7 @@ import {
   type EventCardAnswer,
   type NewEventCard,
   type EventReport,
+  type EventReportAudience,
   type LiveHeartbeat,
   EventSummary,
   StatementMerge,
@@ -372,9 +373,11 @@ class ApiClient extends BaseApiClient {
 
   async getEventReport(
     eventId: string,
+    audience: EventReportAudience,
   ): Promise<ApiResponse<{ report: EventReport }>> {
+    const query = new URLSearchParams({ audience });
     return this.request<{ report: EventReport }>(
-      `/event/${eventId}/report`,
+      `/event/${eventId}/report?${query}`,
     );
   }
 

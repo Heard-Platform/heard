@@ -1,4 +1,5 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { toast } from "sonner";
 import type {
   EventReport,
   EventReportAudience,
@@ -17,19 +18,25 @@ interface ReportPageContainerProps {
 export function ReportPageContainer({
   eventId,
 }: ReportPageContainerProps) {
-  const { report, error } = useEventReport(eventId);
   const [audience, setAudience] =
     useState<EventReportAudience>("attendees");
+  const { loadedReport, error } = useEventReport(eventId, audience);
   const handleAudienceChange = (
     selectedAudience: EventReportAudience,
   ) => {
     setAudience(selectedAudience);
   };
 
-  if (report) {
+  useEffect(() => {
+    if (!error || !loadedReport) return;
+    toast.error(error);
+    setAudience(loadedReport.audience);
+  }, [error, loadedReport]);
+
+  if (loadedReport) {
     return (
       <ReportPage
-        report={report}
+        report={loadedReport.report}
         audience={audience}
         onAudienceChange={handleAudienceChange}
       />
@@ -49,18 +56,34 @@ export function ReportPageContainer({
   );
 }
 
-function useEventReport(eventId: string) {
-  const [report, setReport] = useState<EventReport | null>(null);
+interface LoadedReport {
+  report: EventReport;
+  audience: EventReportAudience;
+}
+
+function useEventReport(
+  eventId: string,
+  audience: EventReportAudience,
+) {
+  const [loadedReport, setLoadedReport] =
+    useState<LoadedReport | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const hasTrackedOpenRef = useRef(false);
 
   useEffect(() => {
     let isCancelled = false;
+    setError(null);
+    const trackFirstOpen = () => {
+      if (hasTrackedOpenRef.current) return;
+      hasTrackedOpenRef.current = true;
+      api.trackEvent(REPORT_OPENED_EVENT);
+    };
     const loadReport = async () => {
-      const response = await api.getEventReport(eventId);
+      const response = await api.getEventReport(eventId, audience);
       if (isCancelled) return;
       if (response.success && response.data) {
-        setReport(response.data.report);
-        api.trackEvent(REPORT_OPENED_EVENT);
+        setLoadedReport({ report: response.data.report, audience });
+        trackFirstOpen();
       } else {
         setError(response.error || REPORT_LOAD_ERROR);
       }
@@ -69,7 +92,7 @@ function useEventReport(eventId: string) {
     return () => {
       isCancelled = true;
     };
-  }, [eventId]);
+  }, [eventId, audience]);
 
-  return { report, error };
+  return { loadedReport, error };
 }

@@ -2,7 +2,6 @@ import _ from "lodash";
 import moment from "moment-timezone";
 import type {
   EventReportAttendeeStatementAdded,
-  EventReportAudience,
   EventReportOpening,
   EventReportPost,
   EventReportPromptStart,
@@ -20,16 +19,27 @@ type SessionTimes = Pick<
   "sessionStartedAt" | "sessionEndedAt"
 >;
 
-export function isRoomOnly(audience: EventReportAudience): boolean {
-  return audience === "attendees";
-}
+export type TimedReportPost = EventReportPost & {
+  secondsOnPost: number;
+};
 
 export function getSessionMinutes(
   sessionTimes: SessionTimes,
-): number {
+): number | null {
+  if (sessionTimes.sessionEndedAt === null) return null;
   const sessionLengthMs =
     sessionTimes.sessionEndedAt - sessionTimes.sessionStartedAt;
   return Math.round(sessionLengthMs / ONE_MINUTE_MS);
+}
+
+function isTimedPost(post: EventReportPost): post is TimedReportPost {
+  return post.secondsOnPost !== null;
+}
+
+export function listTimedPosts(
+  posts: EventReportPost[],
+): TimedReportPost[] {
+  return posts.filter(isTimedPost);
 }
 
 export function formatSessionStart(
@@ -47,8 +57,8 @@ export function formatCount(count: number): string {
 
 export function findLongestPost(
   posts: EventReportPost[],
-): EventReportPost | undefined {
-  return _.maxBy(posts, "secondsOnPost");
+): TimedReportPost | undefined {
+  return _.maxBy(listTimedPosts(posts), "secondsOnPost");
 }
 
 export function findPostTopic(

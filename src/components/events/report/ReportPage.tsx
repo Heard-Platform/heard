@@ -2,7 +2,7 @@ import type {
   EventReport,
   EventReportAudience,
 } from "../../../types";
-import { isRoomOnly } from "../../../utils/event-report";
+import { listTimedPosts } from "../../../utils/event-report";
 import { BridgesSection } from "./BridgesSection";
 import { CampsSection } from "./CampsSection";
 import { CommonGroundSection } from "./CommonGroundSection";
@@ -27,26 +27,21 @@ export function ReportPage({
   onAudienceChange,
 }: ReportPageProps) {
   const { opening, posts, floor, campAnalysis, timeline } = report;
-  const isRoomOnlyBool = isRoomOnly(audience);
 
   return (
     <div className="normal-bg dark-text">
       <Navigation
         eventName={opening.eventName}
+        hasTimeline={timeline !== null}
         audience={audience}
         onAudienceChange={onAudienceChange}
       />
-      <OpeningSection
-        opening={opening}
-        isRoomOnly={isRoomOnlyBool}
+      <OpeningSection opening={opening} />
+      <TimeSection
+        posts={listTimedPosts(posts)}
+        peopleCount={opening.peopleCount}
       />
-      {isRoomOnlyBool && (
-        <TimeSection posts={posts} peopleCount={opening.peopleCount} />
-      )}
-      <PromptsSection
-        posts={posts}
-        isRoomOnly={isRoomOnlyBool}
-      />
+      <PromptsSection posts={posts} />
       <FloorSection
         floor={floor}
         posts={posts}
@@ -60,17 +55,14 @@ export function ReportPage({
         commonGroundStatement={campAnalysis.commonGroundStatement}
         posts={posts}
       />
-      {isRoomOnlyBool && (
+      {timeline && (
         <TimelineSection
           timeline={timeline}
           posts={posts}
           sessionStartedAt={opening.sessionStartedAt}
         />
       )}
-      <SummarySection
-        report={report}
-        isRoomOnly={isRoomOnlyBool}
-      />
+      <SummarySection report={report} />
       <Footer />
     </div>
   );

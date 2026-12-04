@@ -63,7 +63,7 @@ export const FEATURE_FLAGS: Record<Environment, FeatureFlagsConfig> = {
     SUPER_AGREE: true,
     NEW_EVENT_DISPLAY: true,
     EVENT_CARDS: true,
-    REPORT_AUDIENCE_SWITCH: false,
+    REPORT_AUDIENCE_SWITCH: true,
   },
   development: {
     ONLY_JOINED_COMMUNITIES: true,

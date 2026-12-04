@@ -12,12 +12,14 @@ import "./report.css";
 
 interface NavigationProps {
   eventName: string;
+  hasTimeline: boolean;
   audience: EventReportAudience;
   onAudienceChange: (audience: EventReportAudience) => void;
 }
 
 export function Navigation({
   eventName,
+  hasTimeline,
   audience,
   onAudienceChange,
 }: NavigationProps) {
@@ -35,7 +37,7 @@ export function Navigation({
           {eventName}
         </span>
         <div className="flex flex-wrap gap-1">
-          {listNavigationLinks(audience).map((navigationLink) => (
+          {listNavigationLinks(hasTimeline).map((navigationLink) => (
             <a
               key={navigationLink.sectionId}
               href={`#${navigationLink.sectionId}`}

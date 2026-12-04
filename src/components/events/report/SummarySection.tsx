@@ -16,14 +16,10 @@ import "./report.css";
 
 interface SummarySectionProps {
   report: EventReport;
-  isRoomOnly: boolean;
 }
 
-export function SummarySection({
-  report,
-  isRoomOnly,
-}: SummarySectionProps) {
-  const headerText = isRoomOnly
+export function SummarySection({ report }: SummarySectionProps) {
+  const headerText = report.timeline
     ? "The session on one page"
     : "The results on one page";
 
@@ -38,21 +34,14 @@ export function SummarySection({
           <h2 className="report-header">{headerText}</h2>
         </div>
         <SummaryStats report={report} />
-        <SummaryTakeaways
-          report={report}
-          isRoomOnly={isRoomOnly}
-        />
+        <SummaryTakeaways report={report} />
         <CallToAction />
       </div>
     </section>
   );
 }
 
-interface SummaryStatsProps {
-  report: EventReport;
-}
-
-function SummaryStats({ report }: SummaryStatsProps) {
+function SummaryStats({ report }: SummarySectionProps) {
   const { opening, campAnalysis } = report;
 
   return (
@@ -104,10 +93,7 @@ function SummaryStat({ value, valueIcon, label }: SummaryStatProps) {
   );
 }
 
-function SummaryTakeaways({
-  report,
-  isRoomOnly,
-}: SummarySectionProps) {
+function SummaryTakeaways({ report }: SummarySectionProps) {
   const mostAgreed = findMostAgreedStatement(report.posts);
   const mostSplit = findMostSplitStatement(report.posts);
   const [floorFavorite] = report.floor.topAttendeeStatements;
@@ -145,7 +131,7 @@ function SummaryTakeaways({
           {floorFavorite.text}
         </SummaryTakeaway>
       )}
-      {isRoomOnly && longestPost && (
+      {longestPost && (
         <SummaryTakeaway
           label="Longest discussion"
           labelClassName="secondary-text-strong"
