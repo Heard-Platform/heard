@@ -18,17 +18,11 @@ import "./report.css";
 
 interface PromptsSectionProps {
   posts: EventReportPost[];
-  isRoomOnly: boolean;
 }
 
-export function PromptsSection({
-  posts,
-  isRoomOnly,
-}: PromptsSectionProps) {
-  const [selectedRoomId, setSelectedRoomId] = useState(() =>
-    isRoomOnly
-      ? findLongestPost(posts)?.roomId
-      : _.first(posts)?.roomId,
+export function PromptsSection({ posts }: PromptsSectionProps) {
+  const [selectedRoomId, setSelectedRoomId] = useState(
+    () => findLongestPost(posts)?.roomId ?? _.first(posts)?.roomId,
   );
   const selectedPost = posts.find(
     (post) => post.roomId === selectedRoomId,
@@ -61,10 +55,7 @@ export function PromptsSection({
             />
           ))}
         </div>
-        <SelectedPromptPanel
-          post={selectedPost}
-          isRoomOnly={isRoomOnly}
-        />
+        <SelectedPromptPanel post={selectedPost} />
       </div>
     </section>
   );
@@ -96,22 +87,18 @@ function PromptPill({ post, isSelected, onSelect }: PromptPillProps) {
 
 interface SelectedPromptPanelProps {
   post: EventReportPost;
-  isRoomOnly: boolean;
 }
 
-function SelectedPromptPanel({
-  post,
-  isRoomOnly,
-}: SelectedPromptPanelProps) {
-  const timeOnScreen = formatElapsed(
-    post.secondsOnPost * ONE_SECOND_MS,
-  );
-  const timeOnScreenText = `${timeOnScreen} on screen`;
-  const postDetailsText = [
+function SelectedPromptPanel({ post }: SelectedPromptPanelProps) {
+  const timeOnScreenText =
+    post.secondsOnPost === null
+      ? null
+      : `${formatElapsed(post.secondsOnPost * ONE_SECOND_MS)} on screen`;
+  const postDetailsText = _.compact([
     `Prompt ${post.postNumber}`,
     `${post.voterCount} voted`,
-    ...(isRoomOnly ? [timeOnScreenText] : []),
-  ].join(" · ");
+    timeOnScreenText,
+  ]).join(" · ");
 
   return (
     <div className="report-panel-bg flex flex-col gap-5 rounded-3xl p-6 md:p-7">

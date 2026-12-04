@@ -4,7 +4,7 @@ import { AudienceSwitch } from "../components/events/report/AudienceSwitch";
 import { StoryContainer } from "./StoryContainer";
 
 const AUDIENCE_SWITCH_DESCRIPTION =
-  "The switch in the event report's top bar that picks whose votes the report shows: people in the room, people who voted from the feed, or everyone. Hidden behind a feature flag until the report can filter by audience.";
+  "The switch in the event report's top bar that picks whose votes the report shows: people in the room, people who voted from the feed, or everyone. Picking one reloads the report for that audience.";
 
 interface AudienceSwitchDemoProps {
   startingAudience: EventReportAudience;

@@ -308,7 +308,7 @@ export interface EventReportOpening {
   attendeeStatementCount: number;
   averagePostParticipationPercent: number;
   sessionStartedAt: number;
-  sessionEndedAt: number;
+  sessionEndedAt: number | null;
 }
 
 export interface EventReportStatement {
@@ -323,7 +323,7 @@ export interface EventReportPost {
   postNumber: number;
   topic: string;
   voterCount: number;
-  secondsOnPost: number;
+  secondsOnPost: number | null;
   mostAgreedStatement: EventReportStatement | null;
   mostSplitStatement: EventReportStatement | null;
   topAttendeeStatement: EventReportStatement | null;
@@ -418,7 +418,7 @@ export interface EventReport {
   posts: EventReportPost[];
   floor: EventReportFloor;
   campAnalysis: EventReportCampAnalysis;
-  timeline: EventReportTimeline;
+  timeline: EventReportTimeline | null;
 }
 
 export type ModeratorAction =

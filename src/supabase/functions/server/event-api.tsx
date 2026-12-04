@@ -58,7 +58,7 @@ import {
   eventStateOrDefault,
   isLiveScreen,
 } from "./live-event-utils.ts";
-import type { Event, CommunityMembership, EventOnboardingQuestionInput, EventReportAudience, LiveScreen } from "./types.tsx";
+import type { Event, CommunityMembership, EventOnboardingQuestionInput, EventReport, EventReportAudience, LiveScreen } from "./types.tsx";
 
 const app = new Hono();
 
@@ -440,7 +440,10 @@ app.get(
 
 app.get(
   "/make-server-f1a393b4/event/:eventId/report",
-  defineRoute(
+  defineRoute<
+    { audience?: EventReportAudience },
+    { report: EventReport }
+  >(
     {
       audience: {
         type: "string",
@@ -449,10 +452,7 @@ app.get(
         errorMessage: "audience must be attendees, feed or both",
       },
     },
-    async (
-      { audience }: { audience?: EventReportAudience },
-      c: Context,
-    ) => ({
+    async ({ audience }, c: Context) => ({
       report: await loadEventReport(
         parseEventId(c.req.param("eventId")),
         audience ?? "attendees",

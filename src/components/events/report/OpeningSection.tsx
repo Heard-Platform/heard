@@ -18,23 +18,19 @@ import "./report.css";
 
 interface OpeningSectionProps {
   opening: EventReportOpening;
-  isRoomOnly: boolean;
 }
 
-export function OpeningSection({
-  opening,
-  isRoomOnly,
-}: OpeningSectionProps) {
+export function OpeningSection({ opening }: OpeningSectionProps) {
   const peopleText =
     `${opening.peopleCount} ${pluralizePerson(opening.peopleCount)}.`;
   const sessionMinutes = getSessionMinutes(opening);
-  const minutesText = `${sessionMinutes} ${pluralizeMinute(sessionMinutes)}.`;
-  const headline = isRoomOnly
-    ? `${peopleText} ${minutesText}`
-    : peopleText;
-  const promptsRunLabel = isRoomOnly
-    ? `${pluralizePrompt(opening.postCount)}, run live`
-    : pluralizePrompt(opening.postCount);
+  const promptsLabel = pluralizePrompt(opening.postCount);
+  const headline =
+    sessionMinutes === null
+      ? peopleText
+      : `${peopleText} ${sessionMinutes} ${pluralizeMinute(sessionMinutes)}.`;
+  const promptsRunLabel =
+    sessionMinutes === null ? promptsLabel : `${promptsLabel}, run live`;
 
   return (
     <section

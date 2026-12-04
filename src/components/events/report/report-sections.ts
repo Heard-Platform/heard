@@ -1,6 +1,3 @@
-import type { EventReportAudience } from "../../../types";
-import { isRoomOnly } from "../../../utils/event-report";
-
 export const REPORT_SECTION_IDS = {
   opening: "opening",
   time: "time",
@@ -34,9 +31,9 @@ export const REPORT_NAVIGATION_LINKS: ReportNavigationLink[] = [
 ];
 
 export function listNavigationLinks(
-  audience: EventReportAudience,
+  hasTimeline: boolean,
 ): ReportNavigationLink[] {
-  if (isRoomOnly(audience)) return REPORT_NAVIGATION_LINKS;
+  if (hasTimeline) return REPORT_NAVIGATION_LINKS;
   return REPORT_NAVIGATION_LINKS.filter(
     (l) => l.sectionId !== REPORT_SECTION_IDS.timeline,
   );

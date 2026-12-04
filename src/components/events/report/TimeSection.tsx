@@ -1,9 +1,9 @@
 import type { ReactNode } from "react";
-import type { EventReportPost } from "../../../types";
 import { formatElapsed } from "../../../utils/event-support";
 import {
   findLongestPost,
   getAverageVoterCount,
+  type TimedReportPost,
 } from "../../../utils/event-report";
 import { pluralizePerson } from "../../../utils/text";
 import { ONE_SECOND_MS } from "../../../utils/time";
@@ -16,7 +16,7 @@ import { REPORT_SECTION_IDS } from "./report-sections";
 import "./report.css";
 
 interface TimeSectionProps {
-  posts: EventReportPost[];
+  posts: TimedReportPost[];
   peopleCount: number;
 }
 

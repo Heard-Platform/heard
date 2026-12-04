@@ -20,7 +20,7 @@ import {
   getAverageVoterCount,
   getOneInHowMany,
   getSessionMinutes,
-  isRoomOnly,
+  listTimedPosts,
 } from "./event-report";
 import { ONE_MINUTE_MS } from "./time";
 
@@ -41,6 +41,14 @@ describe("getSessionMinutes", () => {
       sessionEndedAt: FRIDAY_9_10_AM_EASTERN + 33.6 * ONE_MINUTE_MS,
     });
     expect(sessionMinutes).toBe(34);
+  });
+
+  it("has no minutes without a session end", () => {
+    const sessionMinutes = getSessionMinutes({
+      sessionStartedAt: FRIDAY_9_10_AM_EASTERN,
+      sessionEndedAt: null,
+    });
+    expect(sessionMinutes).toBeNull();
   });
 });
 
@@ -99,6 +107,11 @@ describe("findLongestPost", () => {
 
   it("finds nothing when there are no posts", () => {
     expect(findLongestPost([])).toBeUndefined();
+  });
+
+  it("finds nothing when no post has time on screen", () => {
+    const untimedPost = { ...reportPost(1, 0), secondsOnPost: null };
+    expect(findLongestPost([untimedPost])).toBeUndefined();
   });
 });
 
@@ -312,13 +325,13 @@ describe("buildTimelineColumns", () => {
   });
 });
 
-describe("isRoomOnly", () => {
-  it("is room only for people in the room", () => {
-    expect(isRoomOnly("attendees")).toBe(true);
-  });
-
-  it("is not room only for feed voters or everyone", () => {
-    expect(isRoomOnly("feed")).toBe(false);
-    expect(isRoomOnly("both")).toBe(false);
+describe("listTimedPosts", () => {
+  it("keeps only posts with time on screen", () => {
+    const untimedPost = { ...reportPost(2, 0), secondsOnPost: null };
+    const timedPosts = listTimedPosts([
+      reportPost(1, 130),
+      untimedPost,
+    ]);
+    expect(timedPosts.map((post) => post.postNumber)).toEqual([1]);
   });
 });

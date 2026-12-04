@@ -5,12 +5,13 @@ import { StoryContainer } from "./StoryContainer";
 import {
   NO_ATTENDEE_STATEMENTS_REPORT,
   NO_CAMPS_REPORT,
+  NO_SESSION_TIMING_REPORT,
   NO_SUBTITLE_REPORT,
   PRICING_SESSION_REPORT,
 } from "./event-report-fixtures";
 
 const EVENT_REPORT_DESCRIPTION =
-  "The shareable report after a live event, told as a story across all of its posts. A sticky bar at the top jumps between sections and copies the link. Opening: when the session started (in the viewer's time zone), people and minutes, the event's name and subtitle, four headline numbers, and the icon for ideas from the floor. 1, how the time went: the prompt the room talked about longest, minutes and voters per prompt. 2, prompt by prompt: a pill per prompt with its most agreed and most split statements and its top idea from the floor. 3, the floor: how the room's ideas did against the prepared ones, the favorite, the rest of the top five, and ideas that came too late to get votes. 4, the camps across all prompts with their defining statements. 5, what bridged them: every statement on a Venn of which camps agreed (click a dot), with bridge shortcuts. 6, the one statement every camp agreed on. 7, minute by minute: people voting every 20 seconds, with prompt starts and floor ideas marked. Summary: the headline numbers and takeaways, and the call to run Heard at your next event. The switch in the top bar picks whose votes to show: in the room, the feed, or everyone; the feed and everyone views hide everything about session time, which only describes the room.";
+  "The shareable report after a live event, told as a story across all of its posts. A sticky bar at the top jumps between sections and copies the link. Opening: when the session started (in the viewer's time zone), people and minutes, the event's name and subtitle, four headline numbers, and the icon for ideas from the floor. 1, how the time went: the prompt the room talked about longest, minutes and voters per prompt. 2, prompt by prompt: a pill per prompt with its most agreed and most split statements and its top idea from the floor. 3, the floor: how the room's ideas did against the prepared ones, the favorite, the rest of the top five, and ideas that came too late to get votes. 4, the camps across all prompts with their defining statements. 5, what bridged them: every statement on a Venn of which camps agreed (click a dot), with bridge shortcuts. 6, the one statement every camp agreed on. 7, minute by minute: people voting every 20 seconds, with prompt starts and floor ideas marked. Summary: the headline numbers and takeaways, and the call to run Heard at your next event. The switch in the top bar picks whose votes to show: in the room, the feed, or everyone; the feed and everyone reports carry no session timing, so everything about session time is hidden.";
 
 interface EventReportDemoProps {
   report: EventReport;
@@ -56,10 +57,10 @@ export function EventReportStory() {
           id: "feed-voters",
           label: "Feed voters",
           description:
-            "The switch set to the feed: the time section, minute by minute, session length, time on screen and longest discussion are hidden. Same data as the pricing session until the backend filters by audience.",
+            "The switch set to the feed. The report has no session timing, so the time section, minute by minute, session length, time on screen and longest discussion are hidden.",
           children: (
             <EventReportDemo
-              report={PRICING_SESSION_REPORT}
+              report={NO_SESSION_TIMING_REPORT}
               startingAudience="feed"
             />
           ),
@@ -68,10 +69,10 @@ export function EventReportStory() {
           id: "everyone",
           label: "Everyone",
           description:
-            "The switch set to everyone: session time is hidden, the same as the feed view. Same data as the pricing session until the backend filters by audience.",
+            "The switch set to everyone. Like the feed, the report has no session timing, so everything about session time is hidden.",
           children: (
             <EventReportDemo
-              report={PRICING_SESSION_REPORT}
+              report={NO_SESSION_TIMING_REPORT}
               startingAudience="both"
             />
           ),

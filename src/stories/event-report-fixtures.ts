@@ -421,3 +421,12 @@ export const NO_CAMPS_REPORT: EventReport = {
   ...PRICING_SESSION_REPORT,
   campAnalysis: NO_CAMPS_ANALYSIS,
 };
+export const NO_SESSION_TIMING_REPORT: EventReport = {
+  ...PRICING_SESSION_REPORT,
+  opening: { ...PRICING_SESSION_REPORT.opening, sessionEndedAt: null },
+  posts: PRICING_SESSION_REPORT.posts.map((post) => ({
+    ...post,
+    secondsOnPost: null,
+  })),
+  timeline: null,
+};
