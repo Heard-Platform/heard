@@ -6,11 +6,16 @@ import {
 } from "./model-utils.ts";
 import { OPT_OUT_ANSWER } from "./demographics-utils.ts";
 import { requireCanDriveEvent } from "./event-utils.ts";
+import {
+  type EventContent,
+  selectAudienceContent,
+} from "./event-content-utils.ts";
 import type {
   AudienceBreakdownOption,
   AudienceBreakdownQuestion,
   DemographicAnswer,
   DemographicQuestion,
+  EventReportAudience,
 } from "./types.tsx";
 
 export const FEWEST_PEOPLE_PER_GROUP = 5;
@@ -135,6 +140,44 @@ export const calcAudienceBreakdown = (
   );
 };
 
+export const listReportAudienceUserIds = (
+  audience: EventReportAudience,
+  roomUserIds: string[],
+  feedUserIds: string[],
+): string[] => {
+  switch (audience) {
+    case "attendees":
+      return roomUserIds;
+    case "feed":
+      return feedUserIds;
+    case "both":
+      return _.union(roomUserIds, feedUserIds);
+  }
+};
+
+const loadBreakdownForUserIds = async (
+  questions: DemographicQuestion[],
+  userIds: string[],
+): Promise<AudienceBreakdownQuestion[]> => {
+  if (questions.length === 0) return [];
+  const answers = await getDemographicAnswersForQuestionIds(
+    questions.map((question) => question.id),
+  );
+  return calcAudienceBreakdown(questions, answers, userIds);
+};
+
+export const listFeedVoterIds = (content: EventContent): string[] =>
+  _.uniq(
+    selectAudienceContent(content, "feed").votes.map(
+      (vote) => vote.userId,
+    ),
+  );
+
+const listPresenceUserIds = async (
+  eventId: number,
+): Promise<string[]> =>
+  (await getEventPresences(eventId)).map((presence) => presence.userId);
+
 export const loadAudienceBreakdown = async (
   eventId: number,
   userId: string | undefined,
@@ -142,17 +185,28 @@ export const loadAudienceBreakdown = async (
 ): Promise<AudienceBreakdownQuestion[]> => {
   const event = await getEventOrThrow(eventId);
   await requireCanDriveEvent(event, userId, displayKey);
-  const [questions, presences] = await Promise.all([
+  const [questions, presenceUserIds] = await Promise.all([
     getDemographicQuestionsForEvent(eventId),
-    getEventPresences(eventId),
+    listPresenceUserIds(eventId),
   ]);
-  if (questions.length === 0) return [];
-  const answers = await getDemographicAnswersForQuestionIds(
-    questions.map((question) => question.id),
-  );
-  return calcAudienceBreakdown(
+  return loadBreakdownForUserIds(questions, presenceUserIds);
+};
+
+export const loadReportDemographics = async (
+  eventId: number,
+  audience: EventReportAudience,
+  content: EventContent,
+): Promise<AudienceBreakdownQuestion[]> => {
+  const [questions, presenceUserIds] = await Promise.all([
+    getDemographicQuestionsForEvent(eventId),
+    listPresenceUserIds(eventId),
+  ]);
+  return loadBreakdownForUserIds(
     questions,
-    answers,
-    presences.map((presence) => presence.userId),
+    listReportAudienceUserIds(
+      audience,
+      presenceUserIds,
+      listFeedVoterIds(content),
+    ),
   );
 };

@@ -9,7 +9,7 @@ const SCREEN_CLASSES =
   "display-screen-bg @container relative aspect-video w-full overflow-hidden rounded-2xl";
 
 interface DemographicsModalProps {
-  questions: AudienceBreakdownQuestion[] | null;
+  questions: AudienceBreakdownQuestion[];
   isOpen: boolean;
   onClose: () => void;
 }

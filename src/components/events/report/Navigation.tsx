@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import type { EventReportAudience } from "../../../types";
 import {
   FeatureFlags,
@@ -5,6 +6,7 @@ import {
 } from "../../../utils/constants/feature-flags";
 import { HEARD_HOME_URL } from "../../../utils/constants/links";
 import { MonkeyAvatar } from "../../MonkeyAvatar";
+import { Button } from "../../ui/button";
 import { AudienceSwitch } from "./AudienceSwitch";
 import { listNavigationLinks } from "./report-sections";
 import { ShareButton } from "./ShareButton";
@@ -15,6 +17,7 @@ interface NavigationProps {
   hasTimeline: boolean;
   audience: EventReportAudience;
   onAudienceChange: (audience: EventReportAudience) => void;
+  onDemographicsOpen: () => void;
 }
 
 export function Navigation({
@@ -22,7 +25,9 @@ export function Navigation({
   hasTimeline,
   audience,
   onAudienceChange,
+  onDemographicsOpen,
 }: NavigationProps) {
+  const { t } = useTranslation(["eventReport"]);
   return (
     <nav className="normal-bg sticky top-0 z-10 border-b">
       <div className="mx-auto flex max-w-5xl flex-wrap items-center gap-x-5 gap-y-2 px-6 py-2.5">
@@ -47,6 +52,16 @@ export function Navigation({
             </a>
           ))}
         </div>
+        {isFeatureEnabled(FeatureFlags.REPORT_DEMOGRAPHICS) && (
+          <Button
+            type="button"
+            variant="outline"
+            onClick={onDemographicsOpen}
+            className="h-10 rounded-full px-5 font-semibold"
+          >
+            {t("demographicsLabel")}
+          </Button>
+        )}
         <ShareButton variant="default" className="h-10" />
       </div>
       {isFeatureEnabled(FeatureFlags.REPORT_AUDIENCE_SWITCH) && (

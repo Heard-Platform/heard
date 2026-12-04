@@ -6,6 +6,7 @@ import type {
   EventReportStatement,
 } from "../types";
 import { ONE_MINUTE_MS } from "../utils/time";
+import { FULL_ROOM_BREAKDOWN } from "./audience-breakdown-fixtures";
 import {
   NO_ATTENDEE_STATEMENTS_TIMELINE,
   NO_CAMPS_ANALYSIS,
@@ -385,6 +386,7 @@ export const PRICING_SESSION_REPORT: EventReport = {
   floor: PRICING_SESSION_FLOOR,
   campAnalysis: PRICING_SESSION_CAMP_ANALYSIS,
   timeline: PRICING_SESSION_TIMELINE,
+  demographics: FULL_ROOM_BREAKDOWN,
 };
 
 export const NO_SUBTITLE_REPORT: EventReport = {

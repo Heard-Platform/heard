@@ -2,12 +2,15 @@ import { assertEquals } from "https://deno.land/std@0.224.0/assert/mod.ts";
 import {
   calcAudienceBreakdown,
   calcAudienceQuestionBreakdown,
+  listFeedVoterIds,
+  listReportAudienceUserIds,
   toRoundedPercent,
 } from "./event-audience-breakdown-utils.ts";
 import { OPT_OUT_ANSWER } from "./demographics-utils.ts";
 import type {
   DemographicAnswer,
   DemographicQuestion,
+  EventVote,
 } from "./types.tsx";
 
 const ROLE_QUESTION: DemographicQuestion = {
@@ -181,4 +184,50 @@ Deno.test("counts only event attendees", () => {
     { label: "Student", percent: 100, isOptOut: false },
   ]);
   assertEquals(identityBreakdown.hasEnoughAnswers, false);
+});
+
+Deno.test("report audience people: room, feed, or both once each", () => {
+  const roomUserIds = ["room-only", "both-places"];
+  const feedUserIds = ["feed-only", "both-places"];
+
+  assertEquals(
+    listReportAudienceUserIds("attendees", roomUserIds, feedUserIds),
+    ["room-only", "both-places"],
+  );
+  assertEquals(
+    listReportAudienceUserIds("feed", roomUserIds, feedUserIds),
+    ["feed-only", "both-places"],
+  );
+  assertEquals(
+    listReportAudienceUserIds("both", roomUserIds, feedUserIds),
+    ["room-only", "both-places", "feed-only"],
+  );
+});
+
+const voteFrom = (
+  userId: string,
+  statementId: string,
+  source: EventVote["source"],
+): EventVote => ({
+  id: `${statementId}-${userId}`,
+  statementId,
+  userId,
+  voteType: "agree",
+  source,
+  timestamp: 0,
+  roomId: "room",
+});
+
+Deno.test("feed voters: each person who voted from the feed, once", () => {
+  const votes = [
+    voteFrom("feed-voter", "first", "feed"),
+    voteFrom("feed-voter", "second", "feed"),
+    voteFrom("unsourced-voter", "first", undefined),
+    voteFrom("room-voter", "first", "event"),
+  ];
+
+  assertEquals(
+    listFeedVoterIds({ statements: [], votes, merges: [] }),
+    ["feed-voter", "unsourced-voter"],
+  );
 });
