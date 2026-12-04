@@ -17,13 +17,16 @@ import {
   getLiveEventState,
 } from "./kv-utils.tsx";
 import {
-  loadEventStatementsAndVotes,
+  type EventContent,
+  isEventStatement,
+  isFeedVote,
+  loadEventContent,
+  selectAudienceContent,
 } from "./event-content-utils.ts";
 import { loadEventRoomsInOrder } from "./event-utils.ts";
 import { RouteError } from "./route-error.ts";
 import { percentOf } from "./utils.tsx";
 import {
-  filterSessionVotes,
   listPostsSoFar,
 } from "./support-view-utils.ts";
 import { toSimpleVote } from "./vote-type-utils.ts";
@@ -33,6 +36,7 @@ import type {
   Event,
   EventReport,
   EventReportAttendeeStatement,
+  EventReportAudience,
   EventReportFloor,
   EventReportOpening,
   EventReportPost,
@@ -66,8 +70,8 @@ export interface EventReportInputs {
   community: Pick<Community, "adminId" | "modIds"> | null;
   state: EventReportState;
   rooms: Pick<DebateRoom, "id" | "topic">[];
-  statements: Statement[];
-  votes: EventVote[];
+  content: EventContent;
+  audience: EventReportAudience;
   now: number;
 }
 
@@ -80,10 +84,26 @@ export interface StatementTally {
   voteCount: number;
 }
 
-type SessionTimes = Pick<
-  EventReportOpening,
-  "sessionStartedAt" | "sessionEndedAt"
->;
+interface SessionTimes {
+  sessionStartedAt: number;
+  sessionEndedAt: number;
+}
+
+export const isEventReportAudience = (
+  audience: string,
+): audience is EventReportAudience =>
+  ["attendees", "feed", "both"].includes(audience);
+
+const isRoomOnlyAudience = (audience: EventReportAudience): boolean =>
+  audience === "attendees";
+
+export const dropRoomVotesBeforeSession = (
+  votes: EventVote[],
+  sessionStartedAt: number,
+): EventVote[] =>
+  votes.filter(
+    (vote) => isFeedVote(vote) || vote.timestamp >= sessionStartedAt,
+  );
 
 export const requireSessionStarted = (
   state: Pick<LiveEventState, "startedAt">,
@@ -158,9 +178,10 @@ const tallyStatement = (
 };
 
 export const isAttendeeStatement = (
-  statement: Pick<Statement, "author" | "timestamp">,
+  statement: Pick<Statement, "author" | "timestamp" | "source">,
   inputs: Pick<EventReportInputs, "event" | "community" | "state">,
 ): boolean => {
+  if (!isEventStatement(statement)) return false;
   const { startedAt } = inputs.state;
   if (startedAt === null || statement.timestamp < startedAt) {
     return false;
@@ -173,11 +194,12 @@ export const isAttendeeStatement = (
 };
 
 const tallyStatements = (
+  statements: Statement[],
   inputs: EventReportInputs,
   sessionVotes: EventVote[],
 ): StatementTally[] => {
   const votesByStatementId = _.groupBy(sessionVotes, "statementId");
-  return inputs.statements.map((statement) =>
+  return statements.map((statement) =>
     tallyStatement(
       statement,
       votesByStatementId[statement.id] ?? [],
@@ -257,12 +279,11 @@ const listReportPosts = (
   inputs: EventReportInputs,
   sessionVotes: EventVote[],
   tallies: StatementTally[],
-  sessionEndedAt: number,
+  sessionTimes: SessionTimes | null,
 ): EventReportPost[] => {
-  const stateEndingAtSessionEnd = {
-    ...inputs.state,
-    endedAt: sessionEndedAt,
-  };
+  const stateEndingAtSessionEnd = sessionTimes
+    ? { ...inputs.state, endedAt: sessionTimes.sessionEndedAt }
+    : inputs.state;
   const postsShown = listPostsSoFar(
     stateEndingAtSessionEnd,
     inputs.rooms,
@@ -277,6 +298,7 @@ const listReportPosts = (
     const postTallies = talliesByRoomId[post.roomId] ?? [];
     return {
       ...post,
+      secondsOnPost: sessionTimes ? post.secondsOnPost : null,
       mostAgreedStatement: toReportStatementOrNull(
         findMostAgreedTally(postTallies),
       ),
@@ -309,7 +331,8 @@ const buildFloor = (
     (tally) => tally.isAttendeeStatement,
   );
   const rankablePreparedTallies = rankableTallies.filter(
-    (tally) => !tally.isAttendeeStatement,
+    (tally) =>
+      !tally.isAttendeeStatement && isEventStatement(tally.statement),
   );
   const lowVoteAttendeeTallies = _.orderBy(
     attendeeTallies.filter((tally) => !hasEnoughVotesToRank(tally)),
@@ -363,7 +386,8 @@ const buildOpening = (
   sessionVotes: EventVote[],
   posts: EventReportPost[],
   tallies: StatementTally[],
-  sessionTimes: SessionTimes,
+  sessionStartedAt: number,
+  sessionTimes: SessionTimes | null,
 ): EventReportOpening => {
   const peopleCount = _.uniqBy(sessionVotes, "userId").length;
   return {
@@ -377,7 +401,8 @@ const buildOpening = (
     ).length,
     averagePostParticipationPercent:
       averagePostParticipationPercent(posts),
-    ...sessionTimes,
+    sessionStartedAt,
+    sessionEndedAt: sessionTimes?.sessionEndedAt ?? null,
   };
 };
 
@@ -463,22 +488,30 @@ export const buildEventReport = (
   inputs: EventReportInputs,
 ): BuiltEventReport => {
   const sessionStartedAt = requireSessionStarted(inputs.state);
-  const sessionVotes = filterSessionVotes(
-    inputs.votes,
+  const { statements, votes } = selectAudienceContent(
+    inputs.content,
+    inputs.audience,
+  );
+  const sessionVotes = dropRoomVotesBeforeSession(
+    votes,
     sessionStartedAt,
   );
-  const sessionEndedAt = findSessionEnd(
-    inputs.state,
-    sessionVotes,
-    inputs.now,
-  );
-  const sessionTimes = { sessionStartedAt, sessionEndedAt };
-  const tallies = tallyStatements(inputs, sessionVotes);
+  const tallies = tallyStatements(statements, inputs, sessionVotes);
+  const sessionTimes = isRoomOnlyAudience(inputs.audience)
+    ? {
+      sessionStartedAt,
+      sessionEndedAt: findSessionEnd(
+        inputs.state,
+        sessionVotes,
+        inputs.now,
+      ),
+    }
+    : null;
   const posts = listReportPosts(
     inputs,
     sessionVotes,
     tallies,
-    sessionEndedAt,
+    sessionTimes,
   );
   const { campAnalysis, campNamingRequest } = buildCampAnalysis({
     tallies,
@@ -491,23 +524,22 @@ export const buildEventReport = (
       sessionVotes,
       posts,
       tallies,
+      sessionStartedAt,
       sessionTimes,
     ),
     posts,
     floor: buildFloor(tallies),
     campAnalysis,
-    timeline: buildTimeline(
-      inputs.state,
-      sessionVotes,
-      tallies,
-      sessionTimes,
-    ),
+    timeline: sessionTimes
+      ? buildTimeline(inputs.state, sessionVotes, tallies, sessionTimes)
+      : null,
   };
   return { report, campNamingRequest };
 };
 
 export const loadEventReport = async (
   eventId: number,
+  audience: EventReportAudience,
   now: number,
 ): Promise<EventReport> => {
   const event = await getEventOrThrow(eventId);
@@ -515,23 +547,23 @@ export const loadEventReport = async (
     await getLiveEventState(eventId),
     now,
   );
-  const [community, rooms, { statements, votes }] =
-    await Promise.all([
-      getCommunity(event.communityName),
-      loadEventRoomsInOrder(state.roomOrder),
-      loadEventStatementsAndVotes(state.roomOrder),
-    ]);
+  const [community, rooms, content] = await Promise.all([
+    getCommunity(event.communityName),
+    loadEventRoomsInOrder(state.roomOrder),
+    loadEventContent(state.roomOrder),
+  ]);
   const { report, campNamingRequest } = buildEventReport({
     event,
     community,
     state,
     rooms,
-    statements,
-    votes,
+    content,
+    audience,
     now,
   });
   const campNames = await loadEventReportCampNames(
     event.id,
+    audience,
     event.name,
     campNamingRequest,
     now,

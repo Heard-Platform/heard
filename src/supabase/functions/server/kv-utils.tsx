@@ -23,6 +23,7 @@ import {
   AskTheDataRecord,
   LiveEventState,
   EventPresence,
+  EventReportAudience,
   EventReportCampNames,
   type Event,
 } from "./types.tsx";
@@ -455,20 +456,29 @@ export const saveEventDisplayKey = async (eventId: number, displayKey: string) =
   await kv.set(eventDisplayKeyKeyFn(eventId), JSON.stringify(displayKey));
 };
 
-const eventReportCampNamesKeyFn = (eventId: number) =>
-  `event_report_camps:${eventId}`;
+const eventReportCampNamesKeyFn = (
+  eventId: number,
+  audience: EventReportAudience,
+) =>
+  audience === "attendees"
+    ? `event_report_camps:${eventId}`
+    : `event_report_camps:${eventId}:${audience}`;
 
-export const getEventReportCampNames = async (eventId: number) =>
+export const getEventReportCampNames = async (
+  eventId: number,
+  audience: EventReportAudience,
+) =>
   getParsedKvData<EventReportCampNames>(
-    eventReportCampNamesKeyFn(eventId),
+    eventReportCampNamesKeyFn(eventId, audience),
   );
 
 export const saveEventReportCampNames = async (
   eventId: number,
+  audience: EventReportAudience,
   campNames: EventReportCampNames,
 ) => {
   await kv.set(
-    eventReportCampNamesKeyFn(eventId),
+    eventReportCampNamesKeyFn(eventId, audience),
     JSON.stringify(campNames),
   );
 };

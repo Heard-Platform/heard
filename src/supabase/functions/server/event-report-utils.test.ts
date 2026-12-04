@@ -1,12 +1,15 @@
 import {
   assertEquals,
+  assertExists,
   assertThrows,
 } from "https://deno.land/std@0.224.0/assert/mod.ts";
 import {
   buildEventReport,
   type EventReportInputs,
+  dropRoomVotesBeforeSession,
   findSessionEnd,
   isAttendeeStatement,
+  isEventReportAudience,
 } from "./event-report-utils.ts";
 import { EMPTY_CAMP_ANALYSIS } from "./event-report-camp-utils.ts";
 import { percentOf } from "./utils.tsx";
@@ -55,6 +58,7 @@ const vote = (
   roomId,
   userId,
   voteType,
+  source: "event",
   timestamp,
 });
 
@@ -141,9 +145,19 @@ const VOTES: EventVote[] = [
   vote("a3", "a", "u7", "agree", at(60)),
 ];
 
-const inputs = (
-  overrides: Partial<EventReportInputs> = {},
-): EventReportInputs => ({
+interface InputOverrides
+  extends Partial<Omit<EventReportInputs, "content">> {
+  statements?: Statement[];
+  votes?: EventVote[];
+}
+
+const inputs = ({
+  statements = STATEMENTS,
+  votes = VOTES,
+  ...overrides
+}: InputOverrides = {}): EventReportInputs => ({
+  content: { statements, votes, merges: [] },
+  audience: "attendees",
   event: {
     name: "How has AI changed your pricing?",
     subtitle: "",
@@ -165,8 +179,6 @@ const inputs = (
     { id: "b", topic: "Post B" },
     { id: "c", topic: "Post C" },
   ],
-  statements: STATEMENTS,
-  votes: VOTES,
   now: at(90),
   ...overrides,
 });
@@ -403,6 +415,7 @@ Deno.test("buildEventReport finds no camps with five people", () => {
 Deno.test("buildEventReport bins the timeline by 20 seconds", () => {
   const { timeline } = buildReport(inputs());
 
+  assertExists(timeline);
   assertEquals(timeline.binSeconds, 20);
   assertEquals(timeline.bins.length, 45);
   assertEquals(timeline.bins[0], {
@@ -445,6 +458,204 @@ Deno.test(
     assertEquals(report.opening.sessionEndedAt, at(11, 40));
     assertEquals(report.opening.voteCount, 37);
     assertEquals(report.posts[2].secondsOnPost, 100);
+    assertExists(report.timeline);
     assertEquals(report.timeline.bins.length, 35);
   },
 );
+
+const feedVote = (
+  statementId: string,
+  roomId: string,
+  userId: string,
+  timestamp: number,
+): EventVote => ({
+  ...vote(statementId, roomId, userId, "agree", timestamp),
+  source: "feed",
+});
+
+Deno.test(
+  "isEventReportAudience accepts the three audiences only",
+  () => {
+    assertEquals(isEventReportAudience("attendees"), true);
+    assertEquals(isEventReportAudience("feed"), true);
+    assertEquals(isEventReportAudience("both"), true);
+    assertEquals(isEventReportAudience("everyone"), false);
+  },
+);
+
+Deno.test(
+  "dropRoomVotesBeforeSession keeps feed votes from before the session",
+  () => {
+    const earlyFeedVote = feedVote("a1", "a", "f1", BEFORE_SESSION);
+    const earlyRoomVote = vote(
+      "a1",
+      "a",
+      "u1",
+      "agree",
+      BEFORE_SESSION,
+    );
+    const lateRoomVote = vote("a1", "a", "u2", "agree", at(1));
+
+    assertEquals(
+      dropRoomVotesBeforeSession(
+        [earlyFeedVote, earlyRoomVote, lateRoomVote],
+        STARTED_AT,
+      ),
+      [earlyFeedVote, lateRoomVote],
+    );
+  },
+);
+
+Deno.test(
+  "isAttendeeStatement leaves out statements added from the feed",
+  () => {
+    const feedStatement = {
+      ...statement("a9", "a", "f1", at(3)),
+      source: "feed" as const,
+    };
+
+    assertEquals(isAttendeeStatement(feedStatement, inputs()), false);
+  },
+);
+
+Deno.test(
+  "buildEventReport counts feed votes for everyone and leaves out timing",
+  () => {
+    const feedVotes = [
+      feedVote("a1", "a", "f1", BEFORE_SESSION),
+      feedVote("b1", "b", "f2", at(80)),
+    ];
+    const roomReport = buildReport(inputs());
+    const everyoneReport = buildReport(
+      inputs({ votes: [...VOTES, ...feedVotes], audience: "both" }),
+    );
+
+    assertEquals(
+      everyoneReport.opening.voteCount,
+      roomReport.opening.voteCount + 2,
+    );
+    assertEquals(
+      everyoneReport.opening.peopleCount,
+      roomReport.opening.peopleCount + 2,
+    );
+    assertEquals(
+      everyoneReport.posts[1].voterCount,
+      roomReport.posts[1].voterCount + 1,
+    );
+    assertEquals(everyoneReport.opening.sessionStartedAt, STARTED_AT);
+    assertEquals(everyoneReport.opening.sessionEndedAt, null);
+    assertEquals(everyoneReport.timeline, null);
+    assertEquals(
+      everyoneReport.posts.map((post) => post.secondsOnPost),
+      [null, null, null],
+    );
+  },
+);
+
+Deno.test(
+  "buildEventReport counts only feed votes for the feed",
+  () => {
+    const feedVotes = [
+      feedVote("a1", "a", "f1", BEFORE_SESSION),
+      feedVote("a2", "a", "f1", at(80)),
+    ];
+    const feedReport = buildReport(
+      inputs({ votes: [...VOTES, ...feedVotes], audience: "feed" }),
+    );
+
+    assertEquals(feedReport.opening.voteCount, 2);
+    assertEquals(feedReport.opening.peopleCount, 1);
+    assertEquals(
+      feedReport.posts.map((post) => post.voterCount),
+      [1, 0, 0],
+    );
+  },
+);
+
+const FIRST_CAMP = ["g1", "g2", "g3", "g4"];
+const SECOND_CAMP = ["h1", "h2", "h3", "h4"];
+
+const CAMP_STATEMENTS = [
+  statement("first-camp-a", "a", MODERATOR_ID, BEFORE_SESSION),
+  statement("first-camp-b", "a", MODERATOR_ID, BEFORE_SESSION),
+  statement("second-camp", "b", MODERATOR_ID, BEFORE_SESSION),
+];
+
+const splitVotes = (
+  statementId: string,
+  roomId: string,
+  agreeingUserIds: string[],
+  disagreeingUserIds: string[],
+): EventVote[] => [
+  ...agreeingUserIds.map((userId) =>
+    vote(statementId, roomId, userId, "agree", at(1))
+  ),
+  ...disagreeingUserIds.map((userId) =>
+    vote(statementId, roomId, userId, "disagree", at(1))
+  ),
+];
+
+const CAMP_VOTES = [
+  ...splitVotes("first-camp-a", "a", FIRST_CAMP, SECOND_CAMP),
+  ...splitVotes("first-camp-b", "a", FIRST_CAMP, SECOND_CAMP),
+  ...splitVotes("second-camp", "b", SECOND_CAMP, FIRST_CAMP),
+];
+
+const asFeedVotes = (votes: EventVote[]): EventVote[] =>
+  votes.map((roomVote) => ({ ...roomVote, source: "feed" }));
+
+Deno.test(
+  "buildEventReport builds camps from the selected audience",
+  () => {
+    const roomBuild = buildEventReport(
+      inputs({ statements: CAMP_STATEMENTS, votes: CAMP_VOTES }),
+    );
+    const feedWithoutFeedVotesBuild = buildEventReport(
+      inputs({
+        statements: CAMP_STATEMENTS,
+        votes: CAMP_VOTES,
+        audience: "feed",
+      }),
+    );
+    const feedBuild = buildEventReport(
+      inputs({
+        statements: CAMP_STATEMENTS,
+        votes: asFeedVotes(CAMP_VOTES),
+        audience: "feed",
+      }),
+    );
+
+    assertEquals(roomBuild.report.campAnalysis.camps.length, 2);
+    assertEquals(feedBuild.report.campAnalysis.camps.length, 2);
+    assertEquals(
+      feedWithoutFeedVotesBuild.report.campAnalysis.camps.length,
+      0,
+    );
+    assertExists(roomBuild.campNamingRequest);
+    assertExists(feedBuild.campNamingRequest);
+    assertEquals(
+      feedBuild.campNamingRequest.membershipSignature,
+      roomBuild.campNamingRequest.membershipSignature,
+    );
+  },
+);
+
+Deno.test("buildEventReport ignores feed data in the room view", () => {
+  const feedStatement = {
+    ...statement("a9", "a", "f1", at(3)),
+    source: "feed" as const,
+  };
+  const feedVotes = [
+    feedVote("a1", "a", "f1", BEFORE_SESSION),
+    feedVote("a9", "a", "f2", at(4)),
+    feedVote("b1", "b", "f2", at(80)),
+  ];
+  const roomReportWithFeedData = buildReport(
+    inputs({
+      statements: [...STATEMENTS, feedStatement],
+      votes: [...VOTES, ...feedVotes],
+    }),
+  );
+
+  assertEquals(roomReportWithFeedData, buildReport(inputs()));
+});

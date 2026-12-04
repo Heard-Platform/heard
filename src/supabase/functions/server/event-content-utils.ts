@@ -7,6 +7,7 @@ import { getMergesForRoom, getVotesOfUserOnStatements, getVotesForStatement } fr
 import { applyStatementMerges } from "./room-utils.ts";
 import { calculateVoteStats } from "./vote-stats-utils.ts";
 import type {
+  EventReportAudience,
   EventVote,
   Statement,
   StatementMerge,
@@ -16,9 +17,36 @@ import type {
 export const isEventVote = (vote: Pick<Vote, "source">): boolean =>
   vote.source === "event";
 
+export const isFeedVote = (vote: Pick<Vote, "source">): boolean =>
+  !isEventVote(vote);
+
 export const isEventStatement = (
   statement: Pick<Statement, "source">,
 ): boolean => statement.source !== "feed";
+
+export const isFeedStatement = (
+  statement: Pick<Statement, "source">,
+): boolean => statement.source === "feed";
+
+const isAnyContent = (): boolean => true;
+
+const VOTE_FILTER_BY_AUDIENCE: Record<
+  EventReportAudience,
+  (vote: Pick<Vote, "source">) => boolean
+> = {
+  attendees: isEventVote,
+  feed: isFeedVote,
+  both: isAnyContent,
+};
+
+const ADDED_STATEMENT_FILTER_BY_AUDIENCE: Record<
+  EventReportAudience,
+  (statement: Pick<Statement, "source">) => boolean
+> = {
+  attendees: isEventStatement,
+  feed: isFeedStatement,
+  both: isAnyContent,
+};
 
 const reduceToViewerVotes = (
   voters: Statement["voters"],
@@ -118,14 +146,15 @@ export const moveVotesToMergeTargets = (
   );
 };
 
-const loadEventVotesForStatements = async (
+const loadVotesForStatements = async (
   statements: Statement[],
 ): Promise<EventVote[]> =>
   (await Promise.all(
     statements.map(async (statement) =>
-      (await getVotesForStatement(statement.id))
-        .filter(isEventVote)
-        .map((vote) => ({ ...vote, roomId: statement.roomId })),
+      (await getVotesForStatement(statement.id)).map((vote) => ({
+        ...vote,
+        roomId: statement.roomId,
+      })),
     ),
   )).flat();
 
@@ -134,16 +163,20 @@ interface EventStatementsAndVotes {
   votes: EventVote[];
 }
 
+export interface EventContent {
+  statements: Statement[];
+  votes: EventVote[];
+  merges: StatementMerge[];
+}
+
 interface LoadEventStatementsOptions {
   includesHiddenStatements?: boolean;
 }
 
-export const loadEventStatementsAndVotes = async (
+const loadRoomStatementsAndMerges = async (
   roomIds: string[],
-  {
-    includesHiddenStatements = false,
-  }: LoadEventStatementsOptions = {},
-): Promise<EventStatementsAndVotes> => {
+  includesHiddenStatements: boolean,
+) => {
   const loadRoomStatements = includesHiddenStatements
     ? getStatementsForRoomIncludingHidden
     : getStatementsForRoom;
@@ -151,17 +184,80 @@ export const loadEventStatementsAndVotes = async (
     Promise.all(roomIds.map(loadRoomStatements)),
     Promise.all(roomIds.map(getMergesForRoom)),
   ]);
-  const statements = roomStatements.flat().filter(isEventStatement);
-  const merges = roomMerges.flat();
-  const votes = moveVotesToMergeTargets(
-    await loadEventVotesForStatements(statements),
+  return {
+    statements: roomStatements.flat(),
+    merges: roomMerges.flat(),
+  };
+};
+
+const countVotesAndApplyMerges = (
+  statements: Statement[],
+  votes: EventVote[],
+  merges: StatementMerge[],
+): EventStatementsAndVotes => ({
+  statements: applyStatementMerges(
+    updateVoteCounts(statements, votes),
     merges,
+  ),
+  votes,
+});
+
+export const loadEventStatementsAndVotes = async (
+  roomIds: string[],
+  {
+    includesHiddenStatements = false,
+  }: LoadEventStatementsOptions = {},
+): Promise<EventStatementsAndVotes> => {
+  const { statements: allStatements, merges } =
+    await loadRoomStatementsAndMerges(roomIds, includesHiddenStatements);
+  const statements = allStatements.filter(isEventStatement);
+  const eventVotes = (await loadVotesForStatements(statements)).filter(
+    isEventVote,
+  );
+  const votes = moveVotesToMergeTargets(eventVotes, merges);
+  return countVotesAndApplyMerges(statements, votes, merges);
+};
+
+export const loadEventContent = async (
+  roomIds: string[],
+): Promise<EventContent> => {
+  const { statements, merges } = await loadRoomStatementsAndMerges(
+    roomIds,
+    false,
   );
   return {
-    statements: applyStatementMerges(
-      updateVoteCounts(statements, votes),
-      merges,
-    ),
-    votes,
+    statements,
+    votes: await loadVotesForStatements(statements),
+    merges,
+  };
+};
+
+export const selectAudienceContent = (
+  content: EventContent,
+  audience: EventReportAudience,
+): EventStatementsAndVotes => {
+  const mergedStatements = applyStatementMerges(
+    content.statements,
+    content.merges,
+  );
+  const mergedVotes = moveVotesToMergeTargets(
+    content.votes,
+    content.merges,
+  );
+  const audienceVotes = mergedVotes.filter(
+    VOTE_FILTER_BY_AUDIENCE[audience],
+  );
+  const votedStatementIds = new Set(
+    audienceVotes.map((vote) => vote.statementId),
+  );
+  const isAddedByAudience = ADDED_STATEMENT_FILTER_BY_AUDIENCE[audience];
+  const audienceStatements = mergedStatements.filter(
+    (statement) =>
+      isAddedByAudience(statement) ||
+      votedStatementIds.has(statement.id),
+  );
+  return {
+    statements: updateVoteCounts(audienceStatements, audienceVotes),
+    votes: audienceVotes,
   };
 };

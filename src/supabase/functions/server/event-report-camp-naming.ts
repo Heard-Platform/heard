@@ -9,6 +9,7 @@ import {
   parseClusterNamingResponse,
 } from "./cluster-naming-utils.ts";
 import type { CampNamingRequest } from "./event-report-camp-utils.ts";
+import type { EventReportAudience } from "./types.tsx";
 import {
   getEventReportCampNames,
   saveEventReportCampNames,
@@ -38,6 +39,7 @@ const requestCampNames = (
 
 const nameCampsAndSave = async (
   eventId: number,
+  audience: EventReportAudience,
   eventName: string,
   campNamingRequest: CampNamingRequest,
   now: number,
@@ -49,7 +51,7 @@ const nameCampsAndSave = async (
     );
     return;
   }
-  await saveEventReportCampNames(eventId, {
+  await saveEventReportCampNames(eventId, audience, {
     membershipSignature: campNamingRequest.membershipSignature,
     names,
     namedAt: now,
@@ -58,19 +60,29 @@ const nameCampsAndSave = async (
 
 export const loadEventReportCampNames = async (
   eventId: number,
+  audience: EventReportAudience,
   eventName: string,
   campNamingRequest: CampNamingRequest | null,
   now: number,
 ): Promise<string[] | null> => {
   if (!campNamingRequest) return null;
-  const savedCampNames = await getEventReportCampNames(eventId);
+  const savedCampNames = await getEventReportCampNames(
+    eventId,
+    audience,
+  );
   const isSameMembership =
     savedCampNames?.membershipSignature ===
       campNamingRequest.membershipSignature;
   if (savedCampNames && isSameMembership) return savedCampNames.names;
   if (await isClusterNamingEnabled()) {
     runInBackground(
-      nameCampsAndSave(eventId, eventName, campNamingRequest, now),
+      nameCampsAndSave(
+        eventId,
+        audience,
+        eventName,
+        campNamingRequest,
+        now,
+      ),
       `Naming camps for event ${eventId}`,
     );
   }
