@@ -10,6 +10,8 @@ import enStatementCard from "./locales/en/statementCard.json";
 import esStatementCard from "./locales/es/statementCard.json";
 import enDisplay from "./locales/en/display.json";
 import esDisplay from "./locales/es/display.json";
+import enEventReport from "./locales/en/eventReport.json";
+import esEventReport from "./locales/es/eventReport.json";
 
 export const defaultNS = "common";
 
@@ -21,6 +23,7 @@ export const resources = {
     pickerCard: enPickerCard,
     statementCard: enStatementCard,
     display: enDisplay,
+    eventReport: enEventReport,
   },
   es: {
     postControls: esPostControls,
@@ -29,5 +32,6 @@ export const resources = {
     pickerCard: esPickerCard,
     statementCard: esStatementCard,
     display: esDisplay,
+    eventReport: esEventReport,
   },
 } as const;

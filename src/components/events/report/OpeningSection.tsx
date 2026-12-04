@@ -18,14 +18,23 @@ import "./report.css";
 
 interface OpeningSectionProps {
   opening: EventReportOpening;
+  isRoomOnly: boolean;
 }
 
-export function OpeningSection({ opening }: OpeningSectionProps) {
+export function OpeningSection({
+  opening,
+  isRoomOnly,
+}: OpeningSectionProps) {
+  const peopleText =
+    `${opening.peopleCount} ${pluralizePerson(opening.peopleCount)}.`;
   const sessionMinutes = getSessionMinutes(opening);
-  const peopleAndMinutes = [
-    `${opening.peopleCount} ${pluralizePerson(opening.peopleCount)}.`,
-    `${sessionMinutes} ${pluralizeMinute(sessionMinutes)}.`,
-  ].join(" ");
+  const minutesText = `${sessionMinutes} ${pluralizeMinute(sessionMinutes)}.`;
+  const headline = isRoomOnly
+    ? `${peopleText} ${minutesText}`
+    : peopleText;
+  const promptsRunLabel = isRoomOnly
+    ? `${pluralizePrompt(opening.postCount)}, run live`
+    : pluralizePrompt(opening.postCount);
 
   return (
     <section
@@ -36,7 +45,7 @@ export function OpeningSection({ opening }: OpeningSectionProps) {
         <p className="report-label text-sm report-subtext">
           {formatSessionStart(opening.sessionStartedAt)}
         </p>
-        <h1 className="report-title max-w-4xl">{peopleAndMinutes}</h1>
+        <h1 className="report-title max-w-4xl">{headline}</h1>
         <p className="report-event-name max-w-3xl report-highlight-text">
           {opening.eventName}
         </p>
@@ -51,9 +60,7 @@ export function OpeningSection({ opening }: OpeningSectionProps) {
           >
             {formatCount(opening.voteCount)}
           </OpeningStat>
-          <OpeningStat
-            label={`${pluralizePrompt(opening.postCount)}, run live`}
-          >
+          <OpeningStat label={promptsRunLabel}>
             {opening.postCount}
           </OpeningStat>
           <OpeningStat

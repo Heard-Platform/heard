@@ -20,6 +20,7 @@ export enum FeatureFlags {
   SUPER_AGREE = "SUPER_AGREE",
   NEW_EVENT_DISPLAY = "NEW_EVENT_DISPLAY",
   EVENT_CARDS = "EVENT_CARDS",
+  REPORT_AUDIENCE_SWITCH = "REPORT_AUDIENCE_SWITCH",
 }
 
 export interface FeatureFlagsConfig {
@@ -40,6 +41,7 @@ export interface FeatureFlagsConfig {
   [FeatureFlags.SUPER_AGREE]: boolean;
   [FeatureFlags.NEW_EVENT_DISPLAY]: boolean;
   [FeatureFlags.EVENT_CARDS]: boolean;
+  [FeatureFlags.REPORT_AUDIENCE_SWITCH]: boolean;
 }
 
 export const FEATURE_FLAGS: Record<Environment, FeatureFlagsConfig> = {
@@ -61,6 +63,7 @@ export const FEATURE_FLAGS: Record<Environment, FeatureFlagsConfig> = {
     SUPER_AGREE: true,
     NEW_EVENT_DISPLAY: true,
     EVENT_CARDS: true,
+    REPORT_AUDIENCE_SWITCH: false,
   },
   development: {
     ONLY_JOINED_COMMUNITIES: true,
@@ -80,6 +83,7 @@ export const FEATURE_FLAGS: Record<Environment, FeatureFlagsConfig> = {
     SUPER_AGREE: true,
     NEW_EVENT_DISPLAY: true,
     EVENT_CARDS: true,
+    REPORT_AUDIENCE_SWITCH: true,
   }
 }
 

@@ -1,3 +1,4 @@
+import _ from "lodash";
 import { useState, type ReactNode } from "react";
 import type {
   EventReportPost,
@@ -17,11 +18,17 @@ import "./report.css";
 
 interface PromptsSectionProps {
   posts: EventReportPost[];
+  isRoomOnly: boolean;
 }
 
-export function PromptsSection({ posts }: PromptsSectionProps) {
-  const [selectedRoomId, setSelectedRoomId] = useState(
-    () => findLongestPost(posts)?.roomId,
+export function PromptsSection({
+  posts,
+  isRoomOnly,
+}: PromptsSectionProps) {
+  const [selectedRoomId, setSelectedRoomId] = useState(() =>
+    isRoomOnly
+      ? findLongestPost(posts)?.roomId
+      : _.first(posts)?.roomId,
   );
   const selectedPost = posts.find(
     (post) => post.roomId === selectedRoomId,
@@ -54,7 +61,10 @@ export function PromptsSection({ posts }: PromptsSectionProps) {
             />
           ))}
         </div>
-        <SelectedPromptPanel post={selectedPost} />
+        <SelectedPromptPanel
+          post={selectedPost}
+          isRoomOnly={isRoomOnly}
+        />
       </div>
     </section>
   );
@@ -86,19 +96,28 @@ function PromptPill({ post, isSelected, onSelect }: PromptPillProps) {
 
 interface SelectedPromptPanelProps {
   post: EventReportPost;
+  isRoomOnly: boolean;
 }
 
-function SelectedPromptPanel({ post }: SelectedPromptPanelProps) {
+function SelectedPromptPanel({
+  post,
+  isRoomOnly,
+}: SelectedPromptPanelProps) {
   const timeOnScreen = formatElapsed(
     post.secondsOnPost * ONE_SECOND_MS,
   );
+  const timeOnScreenText = `${timeOnScreen} on screen`;
+  const postDetailsText = [
+    `Prompt ${post.postNumber}`,
+    `${post.voterCount} voted`,
+    ...(isRoomOnly ? [timeOnScreenText] : []),
+  ].join(" · ");
 
   return (
     <div className="report-panel-bg flex flex-col gap-5 rounded-3xl p-6 md:p-7">
       <div className="flex flex-col gap-1">
         <p className="text-sm secondary-text-strong">
-          Prompt {post.postNumber} · {post.voterCount} voted ·{" "}
-          {timeOnScreen} on screen
+          {postDetailsText}
         </p>
         <h3 className="text-2xl font-bold leading-snug">
           {post.topic}

@@ -2,6 +2,7 @@ import _ from "lodash";
 import moment from "moment-timezone";
 import type {
   EventReportAttendeeStatementAdded,
+  EventReportAudience,
   EventReportOpening,
   EventReportPost,
   EventReportPromptStart,
@@ -18,6 +19,10 @@ type SessionTimes = Pick<
   EventReportOpening,
   "sessionStartedAt" | "sessionEndedAt"
 >;
+
+export function isRoomOnly(audience: EventReportAudience): boolean {
+  return audience === "attendees";
+}
 
 export function getSessionMinutes(
   sessionTimes: SessionTimes,
