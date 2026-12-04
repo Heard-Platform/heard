@@ -13,6 +13,10 @@ export const isDisagreeOrSuperAgree = (voteType: VoteType): boolean =>
 
 export const shouldNudgeRespond = (
   hasNudgedThisVisit: boolean,
+  didNudgeLastTime: boolean,
   randomValue: number = Math.random(),
-): boolean =>
-  !hasNudgedThisVisit || randomValue < REPEAT_NUDGE_CHANCE;
+): boolean => {
+  if (!hasNudgedThisVisit) return true;
+  if (didNudgeLastTime) return false;
+  return randomValue < REPEAT_NUDGE_CHANCE;
+};

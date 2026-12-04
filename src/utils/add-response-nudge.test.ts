@@ -55,15 +55,23 @@ describe("isDisagreeOrSuperAgree", () => {
 
 describe("shouldNudgeRespond", () => {
   it("always nudges the first time in a visit", () => {
-    expect(shouldNudgeRespond(false, 0.99)).toBe(true);
+    expect(shouldNudgeRespond(false, false, 0.99)).toBe(true);
+  });
+
+  it("never nudges twice in a row", () => {
+    expect(shouldNudgeRespond(true, true, 0)).toBe(false);
   });
 
   it("nudges again when the random value is under the chance", () => {
-    expect(shouldNudgeRespond(true, REPEAT_NUDGE_CHANCE - 0.01)).toBe(true);
+    expect(
+      shouldNudgeRespond(true, false, REPEAT_NUDGE_CHANCE - 0.01),
+    ).toBe(true);
   });
 
   it("skips when the random value is at or over the chance", () => {
-    expect(shouldNudgeRespond(true, REPEAT_NUDGE_CHANCE)).toBe(false);
-    expect(shouldNudgeRespond(true, 0.99)).toBe(false);
+    expect(shouldNudgeRespond(true, false, REPEAT_NUDGE_CHANCE)).toBe(
+      false,
+    );
+    expect(shouldNudgeRespond(true, false, 0.99)).toBe(false);
   });
 });

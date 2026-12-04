@@ -115,6 +115,7 @@ export function RoomCard({
   const [showAddResponseModal, setShowAddResponseModal] = useState(false);
   const [isRespondNudging, setIsRespondNudging] = useState(false);
   const hasNudgedRespondRef = useRef(false);
+  const didNudgeRespondLastTimeRef = useRef(false);
   const [showDeduplication, setShowDeduplication] = useState(false);
   const [showVoteMatrix, setShowVoteMatrix] = useState(false);
   const [showEditRoom, setShowEditRoom] = useState(false);
@@ -231,7 +232,12 @@ export function RoomCard({
 
   const maybeNudgeRespond = () => {
     if (!canNudgeRespond) return;
-    if (!shouldNudgeRespond(hasNudgedRespondRef.current)) return;
+    const shouldNudge = shouldNudgeRespond(
+      hasNudgedRespondRef.current,
+      didNudgeRespondLastTimeRef.current,
+    );
+    didNudgeRespondLastTimeRef.current = shouldNudge;
+    if (!shouldNudge) return;
     hasNudgedRespondRef.current = true;
     setIsRespondNudging(true);
   };

@@ -249,7 +249,7 @@ export function RoomCardStory() {
             id: "add-response-nudge",
             label: "Add response nudge",
             description:
-              "The first disagree or super agree makes the Respond button shimmer once; after that, each one has a 1 in 3 chance. Agree and pass don't.",
+              "The first disagree or super agree makes the Respond button shimmer once; after that, each one has a 1 in 3 chance, never twice in a row. Agree and pass don't.",
             children: (
               <RoomCardWrapper
                 room={noCoverRoom}
