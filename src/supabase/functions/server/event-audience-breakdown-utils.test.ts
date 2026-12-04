@@ -2,6 +2,7 @@ import { assertEquals } from "https://deno.land/std@0.224.0/assert/mod.ts";
 import {
   calcAudienceBreakdown,
   calcAudienceQuestionBreakdown,
+  listReportAudienceUserIds,
   toRoundedPercent,
 } from "./event-audience-breakdown-utils.ts";
 import { OPT_OUT_ANSWER } from "./demographics-utils.ts";
@@ -181,4 +182,22 @@ Deno.test("counts only event attendees", () => {
     { label: "Student", percent: 100, isOptOut: false },
   ]);
   assertEquals(identityBreakdown.hasEnoughAnswers, false);
+});
+
+Deno.test("report audience people: room, feed, or both once each", () => {
+  const roomUserIds = ["room-only", "both-places"];
+  const feedUserIds = ["feed-only", "both-places"];
+
+  assertEquals(
+    listReportAudienceUserIds("attendees", roomUserIds, feedUserIds),
+    ["room-only", "both-places"],
+  );
+  assertEquals(
+    listReportAudienceUserIds("feed", roomUserIds, feedUserIds),
+    ["feed-only", "both-places"],
+  );
+  assertEquals(
+    listReportAudienceUserIds("both", roomUserIds, feedUserIds),
+    ["room-only", "both-places", "feed-only"],
+  );
 });
