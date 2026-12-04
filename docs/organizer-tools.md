@@ -60,6 +60,10 @@ When participants submit statements, it's common for similar ideas to be express
 
 ## Making a Post from a List
 
-Already know the question and the answers you want people to vote on? Paste them straight into the rant box. Tap **+** to start a post, type your question on the first line, then list each answer on its own line below it. Tap **Continue** and Heard drafts the post with your question as the topic and each line as a statement to vote on. You can review and edit everything before it goes up.
+Already know the question and the answers you want people to vote on? Paste them straight into the rant box. Tap **+** to start a post, type your question on the first line, then list each answer on its own line below it.
 
 <img width="400" alt="rant list" src="rant-list.png" />
+
+Tap **Continue** and Heard drafts the post with your question as the **Topic** and each line as a take for people to vote agree or disagree on.
+
+<img width="400" alt="review list post" src="rant-list-review.png" />
