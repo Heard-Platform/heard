@@ -1,7 +1,9 @@
 import { assertEquals } from "https://deno.land/std@0.224.0/assert/mod.ts";
 import {
+  type EventContent,
   isEventStatement,
   isEventVote,
+  selectAudienceContent,
   setVotersToViewerEventVotes,
   moveVotesToMergeTargets,
   trimVotersToViewer,
@@ -231,3 +233,195 @@ Deno.test("setVotersToViewerEventVotes - no voters without a viewer", () => {
   assertEquals(marked[0].voters, {});
 });
 
+const sourcedStatement = (
+  id: string,
+  source: Statement["source"],
+): Statement => ({ ...STATEMENT, id, source, voters: {} });
+
+const sourcedVote = (
+  statementId: string,
+  userId: string,
+  source: EventVote["source"],
+): EventVote => ({
+  ...eventVote(statementId, userId, "agree"),
+  source,
+});
+
+const AUDIENCE_CONTENT: EventContent = {
+  statements: [
+    sourcedStatement("prepared", undefined),
+    sourcedStatement("from-room", "event"),
+    sourcedStatement("from-feed", "feed"),
+    sourcedStatement("unvoted-prepared", undefined),
+  ],
+  votes: [
+    sourcedVote("prepared", "attendee", "event"),
+    sourcedVote("prepared", "feed-voter", "feed"),
+    sourcedVote("from-room", "attendee", "event"),
+    sourcedVote("from-feed", "feed-voter", "feed"),
+  ],
+  merges: [],
+};
+
+const listStatementIds = (statements: Statement[]) =>
+  statements.map((statement) => statement.id);
+
+const listVoteIds = (votes: EventVote[]) =>
+  votes.map((vote) => vote.id);
+
+Deno.test(
+  "selectAudienceContent - the room gets room statements and room votes",
+  () => {
+    const { statements, votes } = selectAudienceContent(
+      AUDIENCE_CONTENT,
+      "attendees",
+    );
+
+    assertEquals(listStatementIds(statements), [
+      "prepared",
+      "from-room",
+      "unvoted-prepared",
+    ]);
+    assertEquals(listVoteIds(votes), [
+      "prepared-attendee",
+      "from-room-attendee",
+    ]);
+  },
+);
+
+Deno.test(
+  "selectAudienceContent - the feed gets feed statements and statements feed voters voted on",
+  () => {
+    const { statements, votes } = selectAudienceContent(
+      AUDIENCE_CONTENT,
+      "feed",
+    );
+
+    assertEquals(listStatementIds(statements), [
+      "prepared",
+      "from-feed",
+    ]);
+    assertEquals(listVoteIds(votes), [
+      "prepared-feed-voter",
+      "from-feed-feed-voter",
+    ]);
+    assertEquals(statements[0].agrees, 1);
+  },
+);
+
+Deno.test(
+  "selectAudienceContent - everyone gets every statement and vote",
+  () => {
+    const { statements, votes } = selectAudienceContent(
+      AUDIENCE_CONTENT,
+      "both",
+    );
+
+    assertEquals(listStatementIds(statements), [
+      "prepared",
+      "from-room",
+      "from-feed",
+      "unvoted-prepared",
+    ]);
+    assertEquals(votes.length, 4);
+    assertEquals(statements[0].agrees, 2);
+  },
+);
+
+Deno.test(
+  "selectAudienceContent - the room gets a feed statement it voted on",
+  () => {
+    const content: EventContent = {
+      statements: [sourcedStatement("from-feed", "feed")],
+      votes: [sourcedVote("from-feed", "attendee", "event")],
+      merges: [],
+    };
+
+    const { statements } = selectAudienceContent(content, "attendees");
+
+    assertEquals(listStatementIds(statements), ["from-feed"]);
+  },
+);
+
+Deno.test(
+  "selectAudienceContent - unsourced votes count as feed votes",
+  () => {
+    const content: EventContent = {
+      statements: [sourcedStatement("prepared", undefined)],
+      votes: [sourcedVote("prepared", "old-voter", undefined)],
+      merges: [],
+    };
+
+    assertEquals(
+      selectAudienceContent(content, "feed").votes.length,
+      1,
+    );
+    assertEquals(
+      selectAudienceContent(content, "attendees").votes.length,
+      0,
+    );
+  },
+);
+
+Deno.test(
+  "selectAudienceContent - a feed idea merged into a prepared statement keeps the target",
+  () => {
+    const content: EventContent = {
+      statements: [
+        sourcedStatement("prepared", undefined),
+        sourcedStatement("from-feed", "feed"),
+      ],
+      votes: [sourcedVote("from-feed", "feed-voter", "feed")],
+      merges: [merge("from-feed", "prepared")],
+    };
+
+    const { statements, votes } = selectAudienceContent(content, "feed");
+
+    assertEquals(listStatementIds(statements), ["prepared"]);
+    assertEquals(
+      votes.map((vote) => vote.statementId),
+      ["prepared"],
+    );
+  },
+);
+
+Deno.test(
+  "selectAudienceContent - an unvoted feed idea merged away brings in nothing",
+  () => {
+    const content: EventContent = {
+      statements: [
+        sourcedStatement("prepared", undefined),
+        sourcedStatement("from-feed", "feed"),
+      ],
+      votes: [],
+      merges: [merge("from-feed", "prepared")],
+    };
+
+    assertEquals(
+      listStatementIds(selectAudienceContent(content, "feed").statements),
+      [],
+    );
+  },
+);
+
+Deno.test(
+  "selectAudienceContent - a merged statement counts only the audience's votes",
+  () => {
+    const content: EventContent = {
+      statements: [
+        sourcedStatement("prepared", undefined),
+        sourcedStatement("from-room", "event"),
+      ],
+      votes: [
+        sourcedVote("prepared", "feed-voter", "feed"),
+        sourcedVote("from-room", "attendee", "event"),
+      ],
+      merges: [merge("from-room", "prepared")],
+    };
+
+    const { statements } = selectAudienceContent(content, "attendees");
+
+    assertEquals(listStatementIds(statements), ["prepared"]);
+    assertEquals(statements[0].agrees, 1);
+  },
+);

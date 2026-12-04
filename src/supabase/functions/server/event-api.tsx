@@ -15,7 +15,10 @@ import {
   parseEventId,
   requireCanDriveEvent,
 } from "./event-utils.ts";
-import { loadEventReport } from "./event-report-utils.ts";
+import {
+  isEventReportAudience,
+  loadEventReport,
+} from "./event-report-utils.ts";
 import {
   loadSupportViewStats,
   setEventStatementHidden,
@@ -55,7 +58,7 @@ import {
   eventStateOrDefault,
   isLiveScreen,
 } from "./live-event-utils.ts";
-import type { Event, CommunityMembership, EventOnboardingQuestionInput, LiveScreen } from "./types.tsx";
+import type { Event, CommunityMembership, EventOnboardingQuestionInput, EventReportAudience, LiveScreen } from "./types.tsx";
 
 const app = new Hono();
 
@@ -438,10 +441,21 @@ app.get(
 app.get(
   "/make-server-f1a393b4/event/:eventId/report",
   defineRoute(
-    {},
-    async (_params, c: Context) => ({
+    {
+      audience: {
+        type: "string",
+        required: false,
+        validate: isEventReportAudience,
+        errorMessage: "audience must be attendees, feed or both",
+      },
+    },
+    async (
+      { audience }: { audience?: EventReportAudience },
+      c: Context,
+    ) => ({
       report: await loadEventReport(
         parseEventId(c.req.param("eventId")),
+        audience ?? "attendees",
         Date.now(),
       ),
     }),

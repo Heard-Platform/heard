@@ -143,6 +143,8 @@ export type SimpleVoteType = Exclude<VoteType, "super_agree">;
 
 export type ContentSource = "event" | "feed";
 
+export type EventReportAudience = "attendees" | "feed" | "both";
+
 export type StatementApprovalDecision = "approve" | "reject";
 
 export interface RoomAwaitingApproval {
@@ -435,7 +437,7 @@ export type EventReportOpening = {
   attendeeStatementCount: number;
   averagePostParticipationPercent: number;
   sessionStartedAt: number;
-  sessionEndedAt: number;
+  sessionEndedAt: number | null;
 };
 
 export type EventReportStatement = {
@@ -450,7 +452,7 @@ export type EventReportPost = {
   postNumber: number;
   topic: string;
   voterCount: number;
-  secondsOnPost: number;
+  secondsOnPost: number | null;
   mostAgreedStatement: EventReportStatement | null;
   mostSplitStatement: EventReportStatement | null;
   topAttendeeStatement: EventReportStatement | null;
@@ -542,7 +544,7 @@ export type EventReport = {
   posts: EventReportPost[];
   floor: EventReportFloor;
   campAnalysis: EventReportCampAnalysis;
-  timeline: EventReportTimeline;
+  timeline: EventReportTimeline | null;
 };
 
 export type EventReportCampNames = {
