@@ -1,11 +1,10 @@
 import { describe, expect, it } from "vitest";
 import type { Statement } from "../types";
 import {
-  DELAY_MS,
-  MAX_PER_VISIT,
-  INTERVAL_MS,
-  getDelayUntilNextShimmerMs,
+  REPEAT_NUDGE_CHANCE,
   hasUserAuthoredStatement,
+  isDisagreeOrSuperAgree,
+  shouldNudgeRespond,
 } from "./add-response-nudge";
 
 const buildStatement = (overrides: Partial<Statement>): Statement => ({
@@ -42,29 +41,37 @@ describe("hasUserAuthoredStatement", () => {
   });
 });
 
-describe("getDelayUntilNextAddResponseShimmerMs", () => {
-  it("waits the short first delay before the first shimmer", () => {
-    expect(getDelayUntilNextShimmerMs(0)).toBe(
-      DELAY_MS,
-    );
+describe("isDisagreeOrSuperAgree", () => {
+  it("is true for disagree and super agree", () => {
+    expect(isDisagreeOrSuperAgree("disagree")).toBe(true);
+    expect(isDisagreeOrSuperAgree("super_agree")).toBe(true);
   });
 
-  it("waits the repeat interval between later shimmers", () => {
-    expect(getDelayUntilNextShimmerMs(1)).toBe(
-      INTERVAL_MS,
-    );
-    expect(
-      getDelayUntilNextShimmerMs(
-        MAX_PER_VISIT - 1,
-      ),
-    ).toBe(INTERVAL_MS);
+  it("is false for agree and pass", () => {
+    expect(isDisagreeOrSuperAgree("agree")).toBe(false);
+    expect(isDisagreeOrSuperAgree("pass")).toBe(false);
+  });
+});
+
+describe("shouldNudgeRespond", () => {
+  it("always nudges the first time in a visit", () => {
+    expect(shouldNudgeRespond(false, false, 0.99)).toBe(true);
   });
 
-  it("stops once the per-visit maximum has been shown", () => {
+  it("never nudges twice in a row", () => {
+    expect(shouldNudgeRespond(true, true, 0)).toBe(false);
+  });
+
+  it("nudges again when the random value is under the chance", () => {
     expect(
-      getDelayUntilNextShimmerMs(
-        MAX_PER_VISIT,
-      ),
-    ).toBeNull();
+      shouldNudgeRespond(true, false, REPEAT_NUDGE_CHANCE - 0.01),
+    ).toBe(true);
+  });
+
+  it("skips when the random value is at or over the chance", () => {
+    expect(shouldNudgeRespond(true, false, REPEAT_NUDGE_CHANCE)).toBe(
+      false,
+    );
+    expect(shouldNudgeRespond(true, false, 0.99)).toBe(false);
   });
 });

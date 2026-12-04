@@ -18,8 +18,11 @@ import { AnonResponseTripwire } from "./AnonResponseTripwire";
 import { DebateAnalysisView } from "./analysis/DebateAnalysisView";
 import { useState, useEffect, useRef } from "react";
 import { updateUrlForAnalysis } from "../utils/url";
-import { useAddResponseNudge } from "../hooks/useAddResponseNudge";
-import { hasUserAuthoredStatement } from "../utils/add-response-nudge";
+import {
+  hasUserAuthoredStatement,
+  isDisagreeOrSuperAgree,
+  shouldNudgeRespond,
+} from "../utils/add-response-nudge";
 import { ANONYMOUS_ACTION_NOT_ALLOWED_ERROR } from "../utils/constants/errors";
 import { DebateRoom, Statement, VoteType, UserSession, FullCoverData } from "../types";
 import { RoomCardMenu } from "./room/RoomCardMenu";
@@ -75,6 +78,10 @@ interface RoomCardProps {
   onSubHeardChange: (subHeard: string | null) => void;
 }
 
+const ADD_RESPONSE_PILL_CLASS =
+  "heard-pill add-response-shimmer-host add-response-pill";
+const ADD_RESPONSE_ICON_CLASS = "w-4 h-4 add-response-icon";
+
 export function RoomCard({
   room,
   statements,
@@ -106,7 +113,9 @@ export function RoomCard({
   const descriptionRef = useRef<HTMLSpanElement>(null);
   const [showFullscreenImage, setShowFullscreenImage] = useState(false);
   const [showAddResponseModal, setShowAddResponseModal] = useState(false);
-  const [wasAddResponseOpenedAfterNudge, setWasAddResponseOpenedAfterNudge] = useState(false);
+  const [isRespondNudging, setIsRespondNudging] = useState(false);
+  const hasNudgedRespondRef = useRef(false);
+  const didNudgeRespondLastTimeRef = useRef(false);
   const [showDeduplication, setShowDeduplication] = useState(false);
   const [showVoteMatrix, setShowVoteMatrix] = useState(false);
   const [showEditRoom, setShowEditRoom] = useState(false);
@@ -215,23 +224,23 @@ export function RoomCard({
   const isCompleted =
     room.phase === "results" || hasRealtimeEnded;
 
-  const isAddResponseNudgeEligible =
+  const canNudgeRespond =
     isActive &&
-    hasSwipedAll &&
     !isCompleted &&
     !room.responsesPaused &&
     !hasUserAuthoredStatement(statements, user.id);
 
-  const {
-    hasShimmerToShow: hasAddResponseShimmerToShow,
-    shimmersShownCount: addResponseShimmersShownCount,
-  } = useAddResponseNudge(isAddResponseNudgeEligible);
-
-  useEffect(() => {
-    if (addResponseShimmersShownCount === 1) {
-      api.trackEvent("add_response_nudge_shown", room.id);
-    }
-  }, [addResponseShimmersShownCount, room.id]);
+  const maybeNudgeRespond = () => {
+    if (!canNudgeRespond) return;
+    const shouldNudge = shouldNudgeRespond(
+      hasNudgedRespondRef.current,
+      didNudgeRespondLastTimeRef.current,
+    );
+    didNudgeRespondLastTimeRef.current = shouldNudge;
+    if (!shouldNudge) return;
+    hasNudgedRespondRef.current = true;
+    setIsRespondNudging(true);
+  };
 
   // Handle voting
   const handleVote = async (
@@ -264,6 +273,9 @@ export function RoomCard({
   ) => {
     setPendingVoteBump((n) => n + 1);
     setVotedThisVisit(true);
+    if (isDisagreeOrSuperAgree(voteType)) {
+      maybeNudgeRespond();
+    }
     try {
       await handleVote(statement, voteType);
     } finally {
@@ -346,18 +358,7 @@ export function RoomCard({
   };
 
   const handleOpenAddResponseModal = () => {
-    if (hasAddResponseShimmerToShow) {
-      api.trackEvent("add_response_nudge_tapped", room.id);
-    }
-    setWasAddResponseOpenedAfterNudge(hasAddResponseShimmerToShow);
     setShowAddResponseModal(true);
-  };
-
-  const handleSubmitStatementFromAddResponseModal = async (text: string) => {
-    await handleSubmitStatement(text);
-    if (wasAddResponseOpenedAfterNudge) {
-      api.trackEvent("add_response_nudge_submitted", room.id);
-    }
   };
 
   return (
@@ -569,16 +570,16 @@ export function RoomCard({
             {!isCompleted ? (
               <Button
                 variant="secondary"
-                className="heard-pill add-response-shimmer-host"
+                className={ADD_RESPONSE_PILL_CLASS}
                 disabled={!!room.responsesPaused}
                 onClick={handleOpenAddResponseModal}
               >
-                <MessageCirclePlus className="w-4 h-4" />
+                <MessageCirclePlus className={ADD_RESPONSE_ICON_CLASS} />
                 {t("respond")}
-                {hasAddResponseShimmerToShow && (
+                {isRespondNudging && (
                   <span
-                    key={addResponseShimmersShownCount}
                     className="add-response-shimmer"
+                    onAnimationEnd={() => setIsRespondNudging(false)}
                     aria-hidden
                   />
                 )}
@@ -698,7 +699,7 @@ export function RoomCard({
         allowAnonymous={!!room.allowAnonymous}
         isAnonymous={!!user?.isAnonymous}
         onOpenChange={setShowAddResponseModal}
-        onSubmitStatement={handleSubmitStatementFromAddResponseModal}
+        onSubmitStatement={handleSubmitStatement}
         onShowAccountSetupModal={onShowAccountSetupModal}
       />
 
