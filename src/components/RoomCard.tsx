@@ -78,6 +78,10 @@ interface RoomCardProps {
   onSubHeardChange: (subHeard: string | null) => void;
 }
 
+const ADD_RESPONSE_PILL_CLASS =
+  "heard-pill add-response-shimmer-host add-response-pill";
+const ADD_RESPONSE_ICON_CLASS = "w-4 h-4 add-response-icon";
+
 export function RoomCard({
   room,
   statements,
@@ -560,11 +564,11 @@ export function RoomCard({
             {!isCompleted ? (
               <Button
                 variant="secondary"
-                className="heard-pill add-response-shimmer-host"
+                className={ADD_RESPONSE_PILL_CLASS}
                 disabled={!!room.responsesPaused}
                 onClick={handleOpenAddResponseModal}
               >
-                <MessageCirclePlus className="w-4 h-4" />
+                <MessageCirclePlus className={ADD_RESPONSE_ICON_CLASS} />
                 {t("respond")}
                 {isRespondNudging && (
                   <span

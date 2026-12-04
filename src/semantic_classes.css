@@ -137,6 +137,20 @@
   position: relative;
 }
 
+.add-response-pill {
+  background-color: var(--color-purple-100);
+  color: var(--color-purple-700);
+}
+
+.add-response-pill:hover {
+  background-color: var(--color-purple-200);
+}
+
+.add-response-icon {
+  fill: var(--color-purple-600);
+  stroke: var(--color-white);
+}
+
 .add-response-shimmer {
   position: absolute;
   inset: -1px;
@@ -147,7 +161,7 @@
   background: conic-gradient(
     from var(--add-response-shimmer-angle),
     transparent 0deg 270deg,
-    var(--color-purple-400) 330deg,
+    var(--color-purple-500) 330deg,
     transparent 360deg
   );
   -webkit-mask:
@@ -157,7 +171,7 @@
   mask:
     linear-gradient(#000 0 0) content-box exclude,
     linear-gradient(#000 0 0);
-  animation: add-response-shimmer-trace 1.6s ease-in-out forwards;
+  animation: add-response-shimmer-trace 4.8s linear forwards;
 }
 
 @keyframes add-response-shimmer-trace {
@@ -165,11 +179,11 @@
     --add-response-shimmer-angle: 0deg;
     opacity: 0;
   }
-  15%, 85% {
+  5%, 95% {
     opacity: 1;
   }
   100% {
-    --add-response-shimmer-angle: 360deg;
+    --add-response-shimmer-angle: 1080deg;
     opacity: 0;
   }
 }
