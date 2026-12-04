@@ -2,5 +2,6 @@
   "audience": "De quién mostrar los votos",
   "audienceAttendees": "En la sala",
   "audienceFeed": "Muro",
-  "audienceBoth": "Todos"
+  "audienceBoth": "Todos",
+  "demographicsLabel": "Demografía"
 }
