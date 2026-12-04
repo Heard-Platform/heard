@@ -91,7 +91,7 @@ function AudienceQuestionGrid({
     GRID_COLUMNS_CLASS_NAME_BY_COUNT[countColumns(questions.length)];
   return (
     <div
-      className={`grid min-h-0 flex-1 content-start items-start gap-[1.2cqw] ${columnsClassName}`}
+      className={`grid min-h-0 flex-1 content-start items-start gap-[1.2cqw] overflow-y-auto ${columnsClassName}`}
     >
       {questions.map((question) => (
         <AudienceQuestionCard
