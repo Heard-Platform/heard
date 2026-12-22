@@ -28,6 +28,7 @@ import { AdminActivityFeed } from "./components/AdminActivityFeed";
 import { NewsletterViewer } from "./components/NewsletterViewer";
 import { useDebateSession, DebateSessionProvider } from "./hooks/useDebateSession";
 import { useQuickVoteViaFlyer } from "./hooks/useQuickVoteViaFlyer";
+import { useTrackFirstInteraction } from "./hooks/useTrackFirstInteraction";
 import { LanguageProvider } from "./contexts/LanguageContext";
 import { VoteResultSnackbarProvider } from "./contexts/VoteResultSnackbarContext";
 import { api } from "./utils/api";
@@ -199,6 +200,8 @@ function AppContent() {
     acceptModInvite,
     acceptCohostInvite,
   } = useDebateSession();
+
+  useTrackFirstInteraction(user?.id);
 
   const startRoomJoin = (roomId: string) => {
     setTargetRoomId(roomId);
