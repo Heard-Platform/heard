@@ -7,16 +7,18 @@ export const FIRST_INTERACTION_TRACKING_START = Date.parse(
 const BOT_USER_AGENT_PATTERN =
   /(?<!cu)bot|crawler|spider|headless/i;
 
+type BotSignals = Pick<User, "userAgent" | "webdriver">;
+
 interface UserActivity {
-  user: Pick<User, "flyerId" | "userAgent" | "webdriver">;
+  user: BotSignals & Pick<User, "flyerId">;
   hasPhysicallyInteracted: boolean;
   activeAt: number;
 }
 
-const isObviousBot = ({
+export const isObviousBot = ({
   userAgent,
   webdriver,
-}: UserActivity["user"]) =>
+}: BotSignals): boolean =>
   !!webdriver || BOT_USER_AGENT_PATTERN.test(userAgent ?? "");
 
 export const isLikelyHuman = ({

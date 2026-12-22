@@ -2,6 +2,7 @@ import { assertEquals } from "https://deno.land/std@0.224.0/assert/mod.ts";
 import {
   FIRST_INTERACTION_TRACKING_START,
   isLikelyHuman,
+  isObviousBot,
 } from "./bot-detection-utils.ts";
 
 const BEFORE_TRACKING = FIRST_INTERACTION_TRACKING_START - 1;
@@ -93,4 +94,23 @@ Deno.test("isLikelyHuman - obvious bots are never human", () => {
       );
     }
   }
+});
+
+Deno.test("isObviousBot - catches automated browsers and self-declared bots", () => {
+  assertEquals(isObviousBot({ webdriver: true }), true);
+  assertEquals(
+    isObviousBot({ userAgent: GOOGLEBOT_USER_AGENT }),
+    true,
+  );
+  assertEquals(isObviousBot({ userAgent: HEADLESS_USER_AGENT }), true);
+});
+
+Deno.test("isObviousBot - leaves normal users alone", () => {
+  assertEquals(isObviousBot(visitor), false);
+  assertEquals(
+    isObviousBot({ userAgent: CUBOT_PHONE_USER_AGENT }),
+    false,
+  );
+  assertEquals(isObviousBot({ userAgent: "unknown" }), false);
+  assertEquals(isObviousBot({}), false);
 });

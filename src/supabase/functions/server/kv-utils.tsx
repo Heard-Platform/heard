@@ -1,6 +1,7 @@
 // Utility functions for working with KV store data
 import { getAllRecords, getAllKvRecordsMatching, getAllKvRecordsWithPrefix } from "./db-utils.ts";
 import * as kv from "./kv_store.tsx";
+import { isObviousBot } from "./bot-detection-utils.ts";
 import type { ClusterIdentityRecord } from "./cluster-identity.ts";
 import type { ClusterRecomputeMarker } from "./cluster-freshness.ts";
 import type { Newsletter } from "./newsletter-builder-utils.ts";
@@ -154,7 +155,7 @@ export const getAllUsers = async (): Promise<User[]> => {
 
 export const getAllRealUsers = async (): Promise<User[]> => {
   const allUsers = await getAllRecords<User>("user:");
-  return allUsers.filter(user => !user.isTestUser && !user.webdriver);
+  return allUsers.filter(user => !user.isTestUser && !isObviousBot(user));
 };
 
 export const getAllRealNonDevUsers = async (): Promise<User[]> => {

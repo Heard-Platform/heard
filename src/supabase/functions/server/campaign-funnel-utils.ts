@@ -1,3 +1,4 @@
+import { isObviousBot } from "./bot-detection-utils.ts";
 import { getAllStatements, getAllUsers } from "./kv-utils.tsx";
 import { getAllEventsOfType, getAllRoomViews, getFlyerScansForFlyer, getAllVotes } from "./model-utils.ts";
 import { FLYER_SCREEN_EVENTS, PERSONAL_FLYER_SCREEN_EVENTS } from "./feature-tracker-utils.ts";
@@ -80,7 +81,7 @@ export const createPersonResolver = (usersById: Map<string, User>) => (userId: s
 const isInRange = (at: number, range: TimeRange) => (range.from === null || at >= range.from) && at <= range.to;
 
 const isExcludedUser = (user: User | undefined) =>
-  !!user && (!!user.isTestUser || !!user.isDeveloper || !!user.webdriver);
+  !!user && (!!user.isTestUser || !!user.isDeveloper || isObviousBot(user));
 
 const flyerVoteArrivals = (votes: Vote[], campaign: CampaignConfig): Arrival[] =>
   votes
