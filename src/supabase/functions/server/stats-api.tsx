@@ -10,7 +10,7 @@ import {
 } from "./kv-utils.tsx";
 import { getAllRecords, selectAll } from "./db-utils.ts";
 import type { Session, UserEvent } from "./types.tsx";
-import { getEventsOfType, getFlyerEmails, getUserReports, getAllRoomViews, getAllUserEventsSince, getAllAppFeedbackVotes, getUniqueUserIdsForEvent, getAllVotes } from "./model-utils.ts";
+import { getEventsOfType, getFlyerEmails, getUserReports, getAllRoomViews, getAllAppFeedbackVotes, getUniqueUserIdsForEvent, getAllVotes } from "./model-utils.ts";
 import { generateSparklineData, getDateString, calculateRetention, buildActiveDaysMap, medianSessionMinutesByWeek } from "./stats-utils.ts";
 import { buildCohortFunnelData } from "./cohort-utils.ts";
 import { buildWeeklySignups } from "./activity-utils.ts";
@@ -22,6 +22,7 @@ import {
   isFeedbackCardNote,
 } from "./feedback-results-utils.ts";
 import { loadRoomActivity } from "./room-activity-utils.ts";
+import { loadRealUserEventsSince } from "./user-events-utils.ts";
 
 const app = new Hono();
 
@@ -274,12 +275,10 @@ app.get(
   defineRoute(
     {},
     async () => {
-      const [users, events] = await Promise.all([
-        getAllRealUsers(),
-        getAllUserEventsSince(Date.now() - ONE_WEEK_MS),
-      ]);
-      const realUserIds = new Set(users.filter((user) => !user.isDeveloper).map((user) => user.id));
-      return { events: events.filter((event) => event.userId && realUserIds.has(event.userId)) };
+      const events = await loadRealUserEventsSince(
+        Date.now() - ONE_WEEK_MS,
+      );
+      return { events };
     },
     "Failed to load recent events",
   ),
