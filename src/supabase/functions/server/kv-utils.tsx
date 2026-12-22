@@ -157,6 +157,11 @@ export const getAllRealUsers = async (): Promise<User[]> => {
   return allUsers.filter(user => !user.isTestUser && !user.webdriver);
 };
 
+export const getAllRealNonDevUsers = async (): Promise<User[]> => {
+  const realUsers = await getAllRealUsers();
+  return realUsers.filter((user) => !user.isDeveloper);
+};
+
 export const getDevUsers = async (): Promise<User[]> => {
   const allUsers = await getAllRecords<User>("user:");
   return allUsers.filter(user => user.isDeveloper);

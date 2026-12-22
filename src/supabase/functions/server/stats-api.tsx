@@ -2,6 +2,7 @@ import { Hono } from "npm:hono";
 import {
   getAllSubHeards, getActivitiesForDate,
   getAllRealUsers,
+  getAllRealNonDevUsers,
   getAllRealDebates,
   getAllStatements,
   getAllAskTheDataRecords,
@@ -10,7 +11,7 @@ import {
 } from "./kv-utils.tsx";
 import { getAllRecords, selectAll } from "./db-utils.ts";
 import type { Session, UserEvent } from "./types.tsx";
-import { getEventsOfType, getFlyerEmails, getUserReports, getAllRoomViews, getAllUserEventsSince, getAllAppFeedbackVotes, getUniqueUserIdsForEvent, getAllVotes } from "./model-utils.ts";
+import { getEventsOfType, getFlyerEmails, getUserReports, getAllRoomViews, getAllAppFeedbackVotes, getUniqueUserIdsForEvent, getAllVotes } from "./model-utils.ts";
 import { generateSparklineData, getDateString, calculateRetention, buildActiveDaysMap, medianSessionMinutesByWeek } from "./stats-utils.ts";
 import { buildCohortFunnelData } from "./cohort-utils.ts";
 import { buildWeeklySignups } from "./activity-utils.ts";
@@ -22,6 +23,7 @@ import {
   isFeedbackCardNote,
 } from "./feedback-results-utils.ts";
 import { loadRoomActivity } from "./room-activity-utils.ts";
+import { loadRealUserEventsSince } from "./user-events-utils.ts";
 
 const app = new Hono();
 
@@ -135,8 +137,7 @@ app.get("/make-server-f1a393b4/stats/retention", async (c) => {
 
 app.get("/make-server-f1a393b4/stats/funnel", async (c) => {
   try {
-    const allUsers = await getAllRealUsers();
-    const nonDevUsers = allUsers.filter(user => !user.isDeveloper);
+    const nonDevUsers = await getAllRealNonDevUsers();
 
     const usersWithFlyers = nonDevUsers.filter(user => user.flyerId);
     const usersWithFlyersAndAccounts = usersWithFlyers.filter(user => !user.isAnonymous);
@@ -210,8 +211,8 @@ app.get(
   defineRoute(
     {},
     async (_params, c) => {
-      const [allUsers, allVotes, allStatements, allRooms, allViews] = await Promise.all([
-        getAllRealUsers(),
+      const [realNonDevUsers, allVotes, allStatements, allRooms, allViews] = await Promise.all([
+        getAllRealNonDevUsers(),
         getAllVotes(),
         getAllStatements(),
         getAllRealDebates(),
@@ -219,7 +220,7 @@ app.get(
       ]);
 
       const mode = c.req.query("mode") === "active" ? "active" : "joined";
-      let nonDevUsers = allUsers.filter(user => !user.isDeveloper);
+      let nonDevUsers = realNonDevUsers;
       let votes = allVotes;
       let statements = allStatements;
       let views = allViews;
@@ -234,7 +235,7 @@ app.get(
         }
       }
 
-      const realUserIds = new Set(allUsers.filter((user) => !user.isDeveloper).map((user) => user.id));
+      const realUserIds = new Set(realNonDevUsers.map((user) => user.id));
       const realVoteTimings = allVotes
         .filter((vote) => realUserIds.has(vote.userId))
         .map((vote) => ({ userId: vote.userId, timestamp: toTimestamp(vote.timestamp) }));
@@ -261,8 +262,7 @@ app.get(
   defineRoute(
     {},
     async () => {
-      const users = await getAllRealUsers();
-      const nonDevUsers = users.filter((user) => !user.isDeveloper);
+      const nonDevUsers = await getAllRealNonDevUsers();
       return { weeks: buildWeeklySignups(nonDevUsers, Date.now()) };
     },
     "Failed to calculate weekly signups",
@@ -274,12 +274,10 @@ app.get(
   defineRoute(
     {},
     async () => {
-      const [users, events] = await Promise.all([
-        getAllRealUsers(),
-        getAllUserEventsSince(Date.now() - ONE_WEEK_MS),
-      ]);
-      const realUserIds = new Set(users.filter((user) => !user.isDeveloper).map((user) => user.id));
-      return { events: events.filter((event) => event.userId && realUserIds.has(event.userId)) };
+      const events = await loadRealUserEventsSince(
+        Date.now() - ONE_WEEK_MS,
+      );
+      return { events };
     },
     "Failed to load recent events",
   ),
