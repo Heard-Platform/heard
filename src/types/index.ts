@@ -1211,6 +1211,8 @@ export interface FeatureResults {
   swipeSixFunnel: { bannerShown: number; started: number; swipes: number[]; completed: number; allDoneClicked: number };
   swipeSixDailyCompletions: { date: string; count: number }[];
   swipeSixFunnelSince: number;
+  dailyUserCounts: DailyUserCount[];
+  dailyUserCountsSince: number;
   createRoomFunnel: { opened: number; reviewed: number; created: number; shared: number };
   createRoomFunnelSince: number;
   eventReportOpens: {

@@ -380,7 +380,7 @@ export const getEventsForUser = async (userId: string): Promise<UserEvent[]> =>
   selectAllWithoutLimit<UserEvent>("user_events", { userId }, "createdAt");
 
 export const getUniqueUserIdsForEvent = async (type: string): Promise<Set<string>> => {
-  const events = await selectAll<UserEvent>("user_events", { type });
+  const events = await selectAllWithoutLimit<UserEvent>("user_events", { type });
   return new Set(events.map(e => e.userId).filter((id): id is string => id !== null));
 };
 

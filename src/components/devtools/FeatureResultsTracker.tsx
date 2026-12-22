@@ -9,6 +9,7 @@ import {
   Smartphone,
   Bell,
   UserPlus,
+  UserCheck,
   Tag,
   Flag,
   FileCheck,
@@ -52,6 +53,7 @@ import { FlyerLandingFunnelChart } from "./feature-tracker/FlyerLandingFunnelCha
 import { CreateRoomFunnelChart } from "./feature-tracker/CreateRoomFunnelChart";
 import { EventReportOpensList } from "./feature-tracker/EventReportOpensList";
 import { FlyerScreenFunnelChart } from "./feature-tracker/FlyerScreenFunnelChart";
+import { RealUsersChart } from "./feature-tracker/RealUsersChart";
 import { OneBillionResults } from "./feature-tracker/OneBillionResults";
 import { FundingResults } from "./feature-tracker/FundingResults";
 import { OrganizersResults } from "./feature-tracker/OrganizersResults";
@@ -546,6 +548,16 @@ export function FeatureResultsTracker({ onExit }: FeatureResultsTrackerProps) {
       getValue: (s) => s.swipeSixFunnel.completed,
       getDate: (s) => s.swipeSixFunnelSince,
       renderExtra: (s) => <SwipeSixFunnelChart funnel={s.swipeSixFunnel} daily={s.swipeSixDailyCompletions} />,
+    },
+    {
+      icon: UserCheck,
+      iconColor: "text-emerald-600",
+      bgColor: "bg-emerald-100",
+      title: "Real Users Today",
+      description: "People active today who physically interacted or came from a flyer. The chart shows the last 7 days (Eastern time), with everyone else as suspected bots",
+      getValue: (s) => s.dailyUserCounts.at(-1)?.realUsers ?? 0,
+      getDate: (s) => s.dailyUserCountsSince,
+      renderExtra: (s) => <RealUsersChart dailyUserCounts={s.dailyUserCounts} />,
     },
     {
       icon: SquarePen,

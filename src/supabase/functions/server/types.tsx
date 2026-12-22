@@ -15,6 +15,12 @@ export interface UserEvent {
   sessionId?: string | null;
 }
 
+export interface DailyUserCount {
+  date: string;
+  users: number;
+  realUsers: number;
+}
+
 export type NewUserEvent = Omit<UserEvent, "createdAt" | "id" | "sessionId">;
 
 export interface AskTheDataRecord {
