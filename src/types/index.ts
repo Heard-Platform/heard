@@ -1231,6 +1231,12 @@ export interface FeatureResults {
   flyerEmailsSentSince: number;
 }
 
+export interface DailyUserCount {
+  date: string;
+  users: number;
+  realUsers: number;
+}
+
 export interface EventReportOpenCount {
   eventId: number;
   eventName: string;

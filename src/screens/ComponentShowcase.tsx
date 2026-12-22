@@ -60,6 +60,7 @@ import { StatementVotesTableStory } from "../stories/StatementVotesTable.story";
 import { BridgeStatementsSectionStory } from "../stories/BridgeStatementsSection.story";
 import { StatementSpectrumStory } from "../stories/StatementSpectrum.story";
 import { UserTimelineChartStory } from "../stories/UserTimelineChart.story";
+import { RealUsersChartStory } from "../stories/RealUsersChart.story";
 import { RoomCardStory } from "../stories/RoomCard.story";
 import { FundingPageStory } from "../stories/FundingPage.story";
 import { FundingTeaserStory } from "../stories/FundingTeaser.story";
@@ -212,6 +213,7 @@ export function ComponentShowcase({ onExit }: ComponentShowcaseProps) {
                 <TabsTrigger value="bridge-statements-section">Bridge Statements Section</TabsTrigger>
                 <TabsTrigger value="statement-spectrum">Statement Spectrum</TabsTrigger>
                 <TabsTrigger value="user-timeline">User Timeline</TabsTrigger>
+                <TabsTrigger value="real-users-chart">Real Users Chart</TabsTrigger>
                 <TabsTrigger value="room-card">Room Card</TabsTrigger>
                 <TabsTrigger value="single-post-view">Single Post View</TabsTrigger>
                 <TabsTrigger value="funding-page">Funding Page</TabsTrigger>
@@ -431,6 +433,9 @@ export function ComponentShowcase({ onExit }: ComponentShowcaseProps) {
               </TabsContent>
               <TabsContent value="user-timeline">
                 <UserTimelineChartStory />
+              </TabsContent>
+              <TabsContent value="real-users-chart">
+                <RealUsersChartStory />
               </TabsContent>
               <TabsContent value="room-card">
                 <RoomCardStory />
