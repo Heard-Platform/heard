@@ -9,7 +9,7 @@ import { FLYER_RESULTS_EMAIL_TYPE } from "./template-flyer-results.ts";
 import { FEEDBACK_CARD_SHOWN_EVENT, isFounderChatOptIn } from "./feedback-results-utils.ts";
 import { RATE_LIMIT_HIT_EVENTS } from "./rate-limit-utils.ts";
 import { loadDailyUserCounts } from "./daily-user-counts-utils.ts";
-import { FIRST_INTERACTION_TRACKING_START } from "./likely-human-utils.ts";
+import { FIRST_INTERACTION_TRACKING_START } from "./bot-detection-utils.ts";
 import { RANT_LIST_USED_AS_WRITTEN_EVENT } from "./rant-prompt-utils.ts";
 import { getClusterNamingTokens, getClusterStabilityStats, getResponseVotesNotifStats, getFlyerSwipeFunnel, getSwipeSixFunnel, getSwipeSixDailyCompletions, buildCreateRoomFunnel, getFlyerLandingFunnel, getFlyerScreenFunnel, getPersonalFlyerScreenLoadTimes, FLYER_SCREEN_EVENTS, PERSONAL_FLYER_SCREEN_EVENTS, buildEventReportOpens, REPORT_OPENED_EVENT } from "./feature-tracker-utils.ts";
 

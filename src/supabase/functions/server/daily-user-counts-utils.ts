@@ -3,7 +3,7 @@ import { getAllRealNonDevUsers } from "./kv-utils.tsx";
 import {
   FIRST_INTERACTION_TRACKING_START,
   isLikelyHuman,
-} from "./likely-human-utils.ts";
+} from "./bot-detection-utils.ts";
 import {
   getAllUserEventsSince,
   getUniqueUserIdsForEvent,
