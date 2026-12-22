@@ -2,6 +2,7 @@ import { Hono } from "npm:hono";
 import {
   getAllSubHeards, getActivitiesForDate,
   getAllRealUsers,
+  getAllRealNonDevUsers,
   getAllRealDebates,
   getAllStatements,
   getAllAskTheDataRecords,
@@ -136,8 +137,7 @@ app.get("/make-server-f1a393b4/stats/retention", async (c) => {
 
 app.get("/make-server-f1a393b4/stats/funnel", async (c) => {
   try {
-    const allUsers = await getAllRealUsers();
-    const nonDevUsers = allUsers.filter(user => !user.isDeveloper);
+    const nonDevUsers = await getAllRealNonDevUsers();
 
     const usersWithFlyers = nonDevUsers.filter(user => user.flyerId);
     const usersWithFlyersAndAccounts = usersWithFlyers.filter(user => !user.isAnonymous);
@@ -211,8 +211,8 @@ app.get(
   defineRoute(
     {},
     async (_params, c) => {
-      const [allUsers, allVotes, allStatements, allRooms, allViews] = await Promise.all([
-        getAllRealUsers(),
+      const [realNonDevUsers, allVotes, allStatements, allRooms, allViews] = await Promise.all([
+        getAllRealNonDevUsers(),
         getAllVotes(),
         getAllStatements(),
         getAllRealDebates(),
@@ -220,7 +220,7 @@ app.get(
       ]);
 
       const mode = c.req.query("mode") === "active" ? "active" : "joined";
-      let nonDevUsers = allUsers.filter(user => !user.isDeveloper);
+      let nonDevUsers = realNonDevUsers;
       let votes = allVotes;
       let statements = allStatements;
       let views = allViews;
@@ -235,7 +235,7 @@ app.get(
         }
       }
 
-      const realUserIds = new Set(allUsers.filter((user) => !user.isDeveloper).map((user) => user.id));
+      const realUserIds = new Set(realNonDevUsers.map((user) => user.id));
       const realVoteTimings = allVotes
         .filter((vote) => realUserIds.has(vote.userId))
         .map((vote) => ({ userId: vote.userId, timestamp: toTimestamp(vote.timestamp) }));
@@ -262,8 +262,7 @@ app.get(
   defineRoute(
     {},
     async () => {
-      const users = await getAllRealUsers();
-      const nonDevUsers = users.filter((user) => !user.isDeveloper);
+      const nonDevUsers = await getAllRealNonDevUsers();
       return { weeks: buildWeeklySignups(nonDevUsers, Date.now()) };
     },
     "Failed to calculate weekly signups",
