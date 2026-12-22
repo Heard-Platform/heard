@@ -6,6 +6,7 @@ import {
   saveDebateEndedEmailSent,
   saveSentEmail,
 } from "./kv-utils.tsx";
+import { isObviousBot } from "./bot-detection-utils.ts";
 import { getFrontendUrl } from "./utils.tsx";
 import type { DebateRoom, SentEmail } from "./types.tsx";
 import { getStatements } from "./debate-api.tsx";
@@ -101,7 +102,7 @@ export async function sendDebateEndedEmails(
         result.skipped++;
         continue;
       }
-      if (user.isTestUser || user.webdriver) {
+      if (user.isTestUser || isObviousBot(user)) {
         result.skipped++;
         continue;
       }
