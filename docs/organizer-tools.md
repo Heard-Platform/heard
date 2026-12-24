@@ -67,3 +67,14 @@ Already know the question and the answers you want people to vote on? Paste them
 Tap **Continue** and Heard drafts the post with your question as the **Topic** and each line as a take for people to vote agree or disagree on.
 
 <img width="400" alt="review list post" src="rant-list-review.png" />
+
+## Requiring an Account to Vote
+
+By default, anyone with the link can vote right away. If you'd like people to have a verified account first, which helps keep bots out, you can turn that on when you create your post.
+
+<img width="400" alt="require an account to vote" src="require-account.gif" />
+
+1. On the post creation review screen, where you see your **Topic** and **Hot Takes**, tap the sliders icon, next to the other post settings.
+2. Check **Require an account to vote**, then finish creating your post.
+
+When someone without an account tries to vote or add a statement, they'll be asked to enter their phone number and confirm it with a one-time code.
