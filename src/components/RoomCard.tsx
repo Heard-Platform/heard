@@ -176,6 +176,7 @@ export function RoomCard({
   }, [room.description]);
 
   const handleOpenAnalysis = () => {
+    api.trackEvent("results_opened", room.id);
     setShowAnalysis(true);
     updateUrlForAnalysis(room.id);
   };
@@ -589,9 +590,9 @@ export function RoomCard({
               onClick={handleOpenAnalysis}
               variant="secondary"
               className="heard-pill hover:bg-secondary/60"
+              aria-label={t("results")}
             >
               <BarChart3 className="w-4 h-4" />
-              {t("results")}
             </Button>
             <ShareButton roomId={room.id} roomTopic={room.topic} />
             <RoomCardMenu
