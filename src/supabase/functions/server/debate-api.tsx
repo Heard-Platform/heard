@@ -47,6 +47,7 @@ import {
   RATE_LIMITED_ERROR,
 } from "./constants.tsx";
 import { orderStatements, processVote } from "./voting-utils.ts";
+import { loadPostLikeSummary } from "./post-like-utils.ts";
 import { calculateVoteStats } from "./vote-stats-utils.ts";
 import { filterFeedRooms, sortRoomsForFeed } from "./feed-utils.ts";
 import { checkEventPosting } from "./event-utils.ts";
@@ -562,9 +563,10 @@ app.get(
         return c.json({ error: "Room not found" }, 404);
       }
 
-      const [statements, merges] = await Promise.all([
+      const [statements, merges, likeSummary] = await Promise.all([
         getStatements(roomId),
         getMergesForRoom(roomId),
+        loadPostLikeSummary(roomId, c.get("userId")),
       ]);
 
       const mergeSourceIds = new Set(merges.map((m) => m.sourceStatementId));
@@ -579,6 +581,7 @@ app.get(
         room,
         statements: visibleStatements,
         rants,
+        likeSummary,
       });
     } catch (error) {
       console.error("Error fetching room status:", error);

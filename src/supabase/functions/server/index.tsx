@@ -46,6 +46,7 @@ import { accountApi } from "./account-api.ts";
 import { analyticsApi } from "./analytics-api.ts";
 import { eventApi } from "./event-api.tsx";
 import { cardApi } from "./card-api.tsx";
+import { postApi } from "./post-api.ts";
 import { alertsApi } from "./alerts-api.tsx";
 import { modApi } from "./mod-api.tsx";
 import { statementApprovalApi } from "./statement-approval-api.ts";
@@ -140,7 +141,7 @@ protect(dontValidate, ["orgs/*", "user/*",]);
 // Account
 protect(validateSession, [
   "account/*", "activity/*", "alerts/*", "analytics/*", "chance-card/*", "cover-card/*", "event/*", "events",
-  "feedback/*", "import-polis", "public-stats", "rant/*", "room/*", "rooms/*",
+  "feedback/*", "import-polis", "post/*", "public-stats", "rant/*", "room/*", "rooms/*",
   "statement/*", "subheard/*", "subheards", "subheards/*", "swipe-six", "swipe-six/*",
   "upload-debate-image", "user-rank", "vine/*", "youtube-card/*",
 ]);
@@ -212,6 +213,7 @@ app.route("/", ggwashImportApi);
 app.route("/", userRankApi);
 app.route("/", eventApi);
 app.route("/", cardApi);
+app.route("/", postApi);
 app.route("/", performanceTestApi);
 app.route("/", stripeApi);
 app.route("/", fundingApi);
