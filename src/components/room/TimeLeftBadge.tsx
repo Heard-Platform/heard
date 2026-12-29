@@ -1,16 +1,25 @@
 // @ts-ignore
 import { toast } from "sonner@2.0.3";
+import { Clock, Flame } from "lucide-react";
 import { Badge } from "../ui/badge";
+import { cn } from "../ui/utils";
 import { getTimeRemaining, ONE_WEEK_MS } from "../../utils/time";
 import { useState, useEffect } from "react";
+import { useTranslation } from "react-i18next";
 import moment from "moment";
 
 interface TimeLeftBadgeProps {
   endTime: number | undefined;
   createdAt: number;
   isRealtime: boolean;
-  variant?: "badge" | "text";
+  variant?: "badge" | "text" | "pill";
 }
+
+const PILL_CLASS =
+  "h-[26px] rounded-full px-2.5 font-semibold cursor-pointer";
+const CALM_PILL_CLASS = "inactive-bg secondary-text-strong";
+const SOON_PILL_CLASS = "attention-bg attention-text";
+const LAST_CALL_PILL_CLASS = "attention-solid-bg animate-pulse";
 
 export function TimeLeftBadge({
   endTime,
@@ -18,6 +27,7 @@ export function TimeLeftBadge({
   isRealtime,
   variant = "badge",
 }: TimeLeftBadgeProps) {
+  const { t } = useTranslation(["postHeader"]);
   const [currentTime, setCurrentTime] = useState(Date.now());
 
   useEffect(() => {
@@ -39,10 +49,33 @@ export function TimeLeftBadge({
 
   const handleTap = () => {
     const humanized = moment.duration(effectiveEndTime - currentTime).humanize();
-    toast(`Voting ends in ${humanized}`);
+    toast(t("votingEnds", { duration: humanized }));
   };
 
-  if (variant === "text") {
+  if (variant === "pill") {
+    const isLastCall =
+      timeRemaining.urgency === "high" ||
+      timeRemaining.urgency === "critical";
+    const isCalm = timeRemaining.urgency === "low";
+    const pillClass = cn(
+      PILL_CLASS,
+      isCalm && CALM_PILL_CLASS,
+      timeRemaining.urgency === "medium" && SOON_PILL_CLASS,
+      isLastCall && LAST_CALL_PILL_CLASS,
+    );
+    const timeLeftText = t(isLastCall ? "lastCall" : "timeLeft", {
+      time: timeRemaining.formatted,
+    });
+
+    return (
+      <Badge asChild className={pillClass}>
+        <button type="button" onClick={handleTap}>
+          {isCalm ? <Clock /> : <Flame />}
+          {timeLeftText}
+        </button>
+      </Badge>
+    );
+  } else if (variant === "text") {
     const getTextStyles = () => {
       if (timeRemaining.urgency === "critical")
         return "text-red-600 font-bold animate-pulse";
@@ -55,7 +88,7 @@ export function TimeLeftBadge({
 
     return (
       <span className={`text-sm shrink-0 cursor-pointer ${getTextStyles()}`} onClick={handleTap}>
-        {timeRemaining.formatted} left
+        {t("timeLeft", { time: timeRemaining.formatted })}
       </span>
     );
   } else {

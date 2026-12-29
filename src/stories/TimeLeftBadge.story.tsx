@@ -36,6 +36,21 @@ export function TimeLeftBadgeStory() {
 
         <div className="space-y-8">
           <div className="space-y-4">
+            <h2 className="text-foreground">Post header pill, every urgency</h2>
+            <div className="flex flex-wrap gap-3">
+              {badges.map((badge) => (
+                <TimeLeftBadge
+                  key={badge.label}
+                  endTime={badge.endTime}
+                  createdAt={tenSecAgoMs}
+                  isRealtime={true}
+                  variant="pill"
+                />
+              ))}
+            </div>
+          </div>
+
+          <div className="space-y-4">
             <h2 className="text-foreground">Low Urgency (Days) - Muted Green, No Pulse</h2>
             <div className="flex flex-wrap gap-3">
               {badges.slice(0, 3).map((badge, i) => (
