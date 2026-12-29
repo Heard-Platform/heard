@@ -613,18 +613,6 @@ export function RoomCard({
               onOpenRestartRoom={() => setShowRestartRoom(true)}
             />
           </div>
-
-
-          {isCompleted && showAnalysis && (
-            <div>
-              <DebateAnalysisView
-                roomId={room.id}
-                isDeveloper={isDeveloper}
-                isModerator={isHost}
-                onClose={handleCloseAnalysis}
-              />
-            </div>
-          )}
         </div>
 
       {showAnalysis && (
