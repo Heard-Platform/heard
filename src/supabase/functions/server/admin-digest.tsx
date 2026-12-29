@@ -5,8 +5,8 @@ import {
   getAllRealDebates,
   getAllSubHeards,
   getSentEmails,
-  SCRAPER_AUTHOR_IDS,
 } from "./kv-utils.tsx";
+import { IMPORTER_AUTHOR_IDS } from "./shared-constants.ts";
 import { getAllVotes } from "./model-utils.ts";
 import { selectAll } from "./db-utils.ts";
 import { User, UserEvent, Community } from "./types.tsx";
@@ -171,7 +171,7 @@ async function getNewPostsSince(
       .filter(
         (room) =>
           room.createdAt >= cutoffTime &&
-          !SCRAPER_AUTHOR_IDS.has(room.hostId) &&
+          !IMPORTER_AUTHOR_IDS.has(room.hostId) &&
           !devUserIds.has(room.hostId)
       )
       .map((room) => ({ title: room.topic, url: getRoomUrl(room.id) }));
@@ -191,7 +191,7 @@ async function getNewStatementsSince(
       .filter(
         (statement) =>
           statement.timestamp >= cutoffTime &&
-          !SCRAPER_AUTHOR_IDS.has(statement.author) &&
+          !IMPORTER_AUTHOR_IDS.has(statement.author) &&
           !devUserIds.has(statement.author)
       )
       .map((statement) => ({

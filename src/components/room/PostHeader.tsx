@@ -3,7 +3,7 @@ import { useTranslation } from "react-i18next";
 import type { DebateRoom } from "../../types";
 import { getAnonymousAuthor } from "../../utils/anonymous-author";
 import { DEFAULT_AVATAR } from "../../utils/constants/avatars";
-import { IMPORTER_HOST_IDS } from "../../utils/constants/importers";
+import { IMPORTER_AUTHOR_IDS } from "../../utils/constants/shared";
 import { formatSubHeardDisplay } from "../../utils/subheard";
 import { CommunityIcon } from "../community/CommunityIcon";
 import { ProfilePic } from "../widgets/ProfilePic";
@@ -35,7 +35,7 @@ export function PostHeader({
 }: PostHeaderProps) {
   const { t } = useTranslation(["postHeader"]);
 
-  const isImported = IMPORTER_HOST_IDS.includes(room.hostId);
+  const isImported = IMPORTER_AUTHOR_IDS.has(room.hostId);
   const { adjective, animal } = getAnonymousAuthor(room.id);
   const authorText = isImported
     ? t("addedByHeard")
