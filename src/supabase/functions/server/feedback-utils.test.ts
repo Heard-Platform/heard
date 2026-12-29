@@ -30,6 +30,14 @@ Deno.test("reassignAnonymousVotes - moves anon votes to the account", () => {
   );
 });
 
+Deno.test("reassignAnonymousVotes - leaves the database id behind", () => {
+  const storedVote = { id: 7, ...vote("anon", "enjoying", "agree") };
+  assertEquals(
+    reassignAnonymousVotes([storedVote], [], "real"),
+    [vote("real", "enjoying", "agree")],
+  );
+});
+
 Deno.test("reassignAnonymousVotes - keeps the account's vote when both voted on a statement", () => {
   assertEquals(
     reassignAnonymousVotes(
