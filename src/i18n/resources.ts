@@ -1,5 +1,7 @@
 import enPostControls from "./locales/en/postControls.json";
 import esPostControls from "./locales/es/postControls.json";
+import enPostHeader from "./locales/en/postHeader.json";
+import esPostHeader from "./locales/es/postHeader.json";
 import enCardMaker from "./locales/en/cardMaker.json";
 import esCardMaker from "./locales/es/cardMaker.json";
 import enDeck from "./locales/en/deck.json";
@@ -18,6 +20,7 @@ export const defaultNS = "common";
 export const resources = {
   en: {
     postControls: enPostControls,
+    postHeader: enPostHeader,
     cardMaker: enCardMaker,
     deck: enDeck,
     pickerCard: enPickerCard,
@@ -27,6 +30,7 @@ export const resources = {
   },
   es: {
     postControls: esPostControls,
+    postHeader: esPostHeader,
     cardMaker: esCardMaker,
     deck: esDeck,
     pickerCard: esPickerCard,

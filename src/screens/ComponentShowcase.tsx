@@ -61,6 +61,7 @@ import { BridgeStatementsSectionStory } from "../stories/BridgeStatementsSection
 import { StatementSpectrumStory } from "../stories/StatementSpectrum.story";
 import { UserTimelineChartStory } from "../stories/UserTimelineChart.story";
 import { LikeButtonStory } from "../stories/LikeButton.story";
+import { PostHeaderStory } from "../stories/PostHeader.story";
 import { DailyCountsChartStory } from "../stories/DailyCountsChart.story";
 import { RealUsersChartStory } from "../stories/RealUsersChart.story";
 import { RoomCardStory } from "../stories/RoomCard.story";
@@ -216,6 +217,7 @@ export function ComponentShowcase({ onExit }: ComponentShowcaseProps) {
                 <TabsTrigger value="statement-spectrum">Statement Spectrum</TabsTrigger>
                 <TabsTrigger value="user-timeline">User Timeline</TabsTrigger>
                 <TabsTrigger value="like-button">Like Button</TabsTrigger>
+                <TabsTrigger value="post-header">Post Header</TabsTrigger>
                 <TabsTrigger value="daily-counts-chart">Daily Counts Chart</TabsTrigger>
                 <TabsTrigger value="real-users-chart">Real Users Chart</TabsTrigger>
                 <TabsTrigger value="room-card">Room Card</TabsTrigger>
@@ -440,6 +442,9 @@ export function ComponentShowcase({ onExit }: ComponentShowcaseProps) {
               </TabsContent>
               <TabsContent value="like-button">
                 <LikeButtonStory />
+              </TabsContent>
+              <TabsContent value="post-header">
+                <PostHeaderStory />
               </TabsContent>
               <TabsContent value="daily-counts-chart">
                 <DailyCountsChartStory />

@@ -710,6 +710,34 @@
   }
 }
 
+.community-color-1 {
+  --community-color: var(--color-emerald-700);
+}
+
+.community-color-2 {
+  --community-color: var(--color-orange-700);
+}
+
+.community-color-3 {
+  --community-color: var(--color-blue-700);
+}
+
+.community-color-4 {
+  --community-color: var(--color-amber-700);
+}
+
+.community-color-5 {
+  --community-color: var(--color-violet-700);
+}
+
+.community-icon-bg {
+  background-color: color-mix(in oklab, var(--community-color) 15%, var(--color-white));
+}
+
+.community-icon-text {
+  color: var(--community-color);
+}
+
 .approval-section-color-1 {
   --approval-section-color: var(--color-sky-600);
 }

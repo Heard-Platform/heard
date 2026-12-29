@@ -1,0 +1,25 @@
+{
+  "anonymousAuthor": "Asked by a {{adjective}} {{animal}}",
+  "addedByHeard": "Added by Heard",
+  "adjectives": {
+    "curious": "curious",
+    "hopeful": "hopeful",
+    "thoughtful": "thoughtful",
+    "kind": "kind",
+    "friendly": "friendly",
+    "gentle": "gentle",
+    "brave": "brave",
+    "clever": "clever"
+  },
+  "animals": {
+    "monkey": "monkey",
+    "koala": "koala",
+    "rhino": "rhino",
+    "elephant": "elephant",
+    "sloth": "sloth",
+    "panda": "panda"
+  },
+  "timeLeft": "{{time}} left",
+  "lastCall": "Last call · {{time}}",
+  "votingEnds": "Voting ends in {{duration}}"
+}
