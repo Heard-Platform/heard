@@ -24,8 +24,9 @@ import {
   shouldNudgeRespond,
 } from "../utils/add-response-nudge";
 import { ANONYMOUS_ACTION_NOT_ALLOWED_ERROR } from "../utils/constants/errors";
-import { DebateRoom, Statement, VoteType, UserSession, FullCoverData } from "../types";
+import { DebateRoom, PostLikeSummary, Statement, VoteType, UserSession, FullCoverData } from "../types";
 import { RoomCardMenu } from "./room/RoomCardMenu";
+import { LikeButton } from "./room/LikeButton";
 import { ShareButton } from "./ShareButton";
 import { HideAndMergeModal } from "./room/mod/HideAndMergeModal";
 import { EditRoomModal } from "./room/mod/EditRoomModal";
@@ -35,6 +36,7 @@ import { DisplayModeScreen } from "./DisplayModeScreen";
 import { useDebateSession } from "../hooks/useDebateSession";
 import { useFeedbackCardsContext } from "../contexts/FeedbackCardsContext";
 import { useFeedbackCardFlow } from "../hooks/useFeedbackCardFlow";
+import { usePostLike } from "../hooks/usePostLike";
 import { api } from "../utils/api";
 import { FeatureFlags, isFeatureEnabled } from "../utils/constants/feature-flags";
 import { LinkedText } from "./widgets/LinkedText";
@@ -57,6 +59,7 @@ import {
 interface RoomCardProps {
   room: DebateRoom;
   statements: Statement[];
+  likeSummary?: PostLikeSummary;
   loadingStatements: boolean;
   isDeveloper: boolean;
   isActive: boolean;
@@ -85,6 +88,7 @@ const ADD_RESPONSE_ICON_CLASS = "w-4 h-4 add-response-icon";
 export function RoomCard({
   room,
   statements,
+  likeSummary,
   loadingStatements,
   isDeveloper,
   isActive,
@@ -130,6 +134,10 @@ export function RoomCard({
     markCoverCardSwiped,
     saveDemographicAnswers,
   } = useDebateSession();
+  const { shownLikeSummary, handleToggleLike } = usePostLike(
+    room.id,
+    likeSummary,
+  );
   const { pickFeedbackForRoom, recordVote } = useFeedbackCardsContext();
 
   const isEventPost = !!room.eventId;
@@ -594,6 +602,12 @@ export function RoomCard({
             >
               <BarChart3 className="w-4 h-4" />
             </Button>
+            {isFeatureEnabled(FeatureFlags.POST_LIKES) && shownLikeSummary && (
+              <LikeButton
+                {...shownLikeSummary}
+                onToggle={handleToggleLike}
+              />
+            )}
             <ShareButton roomId={room.id} roomTopic={room.topic} />
             <RoomCardMenu
               room={room}

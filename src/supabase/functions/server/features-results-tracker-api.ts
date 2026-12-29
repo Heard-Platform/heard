@@ -1,6 +1,6 @@
 import { Hono } from "npm:hono";
 import { getAllRealUsers, getWebDriverUsers, getAllAskTheDataRecords } from "./kv-utils.tsx";
-import { getAllEventsOfType, getUserReports, getFlyerEmails, getFlyerScans, getCertifyCardEvents, getOneBillionEvents, getFundingEvents, getOrganizersEvents, getUniqueUserIdsForEvent, countEventsOfType, getCommunityTeaserEvents, getCreateRoomEvents, getAllAppFeedbackVotes } from "./model-utils.ts";
+import { getAllEventsOfType, getUserReports, getFlyerEmails, getFlyerScans, getCertifyCardEvents, getOneBillionEvents, getFundingEvents, getOrganizersEvents, getUniqueUserIdsForEvent, countEventsOfType, getCommunityTeaserEvents, getCreateRoomEvents, getAllAppFeedbackVotes, getAllPostLikes } from "./model-utils.ts";
 import { countRecords, selectAllWithoutLimit } from "./db-utils.ts";
 import type { Event, UserEvent } from "./types.tsx";
 import { toTimestamp } from "./time-utils.ts";
@@ -11,7 +11,7 @@ import { RATE_LIMIT_HIT_EVENTS } from "./rate-limit-utils.ts";
 import { loadDailyUserCounts } from "./daily-user-counts-utils.ts";
 import { FIRST_INTERACTION_TRACKING_START } from "./bot-detection-utils.ts";
 import { RANT_LIST_USED_AS_WRITTEN_EVENT } from "./rant-prompt-utils.ts";
-import { getClusterNamingTokens, getClusterStabilityStats, getResponseVotesNotifStats, getFlyerSwipeFunnel, getSwipeSixFunnel, getSwipeSixDailyCompletions, buildCreateRoomFunnel, getFlyerLandingFunnel, getFlyerScreenFunnel, getPersonalFlyerScreenLoadTimes, FLYER_SCREEN_EVENTS, PERSONAL_FLYER_SCREEN_EVENTS, buildEventReportOpens, REPORT_OPENED_EVENT } from "./feature-tracker-utils.ts";
+import { getClusterNamingTokens, getClusterStabilityStats, getResponseVotesNotifStats, getFlyerSwipeFunnel, getSwipeSixFunnel, getSwipeSixDailyCompletions, buildCreateRoomFunnel, buildDailyCounts, getFlyerLandingFunnel, getFlyerScreenFunnel, getPersonalFlyerScreenLoadTimes, FLYER_SCREEN_EVENTS, PERSONAL_FLYER_SCREEN_EVENTS, buildEventReportOpens, REPORT_OPENED_EVENT } from "./feature-tracker-utils.ts";
 
 const app = new Hono();
 
@@ -79,6 +79,7 @@ app.get("/make-server-f1a393b4/stats/features", async (c) => {
       rantListsUsedAsWritten,
       events,
       dailyUserCounts,
+      allPostLikes,
     ] = await Promise.all([
       getAllRealUsers(),
       getWebDriverUsers(),
@@ -141,6 +142,7 @@ app.get("/make-server-f1a393b4/stats/features", async (c) => {
       countEventsOfType(RANT_LIST_USED_AS_WRITTEN_EVENT),
       selectAllWithoutLimit<Event>("events"),
       loadDailyUserCounts(),
+      getAllPostLikes(),
     ]);
 
     const webDriverUsers = webDriverUserList.length;
@@ -236,6 +238,17 @@ app.get("/make-server-f1a393b4/stats/features", async (c) => {
     const realNonDevUserIds = new Set(
       users.filter((u) => !u.isDeveloper).map((u) => u.id),
     );
+    const realPostLikes = allPostLikes.filter((like) =>
+      realNonDevUserIds.has(like.userId),
+    );
+    const postLikes = {
+      count: realPostLikes.length,
+      dailyCounts: buildDailyCounts(
+        realPostLikes.map((like) => like.createdAt),
+        Date.now(),
+      ),
+    };
+    const postLikesSince = new Date("2026-12-29").getTime();
     const createRoomFunnel = buildCreateRoomFunnel(createRoomEventRows, realNonDevUserIds);
 
     const oneBillionCounts: Record<string, number> = {};
@@ -554,6 +567,8 @@ app.get("/make-server-f1a393b4/stats/features", async (c) => {
       flyerEmailsSentSince,
       dailyUserCounts,
       dailyUserCountsSince: FIRST_INTERACTION_TRACKING_START,
+      postLikes,
+      postLikesSince,
     });
   } catch (error) {
     console.error("Error fetching feature stats:", error);

@@ -656,6 +656,13 @@ class ApiClient extends BaseApiClient {
     });
   }
 
+  async setPostLiked(postId: string, isLiked: boolean) {
+    return this.request<undefined>(`/post/${postId}/like`, {
+      method: "POST",
+      body: JSON.stringify({ isLiked }),
+    });
+  }
+
   async saveDemographicAnswers(
     questionId: string,
     answers: string[],

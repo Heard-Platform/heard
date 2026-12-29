@@ -1,12 +1,15 @@
 import { useState } from "react";
+import { I18nextProvider } from "react-i18next";
+import i18n from "../i18n";
 import { RoomCard } from "../components/RoomCard";
+import { FeedPhoneFrame, WideFrame } from "./Frames";
 import { StoryContainer } from "./StoryContainer";
 import { mockRooms, mockStatements } from "./mockData";
 import { RoomAlertsProvider } from "../contexts/RoomAlertsContext";
 import { Toaster } from "../components/ui/sonner";
 import { DebateSessionProvider } from "../hooks/useDebateSession";
 import { FeedbackCardsProvider } from "../contexts/FeedbackCardsContext";
-import type { Statement, VoteType, UserSession } from "../types";
+import type { PostLikeSummary, Statement, VoteType, UserSession } from "../types";
 import { GEORGETOWN_EVENT_ID } from "../utils/constants/events";
 import { CAMPUS_EVENT_QUESTIONS } from "./EventOnboarding.story";
 
@@ -118,15 +121,28 @@ const buildStoryUserStatement = (roomId: string, text: string): Statement => ({
   round: 1,
 });
 
+const SOME_LIKES: PostLikeSummary = { likeCount: 12, isLiked: false };
+const THOUSANDS_OF_LIKES: PostLikeSummary = {
+  likeCount: 1234,
+  isLiked: false,
+};
+
+const spanishI18n = i18n.cloneInstance({ lng: "es" });
+
 function RoomCardWrapper({
   room,
   statements,
+  likeSummary = SOME_LIKES,
   loadingStatements = false,
+  isSmallScreen = false,
 }: {
   room: typeof activeRoom;
   statements: typeof activeStatements;
+  likeSummary?: PostLikeSummary;
   loadingStatements?: boolean;
+  isSmallScreen?: boolean;
 }) {
+  const Frame = isSmallScreen ? FeedPhoneFrame : WideFrame;
   const [localStatements, setLocalStatements] = useState(statements);
 
   const handleVote = async (statement: Statement, voteType: VoteType) => {
@@ -144,39 +160,64 @@ function RoomCardWrapper({
   return (
     <DebateSessionProvider showcaseOverrides={{ safelyGetUser: () => mockUser }}>
       <FeedbackCardsProvider>
-        <div className="bg-slate-100 rounded-lg p-6 flex justify-center">
-          <div className="w-full max-w-md">
-            <RoomCard
-              room={room}
-              statements={localStatements}
-              loadingStatements={loadingStatements}
-              isDeveloper={true}
-              isActive={true}
-              user={mockUser}
-              currentSubHeard={undefined}
-              onSubmitStatement={async (roomId, text) => {
-                console.log("Submit:", { roomId, text });
-                setLocalStatements((previousStatements) => [
-                  ...previousStatements,
-                  buildStoryUserStatement(roomId, text),
-                ]);
-              }}
-              onVoteOnStatement={handleVote}
-              onRefreshStatements={async () => {
-                console.log("Refresh statements");
-              }}
-              onDiscussStatement={(text) => console.log("Discuss:", text)}
-              onShowAccountSetupModal={(feature) =>
-                console.log("Account setup:", feature)
-              }
-              onSubHeardChange={(subHeard) =>
-                console.log("Subheard change:", subHeard)
-              }
-            />
-          </div>
-        </div>
+        <Frame>
+          <RoomCard
+            room={room}
+            statements={localStatements}
+            likeSummary={likeSummary}
+            loadingStatements={loadingStatements}
+            isDeveloper={true}
+            isActive={true}
+            user={mockUser}
+            currentSubHeard={undefined}
+            onSubmitStatement={async (roomId, text) => {
+              console.log("Submit:", { roomId, text });
+              setLocalStatements((previousStatements) => [
+                ...previousStatements,
+                buildStoryUserStatement(roomId, text),
+              ]);
+            }}
+            onVoteOnStatement={handleVote}
+            onRefreshStatements={async () => {
+              console.log("Refresh statements");
+            }}
+            onDiscussStatement={(text) => console.log("Discuss:", text)}
+            onShowAccountSetupModal={(feature) =>
+              console.log("Account setup:", feature)
+            }
+            onSubHeardChange={(subHeard) =>
+              console.log("Subheard change:", subHeard)
+            }
+          />
+        </Frame>
       </FeedbackCardsProvider>
     </DebateSessionProvider>
+  );
+}
+
+function SmallScreenRoomCards() {
+  const cards = (
+    <>
+      <RoomCardWrapper
+        room={noCoverRoom}
+        statements={noCoverStatements}
+        likeSummary={THOUSANDS_OF_LIKES}
+        isSmallScreen
+      />
+      <RoomCardWrapper
+        room={completedRoom}
+        statements={completedStatements}
+        likeSummary={THOUSANDS_OF_LIKES}
+        isSmallScreen
+      />
+    </>
+  );
+
+  return (
+    <div className="flex flex-wrap gap-6">
+      {cards}
+      <I18nextProvider i18n={spanishI18n}>{cards}</I18nextProvider>
+    </div>
   );
 }
 
@@ -204,6 +245,13 @@ export function RoomCardStory() {
                 statements={completedStatements}
               />
             ),
+          },
+          {
+            id: "small-screen",
+            label: "Small screen",
+            description:
+              "Checks that the whole button row fits on a 375px wide phone, with likes in the thousands. Nothing should be cut off on the right.",
+            children: <SmallScreenRoomCards />,
           },
           {
             id: "loading",

@@ -567,6 +567,9 @@ export const getPostLikes = async (
 ): Promise<PostLike[]> =>
   selectAllWithoutLimit<PostLike>(POST_LIKES_TABLE_NAME, { postId });
 
+export const getAllPostLikes = async (): Promise<PostLike[]> =>
+  selectAllWithoutLimit<PostLike>(POST_LIKES_TABLE_NAME);
+
 export const getPostLikesForUser = async (
   userId: string,
 ): Promise<PostLike[]> =>

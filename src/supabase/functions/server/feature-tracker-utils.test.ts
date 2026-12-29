@@ -1,6 +1,7 @@
 import { assertEquals } from "https://deno.land/std@0.224.0/assert/mod.ts";
 import {
   buildCreateRoomFunnel,
+  buildDailyCounts,
   buildEventReportOpens,
   buildFlyerLandingFunnel,
   buildFlyerScreenFunnel,
@@ -238,6 +239,25 @@ Deno.test("buildSwipeSixDailyCompletions - fills each day in the window, oldest 
     { date: "2026-10-17", count: 1 },
     { date: "2026-10-18", count: 0 },
     { date: "2026-10-19", count: 2 },
+  ]);
+});
+
+Deno.test("buildDailyCounts - counts the last 7 Eastern days, oldest first", () => {
+  const noonEasternDec29 = Date.parse("2026-12-29T17:00:00Z");
+  const createdAts = [
+    "2026-12-29T15:00:00+00:00",
+    "2026-12-29T04:30:00+00:00",
+    "2026-12-23T15:00:00+00:00",
+    "2026-12-22T15:00:00+00:00",
+  ];
+  assertEquals(buildDailyCounts(createdAts, noonEasternDec29), [
+    { date: "2026-12-23", count: 1 },
+    { date: "2026-12-24", count: 0 },
+    { date: "2026-12-25", count: 0 },
+    { date: "2026-12-26", count: 0 },
+    { date: "2026-12-27", count: 0 },
+    { date: "2026-12-28", count: 1 },
+    { date: "2026-12-29", count: 1 },
   ]);
 });
 

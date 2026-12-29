@@ -3,5 +3,6 @@
   "results": "Resultados",
   "like": "Me gusta ({{likeCount}})",
   "firstLike": "¡Primer me gusta!",
+  "likeFailed": "⚠️ No se pudo guardar tu me gusta. Inténtalo de nuevo.",
   "completed": "Finalizada"
 }

@@ -3,5 +3,6 @@
   "results": "Results",
   "like": "Like ({{likeCount}})",
   "firstLike": "First like!",
+  "likeFailed": "⚠️ Your like couldn't be saved. Please try again.",
   "completed": "Completed"
 }

@@ -11,6 +11,7 @@ import type {
   RoomEdits,
   VoteOnStatementOptions,
   SubmitStatementOptions,
+  PostLikeSummary,
   Statement,
   StatementMerge,
   StatementTag,
@@ -106,6 +107,10 @@ interface DebateSessionContextType {
   submitFlyerEmail: (email: string) => Promise<ApiResponse | null>;
   markChanceCardSwiped: (roomId: string) => Promise<void>;
   markCoverCardSwiped: (roomId: string) => Promise<void>;
+  setPostLiked: (
+    postId: string,
+    isLiked: boolean,
+  ) => Promise<ApiResponse | null>;
   saveDemographicAnswers: (
     questionId: string,
     answers: string[],
@@ -128,6 +133,7 @@ interface DebateSessionContextType {
   ) => Promise<ApiResponse<{ room: DebateRoom }> | null>;
   setRoomInactive: (roomId: string) => Promise<boolean>;
   roomStatements: Record<string, Statement[]>;
+  postLikeSummaries: Record<string, PostLikeSummary>;
   getRoomStatements: (roomId: string) => Promise<Statement[]>;
   getRoomAnalysis: (roomId: string) => Promise<AnalysisData | null>;
   askTheData: (roomId: string, question: string) => Promise<ApiResponse<AskTheDataResponse>>;
@@ -220,6 +226,9 @@ export function DebateSessionProvider(
   const [error, setError] = useState<string | null>(null);
   const [roomStatements, setRoomStatements] = useState<
     Record<string, Statement[]>
+  >({});
+  const [postLikeSummaries, setPostLikeSummaries] = useState<
+    Record<string, PostLikeSummary>
   >({});
 
   const safelyGetUser = useCallback(() => {
@@ -603,6 +612,14 @@ export function DebateSessionProvider(
     }, [],
   );
 
+  const setPostLiked = useCallback(
+    async (postId: string, isLiked: boolean) =>
+      safelyMakeApiCall<undefined>(() =>
+        api.setPostLiked(postId, isLiked),
+      ),
+    [safelyMakeApiCall],
+  );
+
   const saveDemographicAnswers = useCallback(
     async (questionId: string, answers: string[]) =>
       safelyMakeApiCall<undefined>(() =>
@@ -831,10 +848,14 @@ export function DebateSessionProvider(
       try {
         const response = await api.getRoomStatus(roomId);
         if (response.success && response.data) {
-          const statements = response.data.statements || [];
+          const { statements = [], likeSummary } = response.data;
           setRoomStatements((prev) => ({
             ...prev,
             [roomId]: statements,
+          }));
+          setPostLikeSummaries((prev) => ({
+            ...prev,
+            [roomId]: likeSummary,
           }));
           return statements;
         }
@@ -1024,6 +1045,7 @@ export function DebateSessionProvider(
     setUser(null);
     setActiveRooms([]);
     setRoomStatements({});
+    setPostLikeSummaries({});
     setError(null);
     clearSessionId("reset_session");
   }, []);
@@ -1119,6 +1141,7 @@ export function DebateSessionProvider(
     restartRoom,
     setRoomInactive,
     roomStatements,
+    postLikeSummaries,
     getRoomStatements,
     getRoomAnalysis,
     getStatementMerges,
@@ -1135,6 +1158,7 @@ export function DebateSessionProvider(
     setStatementHidden,
     markChanceCardSwiped,
     markCoverCardSwiped,
+    setPostLiked,
     saveDemographicAnswers,
     getSubHeards,
     getExplorableSubHeards,
@@ -1298,6 +1322,10 @@ export function DebateSessionProvider(
       },
       markCoverCardSwiped: async () => {
         console.log("[Showcase] markCoverCardSwiped called");
+      },
+      setPostLiked: async () => {
+        console.log("[Showcase] setPostLiked called");
+        return { success: true };
       },
       saveDemographicAnswers: async () => {
         console.log("[Showcase] saveDemographicAnswers called");

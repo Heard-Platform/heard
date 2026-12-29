@@ -40,6 +40,7 @@ import {
   Network,
   MessageSquare,
   Ticket,
+  ThumbsUp,
   Timer,
 } from "lucide-react";
 import { api } from "../../utils/api";
@@ -51,6 +52,7 @@ import { FlyerSwipeFunnelChart } from "./feature-tracker/FlyerSwipeFunnelChart";
 import { SwipeSixFunnelChart } from "./feature-tracker/SwipeSixFunnelChart";
 import { FlyerLandingFunnelChart } from "./feature-tracker/FlyerLandingFunnelChart";
 import { CreateRoomFunnelChart } from "./feature-tracker/CreateRoomFunnelChart";
+import { DailyCountsChart } from "./feature-tracker/DailyCountsChart";
 import { EventReportOpensList } from "./feature-tracker/EventReportOpensList";
 import { FlyerScreenFunnelChart } from "./feature-tracker/FlyerScreenFunnelChart";
 import { RealUsersChart } from "./feature-tracker/RealUsersChart";
@@ -558,6 +560,16 @@ export function FeatureResultsTracker({ onExit }: FeatureResultsTrackerProps) {
       getValue: (s) => s.dailyUserCounts.at(-1)?.realUsers ?? 0,
       getDate: (s) => s.dailyUserCountsSince,
       renderExtra: (s) => <RealUsersChart dailyUserCounts={s.dailyUserCounts} />,
+    },
+    {
+      icon: ThumbsUp,
+      iconColor: "text-pink-600",
+      bgColor: "bg-pink-100",
+      title: "Post Likes",
+      description: "Likes on posts by real users, not counting developers. The chart shows the last 7 days (Eastern time). Unliking removes the like from its day",
+      getValue: (s) => s.postLikes.count,
+      getDate: (s) => s.postLikesSince,
+      renderExtra: (s) => <DailyCountsChart countLabel="Likes" dailyCounts={s.postLikes.dailyCounts} />,
     },
     {
       icon: SquarePen,

@@ -118,7 +118,8 @@ const RoomScrollerInner = forwardRef<
     const [loadingRooms, setLoadingRooms] = useState<
       Record<string, boolean>
     >({});
-    const { getRoomStatements } = useDebateSession();
+    const { getRoomStatements, postLikeSummaries } =
+      useDebateSession();
 
     // Combine the swipe six banner (at top), rooms, and a "create new" card at the end
     const leadingCards: Card[] = swipeSixItems ? [{ id: "swipe-six", cardType: "swipe_six", items: swipeSixItems }] : [];
@@ -348,6 +349,7 @@ const RoomScrollerInner = forwardRef<
                   <RoomCard
                     room={room}
                     statements={roomStatements[room.id] || []}
+                    likeSummary={postLikeSummaries[room.id]}
                     isDeveloper={isDeveloper}
                     isActive={index === currentIndex}
                     user={user}

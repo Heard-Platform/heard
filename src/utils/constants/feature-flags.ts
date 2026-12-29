@@ -22,6 +22,7 @@ export enum FeatureFlags {
   EVENT_CARDS = "EVENT_CARDS",
   REPORT_AUDIENCE_SWITCH = "REPORT_AUDIENCE_SWITCH",
   REPORT_DEMOGRAPHICS = "REPORT_DEMOGRAPHICS",
+  POST_LIKES = "POST_LIKES",
 }
 
 export interface FeatureFlagsConfig {
@@ -44,6 +45,7 @@ export interface FeatureFlagsConfig {
   [FeatureFlags.EVENT_CARDS]: boolean;
   [FeatureFlags.REPORT_AUDIENCE_SWITCH]: boolean;
   [FeatureFlags.REPORT_DEMOGRAPHICS]: boolean;
+  [FeatureFlags.POST_LIKES]: boolean;
 }
 
 export const FEATURE_FLAGS: Record<Environment, FeatureFlagsConfig> = {
@@ -67,6 +69,7 @@ export const FEATURE_FLAGS: Record<Environment, FeatureFlagsConfig> = {
     EVENT_CARDS: true,
     REPORT_AUDIENCE_SWITCH: true,
     REPORT_DEMOGRAPHICS: true,
+    POST_LIKES: true,
   },
   development: {
     ONLY_JOINED_COMMUNITIES: true,
@@ -88,6 +91,7 @@ export const FEATURE_FLAGS: Record<Environment, FeatureFlagsConfig> = {
     EVENT_CARDS: true,
     REPORT_AUDIENCE_SWITCH: true,
     REPORT_DEMOGRAPHICS: true,
+    POST_LIKES: true,
   }
 }
 
