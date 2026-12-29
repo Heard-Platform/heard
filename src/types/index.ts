@@ -1233,6 +1233,11 @@ export interface FeatureResults {
   flyerEmailsSentSince: number;
 }
 
+export interface DailyCount {
+  date: string;
+  count: number;
+}
+
 export interface DailyUserCount {
   date: string;
   users: number;
