@@ -173,6 +173,20 @@ export function buildSwipeSixDailyCompletions(
   return getEasternDatesEndingAt(now, days).map((date) => ({ date, count: counts[date] ?? 0 }));
 }
 
+const DAILY_COUNTS_WINDOW_DAYS = 7;
+
+export const buildDailyCounts = (
+  createdAts: string[],
+  now: number,
+): { date: string; count: number }[] => {
+  const countsByDate = _.countBy(createdAts, (createdAt: string) =>
+    getEasternDate(toTimestamp(createdAt)),
+  );
+  return getEasternDatesEndingAt(now, DAILY_COUNTS_WINDOW_DAYS).map(
+    (date) => ({ date, count: countsByDate[date] ?? 0 }),
+  );
+};
+
 export const getSwipeSixFunnel = async () => buildSwipeSixFunnel(await getSwipeSixEvents());
 
 export const getSwipeSixDailyCompletions = async () => {

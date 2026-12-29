@@ -1213,6 +1213,8 @@ export interface FeatureResults {
   swipeSixFunnelSince: number;
   dailyUserCounts: DailyUserCount[];
   dailyUserCountsSince: number;
+  postLikes: { count: number; dailyCounts: DailyCount[] };
+  postLikesSince: number;
   createRoomFunnel: { opened: number; reviewed: number; created: number; shared: number };
   createRoomFunnelSince: number;
   eventReportOpens: {
