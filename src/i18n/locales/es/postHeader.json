@@ -1,6 +1,23 @@
 {
-  "anonymousAuthor": "Pregunta anónima",
+  "anonymousAuthor": "De un {{animal}} {{adjective}}",
   "addedByHeard": "Agregado por Heard",
+  "adjectives": {
+    "curious": "curioso",
+    "hopeful": "optimista",
+    "thoughtful": "reflexivo",
+    "kind": "amable",
+    "friendly": "amistoso",
+    "gentle": "tranquilo",
+    "brave": "valiente",
+    "clever": "listo"
+  },
+  "animals": {
+    "koala": "koala",
+    "rhino": "rinoceronte",
+    "elephant": "elefante",
+    "sloth": "oso perezoso",
+    "panda": "panda"
+  },
   "timeLeft": "Cierra en {{time}}",
   "lastCall": "Cierra en {{time}}",
   "votingEnds": "La votación termina en {{duration}}"

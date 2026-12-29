@@ -1,9 +1,10 @@
 import { describe, expect, it } from "vitest";
+import { resources } from "../i18n/resources";
 import {
   ANONYMOUS_AUTHOR_ADJECTIVES,
+  ANONYMOUS_AUTHOR_ANIMALS,
   getAnonymousAuthor,
 } from "./anonymous-author";
-import { AVATAR_ANIMALS } from "./constants/avatar-animals";
 
 const samplePostIds = Array.from(
   { length: 2000 },
@@ -25,7 +26,23 @@ describe("getAnonymousAuthor", () => {
       }),
     );
     expect(authorNames.size).toBe(
-      ANONYMOUS_AUTHOR_ADJECTIVES.length * AVATAR_ANIMALS.length,
+      ANONYMOUS_AUTHOR_ADJECTIVES.length *
+        ANONYMOUS_AUTHOR_ANIMALS.length,
     );
   });
+});
+
+describe("anonymous author translations", () => {
+  it.each(["en", "es"] as const)(
+    "names every adjective and animal in %s",
+    (language) => {
+      const { adjectives, animals } = resources[language].postHeader;
+      expect(Object.keys(adjectives).sort()).toEqual(
+        [...ANONYMOUS_AUTHOR_ADJECTIVES].sort(),
+      );
+      expect(Object.keys(animals).sort()).toEqual(
+        [...ANONYMOUS_AUTHOR_ANIMALS].sort(),
+      );
+    },
+  );
 });
