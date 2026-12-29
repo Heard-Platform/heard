@@ -1,4 +1,4 @@
-import { DebateRoom, Rant, Statement, UserSession } from ".";
+import { DebateRoom, PostLikeSummary, Rant, Statement, UserSession } from ".";
 import { SingleQRScanResult } from "../components/room/QRScanResultDialog";
 
 export type UserSessionResponse = {
@@ -10,6 +10,7 @@ export type RoomStatusResponse = {
   room: DebateRoom;
   statements: Statement[];
   rants: Rant[];
+  likeSummary: PostLikeSummary;
 };
 
 export type FlyerVoteResponse = Omit<SingleQRScanResult, 'mode'> & {

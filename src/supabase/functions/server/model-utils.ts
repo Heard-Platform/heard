@@ -17,6 +17,7 @@ import {
   RoomDemographicQuestion,
   NewUserEvent,
   NewUserReport,
+  PostLike,
   RateLimitedAction,
   RateLimitedActionType,
   RoomFollow,
@@ -558,6 +559,49 @@ export const getAllAppFeedbackVotes = async (): Promise<AppFeedbackVote[]> =>
 
 export const deleteAppFeedbackVotesForUser = async (userId: string) =>
   deleteRecord("app_feedback_votes", { userId });
+
+const POST_LIKES_TABLE_NAME = "post_likes";
+
+export const getPostLikes = async (
+  postId: string,
+): Promise<PostLike[]> =>
+  selectAllWithoutLimit<PostLike>(POST_LIKES_TABLE_NAME, { postId });
+
+export const getPostLikesForUser = async (
+  userId: string,
+): Promise<PostLike[]> =>
+  selectAllWithoutLimit<PostLike>(POST_LIKES_TABLE_NAME, { userId });
+
+export const savePostLike = async (
+  userId: string,
+  postId: string,
+) =>
+  upsertMany(
+    POST_LIKES_TABLE_NAME,
+    [{ userId, postId }],
+    "userId,postId",
+  );
+
+export const savePostLikes = async (likes: PostLike[]) =>
+  upsertMany(POST_LIKES_TABLE_NAME, likes, "userId,postId");
+
+const deletePostLikesMatching = async (
+  conditions: Partial<PostLike>,
+) => {
+  const { error } = await deleteRecord(
+    POST_LIKES_TABLE_NAME,
+    conditions,
+  );
+  if (error) throw new Error(error);
+};
+
+export const deletePostLike = async (
+  userId: string,
+  postId: string,
+) => deletePostLikesMatching({ userId, postId });
+
+export const deletePostLikesForUser = async (userId: string) =>
+  deletePostLikesMatching({ userId });
 
 const VOTES_TABLE_NAME = "votes";
 

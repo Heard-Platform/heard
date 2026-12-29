@@ -636,6 +636,17 @@ export interface RoomFollow {
   followedAt: number;
 }
 
+export interface PostLike {
+  userId: string;
+  postId: string;
+  createdAt: string;
+}
+
+export interface PostLikeSummary {
+  likeCount: number;
+  isLiked: boolean;
+}
+
 export type AnonCreatableRecords =
   | "votes"
   | "statements"
@@ -646,6 +657,7 @@ export type AnonCreatableRecords =
   | "youtubeCardStatuses"
   | "roomViews"
   | "appFeedbackVotes"
+  | "postLikes"
   | "feedbackNotes";
 
 export interface Rant {

@@ -32,6 +32,7 @@ import {
 } from "./model-utils.ts";
 import type { Vote, Statement, AnonCreatableRecords } from "./types.tsx";
 import { reassignAnonymousVotes } from "./feedback-utils.ts";
+import { mergePostLikes } from "./post-like-utils.ts";
 
 type MergeHandlers = {
   [key in AnonCreatableRecords]: (
@@ -169,6 +170,7 @@ const mergeHandlers: MergeHandlers = {
   roomViews: mergeRoomViews,
   appFeedbackVotes: mergeAppFeedbackVotes,
   feedbackNotes: mergeFeedbackNotes,
+  postLikes: mergePostLikes,
 };
 
 export const mergeAnonymousUserActivity = async (
