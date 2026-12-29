@@ -1,5 +1,5 @@
-export const IMPORTER_HOST_IDS = [
+export const IMPORTER_AUTHOR_IDS = new Set([
   "reddit-importer",
   "ggwash-importer",
   "enrichment-service",
-];
+]);
