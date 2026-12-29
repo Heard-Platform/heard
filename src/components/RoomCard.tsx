@@ -4,6 +4,7 @@ import { toast } from "sonner@2.0.3";
 import { motion } from "motion/react";
 import { Badge } from "./ui/badge";
 import { Button } from "./ui/button";
+import { cn } from "./ui/utils";
 import {
   BarChart3,
   Loader2,
@@ -25,6 +26,7 @@ import {
 } from "../utils/add-response-nudge";
 import { ANONYMOUS_ACTION_NOT_ALLOWED_ERROR } from "../utils/constants/errors";
 import { DebateRoom, PostLikeSummary, Statement, VoteType, UserSession, FullCoverData } from "../types";
+import { PostHeader } from "./room/PostHeader";
 import { RoomCardMenu } from "./room/RoomCardMenu";
 import { LikeButton } from "./room/LikeButton";
 import { ShareButton } from "./ShareButton";
@@ -141,6 +143,13 @@ export function RoomCard({
   const { pickFeedbackForRoom, recordVote } = useFeedbackCardsContext();
 
   const isEventPost = !!room.eventId;
+  const shouldShowPostHeader = isFeatureEnabled(
+    FeatureFlags.POST_HEADER,
+  );
+  const titleGridClass = cn(
+    "grid grid-cols-[auto_1fr] items-start gap-y-1",
+    room.imageUrl && "gap-x-3",
+  );
   const canShowFeedback =
     isFeatureEnabled(FeatureFlags.FEEDBACK_CARDS) &&
     votedThisVisit &&
@@ -192,6 +201,12 @@ export function RoomCard({
   const handleCloseAnalysis = () => {
     setShowAnalysis(false);
     updateUrlForAnalysis(null);
+  };
+
+  const handleOpenCommunity = () => {
+    if (!room.subHeard) return;
+    api.trackEvent("community_header_tapped", room.id);
+    onSubHeardChange(room.subHeard);
   };
 
   const participantCount = (() => {
@@ -370,6 +385,26 @@ export function RoomCard({
     setShowAddResponseModal(true);
   };
 
+  const roomCardMenu = (
+    <RoomCardMenu
+      room={room}
+      participantCount={participantCount}
+      statementCount={statements.length}
+      isRealtime={isRealtime}
+      hasRealtimeEnded={hasRealtimeEnded}
+      isDeveloper={isDeveloper}
+      isHost={isHost}
+      isTrueHost={isTrueHost}
+      isCompleted={!!isCompleted}
+      onOpenEditRoom={() => setShowEditRoom(true)}
+      onOpenDeduplication={() => setShowDeduplication(true)}
+      onOpenVoteMatrix={() => setShowVoteMatrix(true)}
+      onOpenDisplayMode={() => setShowDisplayMode(true)}
+      onOpenVotesDrawer={() => setShowVotesDrawer(true)}
+      onOpenRestartRoom={() => setShowRestartRoom(true)}
+    />
+  );
+
   return (
     <FeedCardMotion isActive={isActive}>
       <div className="space-y-4 border rounded-2xl py-4 px-2 normal-border" style={{ backgroundColor: "rgba(255, 255, 255, 0.45)" }}>
@@ -380,9 +415,19 @@ export function RoomCard({
             transition={{ delay: 0.1 }}
             className="space-y-2"
           >
+            {shouldShowPostHeader && (
+              <PostHeader
+                room={room}
+                isInCommunityFeed={!!currentSubHeard}
+                isCompleted={!!isCompleted}
+                menu={roomCardMenu}
+                onOpenCommunity={handleOpenCommunity}
+              />
+            )}
+
             {/* Subheard, image, title, and description */}
-            <div className="grid grid-cols-[auto_1fr] items-start gap-x-3 gap-y-1">
-              {!currentSubHeard && room.subHeard && (
+            <div className={titleGridClass}>
+              {!shouldShowPostHeader && !currentSubHeard && room.subHeard && (
                 <>
                   <div />
                   <p className="text-left text-xs text-muted-foreground/60 font-medium tracking-wide uppercase">
@@ -609,23 +654,7 @@ export function RoomCard({
               />
             )}
             <ShareButton roomId={room.id} roomTopic={room.topic} />
-            <RoomCardMenu
-              room={room}
-              participantCount={participantCount}
-              statementCount={statements.length}
-              isRealtime={isRealtime}
-              hasRealtimeEnded={hasRealtimeEnded}
-              isDeveloper={isDeveloper}
-              isHost={isHost}
-              isTrueHost={isTrueHost}
-              isCompleted={!!isCompleted}
-              onOpenEditRoom={() => setShowEditRoom(true)}
-              onOpenDeduplication={() => setShowDeduplication(true)}
-              onOpenVoteMatrix={() => setShowVoteMatrix(true)}
-              onOpenDisplayMode={() => setShowDisplayMode(true)}
-              onOpenVotesDrawer={() => setShowVotesDrawer(true)}
-              onOpenRestartRoom={() => setShowRestartRoom(true)}
-            />
+            {!shouldShowPostHeader && roomCardMenu}
           </div>
         </div>
 

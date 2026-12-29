@@ -44,7 +44,8 @@ export function PostHeader({
         animal: t(`animals.${animal}`),
       });
   const authorAnimal = isImported ? DEFAULT_AVATAR : animal;
-  const isVotingOpen = room.mode === "realtime" && !isCompleted;
+  const shouldShowTimeLeft =
+    room.mode === "realtime" && !!room.endTime && !isCompleted;
 
   return (
     <div className="flex items-center gap-2">
@@ -77,7 +78,7 @@ export function PostHeader({
       <TimeLeftBadge
         endTime={room.endTime}
         createdAt={room.createdAt}
-        isRealtime={isVotingOpen}
+        isRealtime={shouldShowTimeLeft}
         variant="pill"
       />
       {menu}

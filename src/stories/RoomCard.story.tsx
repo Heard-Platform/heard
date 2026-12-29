@@ -135,12 +135,14 @@ function RoomCardWrapper({
   likeSummary = SOME_LIKES,
   loadingStatements = false,
   isSmallScreen = false,
+  isInCommunityFeed = false,
 }: {
   room: typeof activeRoom;
   statements: typeof activeStatements;
   likeSummary?: PostLikeSummary;
   loadingStatements?: boolean;
   isSmallScreen?: boolean;
+  isInCommunityFeed?: boolean;
 }) {
   const Frame = isSmallScreen ? FeedPhoneFrame : WideFrame;
   const [localStatements, setLocalStatements] = useState(statements);
@@ -169,7 +171,9 @@ function RoomCardWrapper({
             isDeveloper={true}
             isActive={true}
             user={mockUser}
-            currentSubHeard={undefined}
+            currentSubHeard={
+              isInCommunityFeed ? room.subHeard : undefined
+            }
             onSubmitStatement={async (roomId, text) => {
               console.log("Submit:", { roomId, text });
               setLocalStatements((previousStatements) => [
@@ -221,6 +225,29 @@ function SmallScreenRoomCards() {
   );
 }
 
+function SmallScreenPostHeaders() {
+  return (
+    <div className="flex flex-wrap gap-6">
+      <RoomCardWrapper
+        room={activeRoom}
+        statements={activeStatements}
+        isSmallScreen
+      />
+      <RoomCardWrapper
+        room={activeRoom}
+        statements={activeStatements}
+        isSmallScreen
+        isInCommunityFeed
+      />
+      <RoomCardWrapper
+        room={noCoverRoom}
+        statements={noCoverStatements}
+        isSmallScreen
+      />
+    </div>
+  );
+}
+
 export function RoomCardStory() {
   return (
     <RoomAlertsProvider>
@@ -252,6 +279,13 @@ export function RoomCardStory() {
             description:
               "Checks that the whole button row fits on a 375px wide phone, with likes in the thousands. Nothing should be cut off on the right.",
             children: <SmallScreenRoomCards />,
+          },
+          {
+            id: "small-screen-header",
+            label: "Small screen, header",
+            description:
+              "A long title with a cover image, in the all posts feed and inside its community, then a post with no cover. Check how much of the card still fits on the phone, and that the header lines up with the title.",
+            children: <SmallScreenPostHeaders />,
           },
           {
             id: "loading",
