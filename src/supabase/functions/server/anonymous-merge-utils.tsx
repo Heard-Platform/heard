@@ -146,10 +146,17 @@ const mergeAppFeedbackVotes = async (anonymousUserId: string, targetUserId: stri
     getAppFeedbackVotesForUser(anonymousUserId),
     getAppFeedbackVotesForUser(targetUserId),
   ]);
-  for (const vote of reassignAnonymousVotes(anonymousVotes, targetVotes, targetUserId)) {
-    await saveAppFeedbackVote(vote);
+  const saveResults = await Promise.all(
+    reassignAnonymousVotes(
+      anonymousVotes,
+      targetVotes,
+      targetUserId,
+    ).map(saveAppFeedbackVote),
+  );
+  const areAllSaved = saveResults.every((result) => result.success);
+  if (areAllSaved) {
+    await deleteAppFeedbackVotesForUser(anonymousUserId);
   }
-  await deleteAppFeedbackVotesForUser(anonymousUserId);
 }
 
 const mergeFeedbackNotes = async (anonymousUserId: string, targetUserId: string) => {

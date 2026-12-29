@@ -30,5 +30,11 @@ export const reassignAnonymousVotes = (
   const targetKeys = new Set(targetVotes.map((vote) => vote.statementKey));
   return anonymousVotes
     .filter((vote) => !targetKeys.has(vote.statementKey))
-    .map((vote) => ({ ...vote, userId: targetUserId }));
+    .map(({ statementKey, vote, roomId, votedAt }) => ({
+      userId: targetUserId,
+      statementKey,
+      vote,
+      roomId,
+      votedAt,
+    }));
 };
