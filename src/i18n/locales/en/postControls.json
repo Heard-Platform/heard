@@ -1,5 +1,7 @@
 {
   "respond": "Add Card",
   "results": "Results",
+  "like": "Like ({{likeCount}})",
+  "firstLike": "First like!",
   "completed": "Completed"
 }

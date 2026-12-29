@@ -632,6 +632,14 @@
   color: var(--color-red-500);
 }
 
+.liked-text {
+  color: var(--color-pink-600);
+}
+
+.liked-border {
+  border-color: var(--color-pink-200);
+}
+
 .share-bg {
   background-color: var(--color-pink-600);
 }

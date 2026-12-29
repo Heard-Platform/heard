@@ -1,5 +1,7 @@
 {
   "respond": "Agregar",
   "results": "Resultados",
+  "like": "Me gusta ({{likeCount}})",
+  "firstLike": "¡Primer me gusta!",
   "completed": "Finalizada"
 }
