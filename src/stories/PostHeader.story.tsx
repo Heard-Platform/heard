@@ -36,12 +36,20 @@ const importedRoom: DebateRoom = {
   hostId: "reddit-importer",
 };
 
+const longSpanishAuthorRoom: DebateRoom = {
+  ...mockRooms[2],
+  id: "long-spanish-author-0",
+  subHeard: "anacostia",
+  endTime: Date.now() + 42 * ONE_MINUTE_MS,
+};
+
 const everyRoom = [
   communityRoom,
   closingSoonRoom,
   longCommunityNameRoom,
   importedRoom,
 ];
+const spanishRooms = [longSpanishAuthorRoom, ...everyRoom];
 
 const handleOpenCommunity = () => console.log("Open community");
 
@@ -124,13 +132,13 @@ export function PostHeaderStory() {
             id: "spanish",
             label: "Spanish",
             description:
-              "Both feeds. Every author is anonymous until the Spanish animals are added.",
+              "Both feeds. The first post has the longest author name, oso perezoso optimista, in its last hour.",
             children: (
               <I18nextProvider i18n={spanishI18n}>
                 <div className="flex flex-wrap gap-6">
-                  <PostHeaderList rooms={everyRoom} />
+                  <PostHeaderList rooms={spanishRooms} />
                   <PostHeaderList
-                    rooms={everyRoom}
+                    rooms={spanishRooms}
                     isInCommunityFeed
                   />
                 </div>
