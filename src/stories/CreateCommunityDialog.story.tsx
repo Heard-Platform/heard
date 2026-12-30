@@ -5,6 +5,7 @@ import { CreateCommunityDialog } from "../components/community/CreateCommunityDi
 import { Button } from "../components/ui/button";
 import { Toaster } from "../components/ui/sonner";
 import type { ApiResponse } from "../utils/api-client";
+import { COMMUNITY_NAME_TAKEN_ERROR } from "../utils/constants/errors";
 import { StoryContainer } from "./StoryContainer";
 
 const MOCK_DELAY_MS = 800;
@@ -18,6 +19,9 @@ const respondWith = async (
 };
 
 const createMockCommunity = () => respondWith({ success: true });
+
+const refuseTakenName = () =>
+  respondWith({ success: false, error: COMMUNITY_NAME_TAKEN_ERROR });
 
 const failToCreateCommunity = () =>
   respondWith({
@@ -61,6 +65,14 @@ export function CreateCommunityDialogStory() {
             label: "Create",
             children: (
               <DialogDemo onCreateCommunity={createMockCommunity} />
+            ),
+          },
+          {
+            id: "name-taken",
+            label: "Name taken",
+            description: "Says so and keeps what you typed.",
+            children: (
+              <DialogDemo onCreateCommunity={refuseTakenName} />
             ),
           },
           {

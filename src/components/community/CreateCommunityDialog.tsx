@@ -4,6 +4,7 @@ import { toast } from "sonner";
 import type { SubHeard } from "../../types";
 import { api } from "../../utils/api";
 import type { ApiResponse } from "../../utils/api-client";
+import { COMMUNITY_NAME_TAKEN_ERROR } from "../../utils/constants/errors";
 import { normalizeSubHeardName } from "../../utils/subheard";
 import {
   HEADING_CLASS_NAME,
@@ -74,6 +75,8 @@ export function CreateCommunityDialog({
         onCreated(normalizeSubHeardName(communityName));
         onClose();
         toast.success(t("created", { communityName }));
+      } else if (response?.error === COMMUNITY_NAME_TAKEN_ERROR) {
+        toast.error(t("nameTaken"));
       } else {
         throw new Error(
           response?.error || "Failed to create community",

@@ -2,7 +2,11 @@ import { getUserMemberships } from "./membership-utils.tsx";
 import { normalizeCommunityName } from "./utils.tsx";
 import { getActiveRooms } from "./debate-api.tsx";
 import { getUserSession } from "./auth-api.tsx";
-import { ANONYMOUS_ACTION_NOT_ALLOWED_ERROR } from "./constants.tsx";
+import { applyCommunitySettings } from "./community-settings-utils.ts";
+import {
+  ANONYMOUS_ACTION_NOT_ALLOWED_ERROR,
+  COMMUNITY_NAME_TAKEN_ERROR,
+} from "./constants.tsx";
 import { getCommunities, getCommunity, saveCommunity, deleteMembership, getMembership, saveMembership, saveModInvite, getModInvite, deleteModInvite } from "./kv-utils.tsx";
 import { Community, CommunityMembership } from "./types.tsx";
 import { ONE_DAY_MS } from "./time-utils.ts";
@@ -133,6 +137,11 @@ app.post(
         );
       }
 
+      const existingCommunity = await getCommunity(normalized);
+      if (existingCommunity) {
+        return c.json({ error: COMMUNITY_NAME_TAKEN_ERROR }, 409);
+      }
+
       const newCommunity = {
         name: normalized,
         displayName: name.trim(),
@@ -231,7 +240,10 @@ app.patch(
         return c.json({ error: "Only moderators can modify sub-heard settings" }, 403);
       }
 
-      const updatedCommunity = { ...community, ...settings};
+      const updatedCommunity = applyCommunitySettings(
+        community,
+        settings,
+      );
 
       await saveCommunity(updatedCommunity);
 
