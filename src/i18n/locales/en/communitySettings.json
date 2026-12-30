@@ -1,0 +1,10 @@
+{
+  "isPrivate": {
+    "label": "Unlisted Community",
+    "description": "Won't appear in public list. Only people with the link can see it."
+  },
+  "hostOnlyPosting": {
+    "label": "Mod-Only Posting",
+    "description": "Only moderators can create debates."
+  }
+}

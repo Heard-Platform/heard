@@ -1,27 +1,16 @@
+import { useTranslation } from "react-i18next";
 import { Label } from "../ui/label";
 import { Switch } from "../ui/switch";
 import type { SubHeard } from "../../types";
 
 interface SettingConfig {
   id: string;
-  label: string;
-  description: string;
   key: keyof Pick<SubHeard, 'isPrivate' | 'hostOnlyPosting'>;
 }
 
 const SETTINGS: SettingConfig[] = [
-  {
-    id: "privacy-toggle",
-    label: "Unlisted Community",
-    description: "Won't appear in public list. Only people with the link can see it.",
-    key: "isPrivate",
-  },
-  {
-    id: "posting-permissions-toggle",
-    label: "Mod-Only Posting",
-    description: "Only moderators can create debates.",
-    key: "hostOnlyPosting",
-  },
+  { id: "privacy-toggle", key: "isPrivate" },
+  { id: "posting-permissions-toggle", key: "hostOnlyPosting" },
 ];
 
 interface CommunitySettingsPanelProps {
@@ -35,16 +24,21 @@ export function CommunitySettingsPanel({
   isUpdating,
   onChange,
 }: CommunitySettingsPanelProps) {
+  const { t } = useTranslation(["communitySettings"]);
+
   return (
     <div className="space-y-6">
       {SETTINGS.map((setting) => (
-        <div key={setting.id} className="flex items-center justify-between">
+        <div
+          key={setting.id}
+          className="flex items-center justify-between gap-4"
+        >
           <div className="space-y-0.5">
             <Label htmlFor={setting.id} className="font-medium">
-              {setting.label}
+              {t(`${setting.key}.label`)}
             </Label>
-            <p className="text-xs text-muted-foreground">
-              {setting.description}
+            <p className="secondary-text-strong text-xs">
+              {t(`${setting.key}.description`)}
             </p>
           </div>
           <Switch
