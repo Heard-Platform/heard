@@ -1,6 +1,4 @@
 {
-  "sheetTitle": "Create a post",
-  "sheetDescription": "Create a post people can vote on",
   "stepProgress": "Step {{currentStepNumber}} of {{stepCount}}",
   "topicLabel": "What do you want to ask?",
   "topicPlaceholder": "How do we feel about…",

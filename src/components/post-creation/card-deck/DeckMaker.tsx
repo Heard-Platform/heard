@@ -1,4 +1,3 @@
-import { useTranslation } from "react-i18next";
 import type { DebateRoom } from "../../../types";
 import { CreatePostSheet } from "../../create-room/CreatePostShell";
 import {
@@ -18,8 +17,6 @@ export function DeckMaker({
   onViewPost,
   ...flowProps
 }: DeckMakerProps) {
-  const { t } = useTranslation(["cardDeckCreation"]);
-
   const handleClose = () => {
     onOpenChange(false);
   };
@@ -30,12 +27,7 @@ export function DeckMaker({
   };
 
   return (
-    <CreatePostSheet
-      open={open}
-      title={t("sheetTitle")}
-      description={t("sheetDescription")}
-      onOpenChange={onOpenChange}
-    >
+    <CreatePostSheet open={open} onOpenChange={onOpenChange}>
       <DeckMakerFlow
         {...flowProps}
         onClose={handleClose}

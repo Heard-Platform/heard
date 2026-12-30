@@ -1,6 +1,4 @@
 {
-  "sheetTitle": "Crear una publicación",
-  "sheetDescription": "Crea una publicación en la que la gente pueda votar",
   "stepProgress": "Paso {{currentStepNumber}} de {{stepCount}}",
   "topicLabel": "¿Qué quieres preguntar?",
   "topicPlaceholder": "¿Qué opinamos sobre…",
