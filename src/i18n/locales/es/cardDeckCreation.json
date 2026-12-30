@@ -1,0 +1,50 @@
+{
+  "prompts": {
+    "answer": "¿Tú qué responderías?",
+    "disagree": "¿Qué diría alguien con quien no estás de acuerdo?",
+    "unsaid": "¿Qué piensa la gente pero no dice en voz alta?"
+  },
+  "cardPlaceholder": "Escríbelo aquí",
+  "voteFootnote": "La gente votará si está de acuerdo o no",
+  "openersLabel": "Formas de empezar tu tarjeta",
+  "addCard": "Agregar tarjeta",
+  "skipAhead": "Avanzar",
+  "openers": {
+    "answer": {
+      "opener1": "Deberíamos",
+      "opener2": "El problema es que",
+      "opener3": "Ojalá",
+      "opener4": "Necesitamos",
+      "opener5": "Hay que",
+      "opener6": "La solución es",
+      "opener7": "Ya es hora de",
+      "opener8": "Yo empezaría por",
+      "opener9": "Nadie necesita",
+      "opener10": "Estaríamos mejor si"
+    },
+    "disagree": {
+      "opener1": "En realidad,",
+      "opener2": "La gente olvida que",
+      "opener3": "No se trata de",
+      "opener4": "Eso no va a",
+      "opener5": "No tiene nada de malo",
+      "opener6": "No necesitamos",
+      "opener7": "El verdadero problema es",
+      "opener8": "Es injusto para",
+      "opener9": "Costaría",
+      "opener10": "Cuidado con"
+    },
+    "unsaid": {
+      "opener1": "La verdad,",
+      "opener2": "En secreto,",
+      "opener3": "Todos sabemos que",
+      "opener4": "Nadie admite que",
+      "opener5": "Ya me cansé de",
+      "opener6": "En el fondo,",
+      "opener7": "Seamos sinceros,",
+      "opener8": "No es popular, pero",
+      "opener9": "Es incómodo, pero",
+      "opener10": "Fingimos que"
+    }
+  }
+}

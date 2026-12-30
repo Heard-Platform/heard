@@ -1,8 +1,15 @@
 import type { ReactNode } from "react";
 import { ChevronLeft, X } from "lucide-react";
 import { Button } from "../ui/button";
+import "../cards/shared/cards.css";
 
-export type CreatePostTone = "default" | "success";
+export type CreatePostTone = "default" | "success" | "paper";
+
+const BACKGROUND_CLASS_NAME_BY_TONE: Record<CreatePostTone, string> = {
+  default: "bg-white",
+  success: "creation-tint-bg",
+  paper: "card-option-bg",
+};
 
 interface CreatePostFrameProps {
   title?: string;
@@ -15,7 +22,7 @@ interface CreatePostFrameProps {
 
 export function CreatePostFrame({ title, tone = "default", children, onBack, onClose, onTitleClick }: CreatePostFrameProps) {
   return (
-    <div className={`flex h-full min-h-0 flex-col px-4 pb-3 ${tone === "success" ? "creation-tint-bg" : "bg-white"}`}>
+    <div className={`flex h-full min-h-0 flex-col px-4 pb-3 ${BACKGROUND_CLASS_NAME_BY_TONE[tone]}`}>
       <div className="flex h-12 shrink-0 items-center gap-2 pt-1">
         {onBack && (
           <Button type="button" variant="ghost" aria-label="Back" onClick={onBack} className="-ml-2 size-11 p-0">

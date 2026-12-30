@@ -1,0 +1,50 @@
+{
+  "prompts": {
+    "answer": "How would you answer?",
+    "disagree": "What would someone you disagree with say?",
+    "unsaid": "What do people think but not say out loud?"
+  },
+  "cardPlaceholder": "Type it here",
+  "voteFootnote": "People will vote agree or disagree on this",
+  "openersLabel": "Ways to start your card",
+  "addCard": "Add card",
+  "skipAhead": "Skip ahead",
+  "openers": {
+    "answer": {
+      "opener1": "We should",
+      "opener2": "The problem is",
+      "opener3": "I wish",
+      "opener4": "We need",
+      "opener5": "Let's",
+      "opener6": "The fix is",
+      "opener7": "It's time to",
+      "opener8": "I'd start with",
+      "opener9": "Nobody needs",
+      "opener10": "We'd be better off"
+    },
+    "disagree": {
+      "opener1": "Actually,",
+      "opener2": "People forget",
+      "opener3": "It's not",
+      "opener4": "That won't",
+      "opener5": "It's fine to",
+      "opener6": "We don't need",
+      "opener7": "The real issue is",
+      "opener8": "That's unfair to",
+      "opener9": "It would cost",
+      "opener10": "Be careful with"
+    },
+    "unsaid": {
+      "opener1": "Honestly,",
+      "opener2": "Secretly,",
+      "opener3": "We all know",
+      "opener4": "Nobody admits",
+      "opener5": "I'm tired of",
+      "opener6": "Deep down,",
+      "opener7": "Let's face it,",
+      "opener8": "Unpopular, but",
+      "opener9": "It's awkward, but",
+      "opener10": "We pretend"
+    }
+  }
+}
