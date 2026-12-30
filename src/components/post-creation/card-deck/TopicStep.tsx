@@ -39,7 +39,7 @@ export function TopicStep({
 }: TopicStepProps) {
   const { t } = useTranslation(["cardDeckCreation"]);
   const [isPickerOpen, setIsPickerOpen] = useState(false);
-  const [isNextAfterPick, setIsNextAfterPick] = useState(false);
+  const [advanceAfterPick, setAdvanceAfterPick] = useState(false);
   const topicRef = useRef<HTMLTextAreaElement>(null);
   const isTopicTooShort =
     topic.trim().length < MIN_TOPIC_LENGTH;
@@ -54,13 +54,13 @@ export function TopicStep({
   };
 
   const handleChipClick = () => {
-    setIsNextAfterPick(false);
+    setAdvanceAfterPick(false);
     setIsPickerOpen(true);
   };
 
   const handleNext = () => {
     if (needsCommunity) {
-      setIsNextAfterPick(true);
+      setAdvanceAfterPick(true);
       setIsPickerOpen(true);
     } else {
       onNext();
@@ -70,7 +70,7 @@ export function TopicStep({
   const handleSelectCommunity = (selectedCommunityName: string) => {
     onCommunityNameChange(selectedCommunityName);
     setIsPickerOpen(false);
-    if (isNextAfterPick) onNext();
+    if (advanceAfterPick) onNext();
   };
 
   return (
