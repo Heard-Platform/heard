@@ -8,5 +8,6 @@
   "create": "Crear",
   "creating": "Creando...",
   "created": "Comunidad creada: {{communityName}}",
+  "nameTaken": "Ese nombre ya está en uso. Prueba con otro.",
   "createFailed": "No se pudo crear la comunidad. Inténtalo de nuevo."
 }
