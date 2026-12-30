@@ -4,12 +4,13 @@ import { cleanHotTakes } from "../components/create-room/create-post-utils";
 import { AddCardsStep } from "../components/post-creation/card-deck/AddCardsStep";
 import { Button } from "../components/ui/button";
 import { STATEMENT_MAX_LENGTH } from "../components/events/constants";
+import { HELPER_PROMPTS } from "../utils/card-prompts";
 import { PhoneFrame } from "./PhoneFrame";
 import { StoryContainer } from "./StoryContainer";
 
-const QUESTION = "What should DC do about the rats?";
-const LONG_QUESTION =
-  "What should DC do about the rats that keep taking over the alleys behind the restaurants on 18th Street every single summer, even after the city added new trash cans and more weekend pickups last year?";
+const TOPIC = "What should DC do about the rats?";
+const LONG_TOPIC =
+  "What should DC do about the rats that keep taking over the alleys behind the restaurants on 18th Street every single summer, even after the city added new trash cans and more weekend pickup last year?";
 const ANSWER_CARD = "We should make restaurants lock up their trash.";
 const DISAGREE_CARD = "It's fine to have a few rats in a big city.";
 const UNSAID_CARD = "Honestly, the rats were here first.";
@@ -18,31 +19,36 @@ const LONGEST_CARD = "We should lock up all of the trash. "
   .slice(0, STATEMENT_MAX_LENGTH);
 
 interface AddCardsStepDemoProps {
-  question?: string;
+  topic?: string;
   initialCardTexts?: string[];
   initialCardIndex?: number;
 }
 
 function AddCardsStepDemo({
-  question = QUESTION,
+  topic = TOPIC,
   initialCardTexts = [],
   initialCardIndex = 0,
 }: AddCardsStepDemoProps) {
   const [cardTexts, setCardTexts] = useState(initialCardTexts);
   const [cardIndex, setCardIndex] = useState(initialCardIndex);
-  const [hasSkippedAhead, setHasSkippedAhead] = useState(false);
+  const [isFinished, setIsFinished] = useState(false);
 
   const handleBack = () => {
     setCardIndex(Math.max(cardIndex - 1, 0));
   };
 
+  const handleAddCard = () => {
+    if (cardIndex === HELPER_PROMPTS.length - 1) setIsFinished(true);
+    else setCardIndex(cardIndex + 1);
+  };
+
   const handleStartOver = () => {
     setCardTexts([]);
     setCardIndex(0);
-    setHasSkippedAhead(false);
+    setIsFinished(false);
   };
 
-  if (hasSkippedAhead)
+  if (isFinished)
     return (
       <div className="flex flex-col items-start gap-3">
         <ol className="list-decimal space-y-1 pl-5 text-sm">
@@ -64,12 +70,12 @@ function AddCardsStepDemo({
         onClose={handleStartOver}
       >
         <AddCardsStep
-          question={question}
+          topic={topic}
           cardTexts={cardTexts}
           cardIndex={cardIndex}
           onCardTextsChange={setCardTexts}
-          onAddCard={() => setCardIndex(cardIndex + 1)}
-          onSkipAhead={() => setHasSkippedAhead(true)}
+          onAddCard={handleAddCard}
+          onSkipAhead={() => setIsFinished(true)}
         />
       </CreatePostFrame>
     </PhoneFrame>
@@ -80,13 +86,13 @@ export function AddCardsStepStory() {
   return (
     <StoryContainer
       title="Add Cards Step"
-      description="Writing the cards for a new card deck: three helper prompts, one card each. After the third card, the question itself is the heading."
+      description="Writing the cards for a new card deck: three helper prompts, one card each. Then the review takes over."
       variants={[
         {
           id: "play",
           label: "Play it through",
           description:
-            "Add as many cards as you like, then tap Skip ahead to see them listed. Close starts over with the same openers; leave this tab and come back for new ones.",
+            "Add three cards, or tap Skip ahead, to see them listed. Close starts over with the same openers; leave this tab and come back for new ones.",
           children: <AddCardsStepDemo />,
         },
         {
@@ -139,43 +145,13 @@ export function AddCardsStepStory() {
           ),
         },
         {
-          id: "after-prompts",
-          label: "After prompt 3",
-          children: (
-            <AddCardsStepDemo
-              initialCardTexts={[
-                ANSWER_CARD,
-                DISAGREE_CARD,
-                UNSAID_CARD,
-              ]}
-              initialCardIndex={3}
-            />
-          ),
-        },
-        {
           id: "longest",
           label: "Longest text",
           children: (
             <AddCardsStepDemo
-              question={LONG_QUESTION}
+              topic={LONG_TOPIC}
               initialCardTexts={[ANSWER_CARD, LONGEST_CARD]}
               initialCardIndex={1}
-            />
-          ),
-        },
-        {
-          id: "longest-after-prompts",
-          label: "Longest, after prompt 3",
-          children: (
-            <AddCardsStepDemo
-              question={LONG_QUESTION}
-              initialCardTexts={[
-                ANSWER_CARD,
-                DISAGREE_CARD,
-                UNSAID_CARD,
-                LONGEST_CARD,
-              ]}
-              initialCardIndex={3}
             />
           ),
         },

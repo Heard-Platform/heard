@@ -36,10 +36,6 @@ export const pickOpenerKeysByPrompt = (): OpenerKeysByPrompt => ({
   unsaid: pickOpenerKeys(),
 });
 
-export const getHelperPrompt = (
-  cardIndex: number,
-): HelperPrompt | null => HELPER_PROMPTS[cardIndex] ?? null;
-
 export const getOpenerChipLabel = (opener: string): string =>
   `${opener.replace(/,$/, "")}…`;
 

@@ -5,22 +5,15 @@ import esCardDeckCreation from "../i18n/locales/es/cardDeckCreation.json";
 import {
   HELPER_PROMPTS,
   OPENER_KEYS,
-  getHelperPrompt,
   getOpenerChipLabel,
   pickOpenerKeysByPrompt,
   setCardTextAt,
   startCardWithOpener,
 } from "./card-prompts";
 
-describe("getHelperPrompt", () => {
-  it("gives the first three cards a prompt each, in order", () => {
-    expect(getHelperPrompt(0)).toBe("answer");
-    expect(getHelperPrompt(1)).toBe("disagree");
-    expect(getHelperPrompt(2)).toBe("unsaid");
-  });
-
-  it("has no prompt after the third card", () => {
-    expect(getHelperPrompt(3)).toBeNull();
+describe("HELPER_PROMPTS", () => {
+  it("asks for an answer, a disagreement, then the unsaid", () => {
+    expect(HELPER_PROMPTS).toEqual(["answer", "disagree", "unsaid"]);
   });
 });
 

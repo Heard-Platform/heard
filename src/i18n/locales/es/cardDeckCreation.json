@@ -1,4 +1,7 @@
 {
+  "topicLabel": "¿Qué quieres preguntar?",
+  "topicPlaceholder": "¿Qué opinamos sobre…",
+  "next": "Siguiente",
   "prompts": {
     "answer": "¿Tú qué responderías?",
     "disagree": "¿Qué diría alguien con quien no estás de acuerdo?",
