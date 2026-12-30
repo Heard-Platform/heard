@@ -1,4 +1,5 @@
 {
+  "stepProgress": "Step {{currentStepNumber}} of {{stepCount}}",
   "topicLabel": "What do you want to ask?",
   "topicPlaceholder": "How do we feel about…",
   "next": "Next",
@@ -16,7 +17,12 @@
   "editCard": "Edit card {{position}}",
   "removeCard": "Remove card {{position}}",
   "othersCanAddCards": "{{otherMembers}} can add their own cards too",
-  "review": "Review",
+  "preview": "Preview",
+  "askedAnonymously": "Asked anonymously",
+  "previewNote": "Preview of what {{members}} will see and vote on",
+  "addToFeed": "Add to the feed",
+  "addingToFeed": "Adding...",
+  "createFailed": "Couldn't add this to the feed. Please try again.",
   "openers": {
     "answer": {
       "opener1": "We should",
