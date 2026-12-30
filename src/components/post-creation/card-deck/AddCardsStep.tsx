@@ -33,7 +33,7 @@ const ACTION_BUTTON_CLASS_NAME =
 const PRIMARY_BUTTON_CLASS_NAME = `dark-bg normal-text ${ACTION_BUTTON_CLASS_NAME}`;
 const SECONDARY_BUTTON_CLASS_NAME = `normal-bg dark-text border-0 ${ACTION_BUTTON_CLASS_NAME}`;
 
-interface CardStepProps {
+interface AddCardsStepProps {
   question: string;
   cardTexts: string[];
   cardIndex: number;
@@ -42,14 +42,14 @@ interface CardStepProps {
   onSkipAhead: () => void;
 }
 
-export function CardStep({
+export function AddCardsStep({
   question,
   cardTexts,
   cardIndex,
   onCardTextsChange,
   onAddCard,
   onSkipAhead,
-}: CardStepProps) {
+}: AddCardsStepProps) {
   const { t } = useTranslation(["cardDeckCreation"]);
   const [openerKeysByPrompt] = useState(pickOpenerKeysByPrompt);
   const cardTextRef = useRef<HTMLTextAreaElement>(null);

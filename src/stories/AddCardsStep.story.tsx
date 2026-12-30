@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { CreatePostFrame } from "../components/create-room/CreatePostFrame";
 import { cleanHotTakes } from "../components/create-room/create-post-utils";
-import { CardStep } from "../components/post-creation/card-deck/CardStep";
+import { AddCardsStep } from "../components/post-creation/card-deck/AddCardsStep";
 import { Button } from "../components/ui/button";
 import { STATEMENT_MAX_LENGTH } from "../components/events/constants";
 import { PhoneFrame } from "./PhoneFrame";
@@ -17,17 +17,17 @@ const LONGEST_CARD = "We should lock up all of the trash. "
   .repeat(20)
   .slice(0, STATEMENT_MAX_LENGTH);
 
-interface CardStepDemoProps {
+interface AddCardsStepDemoProps {
   question?: string;
   initialCardTexts?: string[];
   initialCardIndex?: number;
 }
 
-function CardStepDemo({
+function AddCardsStepDemo({
   question = QUESTION,
   initialCardTexts = [],
   initialCardIndex = 0,
-}: CardStepDemoProps) {
+}: AddCardsStepDemoProps) {
   const [cardTexts, setCardTexts] = useState(initialCardTexts);
   const [cardIndex, setCardIndex] = useState(initialCardIndex);
   const [hasSkippedAhead, setHasSkippedAhead] = useState(false);
@@ -63,7 +63,7 @@ function CardStepDemo({
         onBack={handleBack}
         onClose={handleStartOver}
       >
-        <CardStep
+        <AddCardsStep
           question={question}
           cardTexts={cardTexts}
           cardIndex={cardIndex}
@@ -76,10 +76,10 @@ function CardStepDemo({
   );
 }
 
-export function CardStepStory() {
+export function AddCardsStepStory() {
   return (
     <StoryContainer
-      title="Card Step"
+      title="Add Cards Step"
       description="Writing the cards for a new card deck: three helper prompts, one card each. After the third card, the question itself is the heading."
       variants={[
         {
@@ -87,18 +87,18 @@ export function CardStepStory() {
           label: "Play it through",
           description:
             "Add as many cards as you like, then tap Skip ahead to see them listed. Close starts over with the same openers; leave this tab and come back for new ones.",
-          children: <CardStepDemo />,
+          children: <AddCardsStepDemo />,
         },
         {
           id: "answer-typed",
           label: "Prompt 1, typed",
-          children: <CardStepDemo initialCardTexts={[ANSWER_CARD]} />,
+          children: <AddCardsStepDemo initialCardTexts={[ANSWER_CARD]} />,
         },
         {
           id: "disagree",
           label: "Prompt 2",
           children: (
-            <CardStepDemo
+            <AddCardsStepDemo
               initialCardTexts={[ANSWER_CARD]}
               initialCardIndex={1}
             />
@@ -108,7 +108,7 @@ export function CardStepStory() {
           id: "disagree-typed",
           label: "Prompt 2, typed",
           children: (
-            <CardStepDemo
+            <AddCardsStepDemo
               initialCardTexts={[ANSWER_CARD, DISAGREE_CARD]}
               initialCardIndex={1}
             />
@@ -118,7 +118,7 @@ export function CardStepStory() {
           id: "unsaid",
           label: "Prompt 3",
           children: (
-            <CardStepDemo
+            <AddCardsStepDemo
               initialCardTexts={[ANSWER_CARD, DISAGREE_CARD]}
               initialCardIndex={2}
             />
@@ -128,7 +128,7 @@ export function CardStepStory() {
           id: "unsaid-typed",
           label: "Prompt 3, typed",
           children: (
-            <CardStepDemo
+            <AddCardsStepDemo
               initialCardTexts={[
                 ANSWER_CARD,
                 DISAGREE_CARD,
@@ -142,7 +142,7 @@ export function CardStepStory() {
           id: "after-prompts",
           label: "After prompt 3",
           children: (
-            <CardStepDemo
+            <AddCardsStepDemo
               initialCardTexts={[
                 ANSWER_CARD,
                 DISAGREE_CARD,
@@ -156,7 +156,7 @@ export function CardStepStory() {
           id: "longest",
           label: "Longest text",
           children: (
-            <CardStepDemo
+            <AddCardsStepDemo
               question={LONG_QUESTION}
               initialCardTexts={[ANSWER_CARD, LONGEST_CARD]}
               initialCardIndex={1}
@@ -167,7 +167,7 @@ export function CardStepStory() {
           id: "longest-after-prompts",
           label: "Longest, after prompt 3",
           children: (
-            <CardStepDemo
+            <AddCardsStepDemo
               question={LONG_QUESTION}
               initialCardTexts={[
                 ANSWER_CARD,
