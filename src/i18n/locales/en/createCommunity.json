@@ -1,0 +1,12 @@
+{
+  "title": "Start a new community",
+  "description": "Give it a name and choose who can see it and post.",
+  "nameLabel": "Community name",
+  "namePlaceholder": "e.g., politics, technology, food...",
+  "nameHint": "Choose a clear, concise name for your community",
+  "cancel": "Cancel",
+  "create": "Create",
+  "creating": "Creating...",
+  "created": "Community created: {{communityName}}",
+  "createFailed": "Couldn't create the community. Please try again."
+}

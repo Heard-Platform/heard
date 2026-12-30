@@ -1,7 +1,16 @@
-import { useState } from "react";
+import { useRef, useState, type KeyboardEvent } from "react";
+import { useTranslation } from "react-i18next";
+import { toast } from "sonner";
+import type { SubHeard } from "../../types";
+import { api } from "../../utils/api";
+import type { ApiResponse } from "../../utils/api-client";
+import { normalizeSubHeardName } from "../../utils/subheard";
+import {
+  HEADING_CLASS_NAME,
+  PRIMARY_BUTTON_CLASS_NAME,
+  SECONDARY_BUTTON_CLASS_NAME,
+} from "../post-creation/class-names";
 import { Button } from "../ui/button";
-import { Input } from "../ui/input";
-import { Label } from "../ui/label";
 import {
   Dialog,
   DialogContent,
@@ -9,56 +18,70 @@ import {
   DialogHeader,
   DialogTitle,
 } from "../ui/dialog";
-import { Plus } from "lucide-react";
+import { Label } from "../ui/label";
+import { cn } from "../ui/utils";
 import { CommunitySettingsPanel } from "./CommunitySettingsPanel";
-import type { SubHeard } from "../../types";
-import { api } from "../../utils/api";
-import { toast } from "sonner";
-import { normalizeSubHeardName } from "../../utils/subheard";
+import "../cards/shared/cards.css";
+
+const DIALOG_CLASS_NAME =
+  "card-option-bg dark-text gap-5 rounded-3xl border-0 p-5 sm:max-w-md";
+const NAME_FIELD_CLASS_NAME =
+  "normal-bg card-option-border dark-text h-12 w-full rounded-2xl border px-3.5 text-base font-semibold placeholder:font-normal placeholder:text-muted-foreground outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50";
+const NAME_FIELD_ID = "community-name";
+const NAME_MAX_LENGTH = 50;
+const BLANK_COMMUNITY: Partial<SubHeard> = {
+  name: "",
+  isPrivate: false,
+  hostOnlyPosting: false,
+};
+
+const createCommunity = (community: Partial<SubHeard>) =>
+  api.createSubHeard(community);
 
 interface CreateCommunityDialogProps {
   isOpen: boolean;
   userId: string;
+  onCreateCommunity?: (
+    community: Partial<SubHeard>,
+  ) => Promise<ApiResponse<unknown>>;
   onCreated: (communityName: string) => void;
   onClose: () => void;
 }
 
 export function CreateCommunityDialog({
   isOpen,
-  userId,
+  onCreateCommunity = createCommunity,
   onCreated,
   onClose,
 }: CreateCommunityDialogProps) {
-  const [community, setCommunity] = useState<Partial<SubHeard>>({
-    name: "",
-    isPrivate: false,
-    hostOnlyPosting: false,
-  });
+  const { t } = useTranslation(["createCommunity"]);
+  const [community, setCommunity] = useState(BLANK_COMMUNITY);
   const [isCreating, setIsCreating] = useState(false);
+  const nameRef = useRef<HTMLInputElement>(null);
+
+  const communityName = community.name ?? "";
+  const canCreate = communityName.trim() !== "" && !isCreating;
 
   const handleCreate = async () => {
-    if (!community.name?.trim() || isCreating) return;
+    if (!canCreate) return;
 
     setIsCreating(true);
     try {
-      const response = await api.createSubHeard(community);
-      
+      const response = await onCreateCommunity(community);
+
       if (response?.success) {
-        const normalizedName = normalizeSubHeardName(community.name);
-        setCommunity({
-          name: "",
-          isPrivate: false,
-          hostOnlyPosting: false,
-        });
-        onCreated(normalizedName);
+        setCommunity(BLANK_COMMUNITY);
+        onCreated(normalizeSubHeardName(communityName));
         onClose();
-        toast.success(`Community created: ${community.name}`);
+        toast.success(t("created", { communityName }));
       } else {
-        throw new Error(response?.error || "Failed to create community");
+        throw new Error(
+          response?.error || "Failed to create community",
+        );
       }
     } catch (error) {
       console.error("Failed to create community:", error);
-      toast.error("Failed to create community. Please try again.");
+      toast.error(t("createFailed"));
     } finally {
       setIsCreating(false);
     }
@@ -66,69 +89,82 @@ export function CreateCommunityDialog({
 
   const handleOpenChange = (open: boolean) => {
     if (!open) {
-      setCommunity({
-        name: "",
-        isPrivate: false,
-        hostOnlyPosting: false,
-      });
+      setCommunity(BLANK_COMMUNITY);
       onClose();
     }
   };
 
   const handleCommunityChange = (updates: Partial<SubHeard>) => {
-    setCommunity(prev => ({ ...prev, ...updates }));
+    setCommunity((prev) => ({ ...prev, ...updates }));
+  };
+
+  const handleNameKeyDown = (
+    event: KeyboardEvent<HTMLInputElement>,
+  ) => {
+    if (event.key === "Enter") handleCreate();
+  };
+
+  const handleOpenAutoFocus = (event: Event) => {
+    event.preventDefault();
+    nameRef.current?.focus();
   };
 
   return (
     <Dialog open={isOpen} onOpenChange={handleOpenChange}>
-      <DialogContent className="sm:max-w-md">
-        <DialogHeader>
-          <DialogTitle className="flex items-center gap-2">
-            <Plus className="w-5 h-5 text-purple-600" />
-            Create New Community
+      <DialogContent
+        onOpenAutoFocus={handleOpenAutoFocus}
+        className={DIALOG_CLASS_NAME}
+      >
+        <DialogHeader className="text-left">
+          <DialogTitle className={cn(HEADING_CLASS_NAME, "pr-6")}>
+            {t("title")}
           </DialogTitle>
-          <DialogDescription>
-            Set up your new community with a name and initial settings
+          <DialogDescription className="secondary-text-strong">
+            {t("description")}
           </DialogDescription>
         </DialogHeader>
 
-        <div className="space-y-6 py-4">
-          <div className="space-y-2">
-            <Label htmlFor="community-name">Community Name</Label>
-            <Input
-              id="community-name"
-              placeholder="e.g., politics, technology, food..."
-              value={community.name || ""}
-              onChange={(e) => handleCommunityChange({ name: e.target.value })}
-              onKeyDown={(e) => {
-                if (e.key === "Enter") {
-                  handleCreate();
-                }
-              }}
-              maxLength={50}
-              autoFocus
-            />
-            <p className="text-xs text-muted-foreground">
-              Choose a clear, concise name for your community
-            </p>
-          </div>
-
-          <CommunitySettingsPanel
-            community={community}
-            isUpdating={isCreating}
-            onChange={handleCommunityChange}
+        <div className="space-y-2">
+          <Label htmlFor={NAME_FIELD_ID}>{t("nameLabel")}</Label>
+          <input
+            ref={nameRef}
+            id={NAME_FIELD_ID}
+            placeholder={t("namePlaceholder")}
+            maxLength={NAME_MAX_LENGTH}
+            value={communityName}
+            onChange={(event) =>
+              handleCommunityChange({ name: event.target.value })
+            }
+            onKeyDown={handleNameKeyDown}
+            className={NAME_FIELD_CLASS_NAME}
           />
+          <p className="secondary-text-strong text-xs">
+            {t("nameHint")}
+          </p>
         </div>
 
-        <div className="flex justify-end gap-2">
-          <Button variant="outline" onClick={() => handleOpenChange(false)}>
-            Cancel
+        <CommunitySettingsPanel
+          community={community}
+          isUpdating={isCreating}
+          onChange={handleCommunityChange}
+        />
+
+        <div className="flex gap-2.5">
+          <Button
+            type="button"
+            variant="outline"
+            onClick={() => handleOpenChange(false)}
+            className={cn(SECONDARY_BUTTON_CLASS_NAME, "flex-1")}
+          >
+            {t("cancel")}
           </Button>
           <Button
+            type="button"
+            disabled={!canCreate}
             onClick={handleCreate}
-            disabled={!community.name?.trim() || isCreating}
+            className={cn(PRIMARY_BUTTON_CLASS_NAME, "flex-1")}
           >
-            {isCreating ? "Creating..." : "Create Community"}
+            {isCreating ? t("creating") : t("create")}
           </Button>
         </div>
       </DialogContent>

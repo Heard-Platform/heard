@@ -1,0 +1,12 @@
+{
+  "title": "Crear una comunidad nueva",
+  "description": "Ponle un nombre y elige quién puede verla y publicar.",
+  "nameLabel": "Nombre de la comunidad",
+  "namePlaceholder": "p. ej., política, tecnología, comida...",
+  "nameHint": "Elige un nombre claro y corto para tu comunidad",
+  "cancel": "Cancelar",
+  "create": "Crear",
+  "creating": "Creando...",
+  "created": "Comunidad creada: {{communityName}}",
+  "createFailed": "No se pudo crear la comunidad. Inténtalo de nuevo."
+}

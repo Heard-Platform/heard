@@ -41,6 +41,7 @@ import { StatementApprovalScreenStory } from "../stories/StatementApprovalScreen
 import SidePanelMenuStory from "../stories/SidePanelMenu.story";
 import RoomAlertsListStory from "../stories/RoomAlertsList.story";
 import { CommunityAdminDialogStory } from "../stories/CommunityAdminDialog.story";
+import { CreateCommunityDialogStory } from "../stories/CreateCommunityDialog.story";
 import { EventListStory } from "../stories/EventList.story";
 import { FeedbackSheetStory } from "../stories/FeedbackSheet.story";
 import { CommunityExplorerDialogStory } from "../stories/CommunityExplorerDialog.story";
@@ -202,6 +203,7 @@ export function ComponentShowcase({ onExit }: ComponentShowcaseProps) {
                 <TabsTrigger value="side-panel-menu">Side Panel Menu</TabsTrigger>
                 <TabsTrigger value="room-alerts-list">Room Alerts List</TabsTrigger>
                 <TabsTrigger value="community-admin-dialog">Community Admin Dialog</TabsTrigger>
+                <TabsTrigger value="create-community-dialog">Create Community Dialog</TabsTrigger>
                 <TabsTrigger value="event-list">Event List</TabsTrigger>
                 <TabsTrigger value="feed-customization-modal">Feed Customization Modal</TabsTrigger>
                 <TabsTrigger value="feedback-sheet">Feedback Sheet</TabsTrigger>
@@ -398,6 +400,9 @@ export function ComponentShowcase({ onExit }: ComponentShowcaseProps) {
               </TabsContent>
               <TabsContent value="community-admin-dialog">
                 <CommunityAdminDialogStory />
+              </TabsContent>
+              <TabsContent value="create-community-dialog">
+                <CreateCommunityDialogStory />
               </TabsContent>
               <TabsContent value="event-list">
                 <EventListStory />

@@ -22,6 +22,10 @@ import enCreatePostSheet from "./locales/en/createPostSheet.json";
 import esCreatePostSheet from "./locales/es/createPostSheet.json";
 import enCommunityPicker from "./locales/en/communityPicker.json";
 import esCommunityPicker from "./locales/es/communityPicker.json";
+import enCommunitySettings from "./locales/en/communitySettings.json";
+import esCommunitySettings from "./locales/es/communitySettings.json";
+import enCreateCommunity from "./locales/en/createCommunity.json";
+import esCreateCommunity from "./locales/es/createCommunity.json";
 
 export const defaultNS = "common";
 
@@ -34,6 +38,8 @@ export const resources = {
     cardDeckCreation: enCardDeckCreation,
     communityNoun: enCommunityNoun,
     communityPicker: enCommunityPicker,
+    communitySettings: enCommunitySettings,
+    createCommunity: enCreateCommunity,
     deck: enDeck,
     pickerCard: enPickerCard,
     statementCard: enStatementCard,
@@ -48,6 +54,8 @@ export const resources = {
     cardDeckCreation: esCardDeckCreation,
     communityNoun: esCommunityNoun,
     communityPicker: esCommunityPicker,
+    communitySettings: esCommunitySettings,
+    createCommunity: esCreateCommunity,
     deck: esDeck,
     pickerCard: esPickerCard,
     statementCard: esStatementCard,

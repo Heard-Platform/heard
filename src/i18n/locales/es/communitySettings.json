@@ -1,0 +1,10 @@
+{
+  "isPrivate": {
+    "label": "Comunidad no listada",
+    "description": "No aparece en la lista pública. Solo la ven las personas que tienen el enlace."
+  },
+  "hostOnlyPosting": {
+    "label": "Solo publican los moderadores",
+    "description": "Solo los moderadores pueden crear debates."
+  }
+}
