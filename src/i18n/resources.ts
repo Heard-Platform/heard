@@ -4,6 +4,8 @@ import enPostHeader from "./locales/en/postHeader.json";
 import esPostHeader from "./locales/es/postHeader.json";
 import enCardMaker from "./locales/en/cardMaker.json";
 import esCardMaker from "./locales/es/cardMaker.json";
+import enCardDeckCreation from "./locales/en/cardDeckCreation.json";
+import esCardDeckCreation from "./locales/es/cardDeckCreation.json";
 import enDeck from "./locales/en/deck.json";
 import esDeck from "./locales/es/deck.json";
 import enPickerCard from "./locales/en/pickerCard.json";
@@ -22,6 +24,7 @@ export const resources = {
     postControls: enPostControls,
     postHeader: enPostHeader,
     cardMaker: enCardMaker,
+    cardDeckCreation: enCardDeckCreation,
     deck: enDeck,
     pickerCard: enPickerCard,
     statementCard: enStatementCard,
@@ -32,6 +35,7 @@ export const resources = {
     postControls: esPostControls,
     postHeader: esPostHeader,
     cardMaker: esCardMaker,
+    cardDeckCreation: esCardDeckCreation,
     deck: esDeck,
     pickerCard: esPickerCard,
     statementCard: esStatementCard,

@@ -100,6 +100,7 @@ import { PickerPostCardStory } from "../stories/PickerPostCard.story";
 import { RankerPostCardStory } from "../stories/RankerPostCard.story";
 import { SliderPostCardStory } from "../stories/SliderPostCard.story";
 import { MakerSheetStory } from "../stories/MakerSheet.story";
+import { AddCardsStepStory } from "../stories/AddCardsStep.story";
 import { DeckScreenStory } from "../stories/DeckScreen.story";
 import { DisplayStageStory } from "../stories/DisplayStage.story";
 import { ProfilePicStory } from "../stories/ProfilePic.story";
@@ -207,6 +208,7 @@ export function ComponentShowcase({ onExit }: ComponentShowcaseProps) {
                 <TabsTrigger value="orgs-landing">Orgs Landing</TabsTrigger>
                 <TabsTrigger value="write-rant-step">Write Rant Step</TabsTrigger>
                 <TabsTrigger value="create-post-flow">Create Post Flow (new)</TabsTrigger>
+                <TabsTrigger value="add-cards-step">Add Cards Step</TabsTrigger>
                 <TabsTrigger value="hot-takes-list">Hot Takes List</TabsTrigger>
                 <TabsTrigger value="create-event-sheet">Create Event Sheet</TabsTrigger>
                 <TabsTrigger value="event-room-listing">Event Room Listing</TabsTrigger>
@@ -412,6 +414,9 @@ export function ComponentShowcase({ onExit }: ComponentShowcaseProps) {
               </TabsContent>
               <TabsContent value="create-post-flow">
                 <CreatePostFlowStory />
+              </TabsContent>
+              <TabsContent value="add-cards-step">
+                <AddCardsStepStory />
               </TabsContent>
               <TabsContent value="hot-takes-list">
                 <HotTakesListStory />
