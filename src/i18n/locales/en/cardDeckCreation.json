@@ -1,4 +1,6 @@
 {
+  "sheetTitle": "Create a post",
+  "sheetDescription": "Create a post people can vote on",
   "stepProgress": "Step {{currentStepNumber}} of {{stepCount}}",
   "topicLabel": "What do you want to ask?",
   "topicPlaceholder": "How do we feel about…",
@@ -23,6 +25,17 @@
   "addToFeed": "Add to the feed",
   "addingToFeed": "Adding...",
   "createFailed": "Couldn't add this to the feed. Please try again.",
+  "communityAboutToHaveOpinions": "{{community}} is about to have opinions",
+  "eventAboutToHaveOpinions": "{{members}} are about to have opinions",
+  "cardsWithoutVotes_one": "{{count}} card, no votes yet",
+  "cardsWithoutVotes_other": "{{count}} cards, no votes yet",
+  "sendToMember": "Send it to {{member}}",
+  "viewInFeed": "See it in the feed",
+  "shareTitle": "Join this conversation on Heard",
+  "shareMessage": "Check out this conversation: \"{{topic}}\"",
+  "linkShared": "Link shared!",
+  "linkCopied": "Link copied!",
+  "shareFailed": "Couldn't share the link. Please try again.",
   "openers": {
     "answer": {
       "opener1": "We should",
