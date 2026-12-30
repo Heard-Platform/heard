@@ -3,10 +3,13 @@ import { useState } from "react";
 import { toast } from "sonner@2.0.3";
 import { CreatePostFrame } from "../components/create-room/CreatePostFrame";
 import { STATEMENT_MAX_LENGTH } from "../components/events/constants";
+import { DeckMaker } from "../components/post-creation/card-deck/DeckMaker";
 import { DeckMakerFlow } from "../components/post-creation/card-deck/DeckMakerFlow";
 import { PreviewStep } from "../components/post-creation/card-deck/PreviewStep";
 import { ReviewCardsStep } from "../components/post-creation/card-deck/ReviewCardsStep";
+import { ShareDeckStep } from "../components/post-creation/card-deck/ShareDeckStep";
 import { TopicStep } from "../components/post-creation/card-deck/TopicStep";
+import { Button } from "../components/ui/button";
 import { Toaster } from "../components/ui/sonner";
 import type { DebateRoom, NewDebateRoom } from "../types";
 import { mockRooms } from "./mockData";
@@ -76,9 +79,28 @@ function FlowDemo({
         {...flowProps}
         onClose={handleStartOver}
         onCreateRoom={onCreateRoom}
-        onCreated={() => toast("Created")}
+        onViewPost={() => toast("View your post")}
       />
     </PhoneFrame>
+  );
+}
+
+function SheetDemo() {
+  const [isOpen, setIsOpen] = useState(false);
+
+  return (
+    <>
+      <Button type="button" onClick={() => setIsOpen(true)}>
+        Open the deck maker
+      </Button>
+      <DeckMaker
+        open={isOpen}
+        defaultSubHeard={COMMUNITY_NAME}
+        onOpenChange={setIsOpen}
+        onCreateRoom={createMockRoom}
+        onViewPost={() => toast("View your post")}
+      />
+    </>
   );
 }
 
@@ -151,13 +173,40 @@ function PreviewDemo({
   );
 }
 
+interface ShareDeckDemoProps {
+  topic?: string;
+  cardTexts?: string[];
+  communityName?: string;
+  isInEvent?: boolean;
+}
+
+function ShareDeckDemo({
+  topic = TOPIC,
+  cardTexts = CARD_TEXTS.slice(0, 3),
+  communityName = COMMUNITY_NAME,
+  isInEvent = false,
+}: ShareDeckDemoProps) {
+  return (
+    <PhoneFrame>
+      <ShareDeckStep
+        roomId={mockRooms[0].id}
+        topic={topic}
+        cardTexts={cardTexts}
+        communityName={communityName}
+        isInEvent={isInEvent}
+        onViewPost={() => toast("See it in the feed")}
+      />
+    </PhoneFrame>
+  );
+}
+
 export function DeckMakerStory() {
   return (
     <>
       <Toaster />
       <StoryContainer
         title="Deck Maker"
-        description="Making a card deck from start to finish: the topic, the cards, a preview. Nothing is really created here."
+        description="Making a card deck from start to finish: the topic, the cards, a preview, done. Nothing is really created here."
         variants={[
           {
             id: "walkthrough",
@@ -166,9 +215,16 @@ export function DeckMakerStory() {
             children: <FlowDemo defaultSubHeard={COMMUNITY_NAME} />,
           },
           {
+            id: "sheet",
+            label: "Real sheet",
+            description:
+              "The full-height sheet. Try it on a phone with the keyboard up.",
+            children: <SheetDemo />,
+          },
+          {
             id: "event",
             label: "Inside an event",
-            description: "No community on the preview.",
+            description: "No community on the preview or the done screen.",
             children: (
               <FlowDemo
                 defaultSubHeard={COMMUNITY_NAME}
@@ -242,6 +298,34 @@ export function DeckMakerStory() {
             label: "Preview, longest",
             children: (
               <PreviewDemo
+                topic={LONG_TOPIC}
+                cardTexts={[LONGEST_CARD, CARD_TEXTS[0]]}
+                communityName={LONG_COMMUNITY_NAME}
+              />
+            ),
+          },
+          {
+            id: "done",
+            label: "Done",
+            children: <ShareDeckDemo />,
+          },
+          {
+            id: "done-1",
+            label: "Done, 1 card",
+            children: (
+              <ShareDeckDemo cardTexts={CARD_TEXTS.slice(0, 1)} />
+            ),
+          },
+          {
+            id: "done-event",
+            label: "Done, event",
+            children: <ShareDeckDemo isInEvent />,
+          },
+          {
+            id: "done-longest",
+            label: "Done, longest",
+            children: (
+              <ShareDeckDemo
                 topic={LONG_TOPIC}
                 cardTexts={[LONGEST_CARD, CARD_TEXTS[0]]}
                 communityName={LONG_COMMUNITY_NAME}

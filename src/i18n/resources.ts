@@ -18,6 +18,8 @@ import enEventReport from "./locales/en/eventReport.json";
 import esEventReport from "./locales/es/eventReport.json";
 import enCommunityNoun from "./locales/en/communityNoun.json";
 import esCommunityNoun from "./locales/es/communityNoun.json";
+import enCreatePostSheet from "./locales/en/createPostSheet.json";
+import esCreatePostSheet from "./locales/es/createPostSheet.json";
 
 export const defaultNS = "common";
 
@@ -26,6 +28,7 @@ export const resources = {
     postControls: enPostControls,
     postHeader: enPostHeader,
     cardMaker: enCardMaker,
+    createPostSheet: enCreatePostSheet,
     cardDeckCreation: enCardDeckCreation,
     communityNoun: enCommunityNoun,
     deck: enDeck,
@@ -38,6 +41,7 @@ export const resources = {
     postControls: esPostControls,
     postHeader: esPostHeader,
     cardMaker: esCardMaker,
+    createPostSheet: esCreatePostSheet,
     cardDeckCreation: esCardDeckCreation,
     communityNoun: esCommunityNoun,
     deck: esDeck,

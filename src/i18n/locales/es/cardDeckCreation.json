@@ -23,6 +23,17 @@
   "addToFeed": "Agregar al feed",
   "addingToFeed": "Agregando...",
   "createFailed": "No se pudo agregar al feed. Inténtalo de nuevo.",
+  "communityAboutToHaveOpinions": "{{community}} está a punto de opinar",
+  "eventAboutToHaveOpinions": "{{members}} están a punto de opinar",
+  "cardsWithoutVotes_one": "{{count}} tarjeta, sin votos todavía",
+  "cardsWithoutVotes_other": "{{count}} tarjetas, sin votos todavía",
+  "sendToMember": "Envíasela a {{member}}",
+  "viewInFeed": "Ver en el feed",
+  "shareTitle": "Únete a esta conversación en Heard",
+  "shareMessage": "Mira esta conversación: \"{{topic}}\"",
+  "linkShared": "¡Enlace compartido!",
+  "linkCopied": "¡Enlace copiado!",
+  "shareFailed": "No se pudo compartir el enlace. Inténtalo de nuevo.",
   "openers": {
     "answer": {
       "opener1": "Deberíamos",

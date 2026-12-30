@@ -22,18 +22,19 @@ import { ONE_WEEK_MIN } from "../../../utils/time";
 import { AddCardsStep } from "./AddCardsStep";
 import { PreviewStep } from "./PreviewStep";
 import { ReviewCardsStep } from "./ReviewCardsStep";
+import { ShareDeckStep } from "./ShareDeckStep";
 import { StepDots } from "./StepDots";
 import { TopicStep } from "./TopicStep";
 
 const DOUBLE_TAP_GUARD_MS = 500;
 
-interface DeckMakerFlowProps {
+export interface DeckMakerFlowProps {
   defaultTopic?: string;
   defaultSubHeard?: string;
   eventId?: number;
   onClose: () => void;
   onCreateRoom: (newRoom: NewDebateRoom) => Promise<DebateRoom>;
-  onCreated: (room: DebateRoom) => void;
+  onViewPost: (room: DebateRoom) => void;
 }
 
 export function DeckMakerFlow({
@@ -42,7 +43,7 @@ export function DeckMakerFlow({
   eventId,
   onClose,
   onCreateRoom,
-  onCreated,
+  onViewPost,
 }: DeckMakerFlowProps) {
   const { t } = useTranslation(["cardDeckCreation"]);
   const [position, setPosition] = useState(getPositionAt("topic"));
@@ -50,6 +51,9 @@ export function DeckMakerFlow({
   const [cardTexts, setCardTexts] = useState<string[]>([]);
   const [hasReachedReview, setHasReachedReview] = useState(false);
   const [isCreating, setIsCreating] = useState(false);
+  const [createdRoom, setCreatedRoom] = useState<DebateRoom | null>(
+    null,
+  );
 
   const stepShownAtRef = useRef(0);
 
@@ -109,7 +113,7 @@ export function DeckMakerFlow({
         eventId,
       });
       api.trackEvent("create_room_created", room.id);
-      onCreated(room);
+      setCreatedRoom(room);
     } catch (error) {
       console.error("Failed to create room:", error);
       toast.error(t("createFailed"));
@@ -123,6 +127,18 @@ export function DeckMakerFlow({
 
     goTo(previousPosition);
   };
+
+  if (createdRoom)
+    return (
+      <ShareDeckStep
+        roomId={createdRoom.id}
+        topic={topic.trim()}
+        cardTexts={writtenCardTexts}
+        communityName={defaultSubHeard}
+        isInEvent={isInEvent}
+        onViewPost={() => onViewPost(createdRoom)}
+      />
+    );
 
   return (
     <CreatePostFrame

@@ -506,6 +506,10 @@
   background-color: var(--color-stone-900);
 }
 
+.dark-soft-bg {
+  background-color: var(--color-stone-700);
+}
+
 .dark-text {
   color: var(--color-stone-900);
 }
