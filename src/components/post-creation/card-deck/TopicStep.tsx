@@ -1,10 +1,13 @@
-import { useRef, type ChangeEvent } from "react";
+import { useRef, useState, type ChangeEvent } from "react";
 import { useTranslation } from "react-i18next";
+import type { SubHeard } from "../../../types";
 import { MIN_TOPIC_LENGTH } from "../../create-room/create-post-utils";
 import { Button } from "../../ui/button";
 import { cn } from "../../ui/utils";
 import { useCursorAtEnd } from "../../../hooks/useCursorAtEnd";
 import { PRIMARY_BUTTON_CLASS_NAME } from "../class-names";
+import { CommunityChip } from "../CommunityChip";
+import { CommunityPickerSheet } from "../CommunityPickerSheet";
 
 const TOPIC_MAX_LENGTH = 200;
 const TOPIC_FIELD_ID = "deck-maker-topic";
@@ -15,19 +18,32 @@ const TOPIC_FIELD_CLASS_NAME =
 
 interface TopicStepProps {
   topic: string;
+  communityName: string;
+  userId: string;
+  isInEvent: boolean;
   onTopicChange: (topic: string) => void;
+  onCommunityNameChange: (communityName: string) => void;
+  onLoadCommunities: () => Promise<SubHeard[]>;
   onNext: () => void;
 }
 
 export function TopicStep({
   topic,
+  communityName,
+  userId,
+  isInEvent,
   onTopicChange,
+  onCommunityNameChange,
+  onLoadCommunities,
   onNext,
 }: TopicStepProps) {
   const { t } = useTranslation(["cardDeckCreation"]);
+  const [isPickerOpen, setIsPickerOpen] = useState(false);
+  const [advanceAfterPick, setAdvanceAfterPick] = useState(false);
   const topicRef = useRef<HTMLTextAreaElement>(null);
   const isTopicTooShort =
     topic.trim().length < MIN_TOPIC_LENGTH;
+  const needsCommunity = !isInEvent && communityName === "";
 
   useCursorAtEnd(topicRef);
 
@@ -35,6 +51,26 @@ export function TopicStep({
     event: ChangeEvent<HTMLTextAreaElement>,
   ) => {
     onTopicChange(event.target.value);
+  };
+
+  const handleChipClick = () => {
+    setAdvanceAfterPick(false);
+    setIsPickerOpen(true);
+  };
+
+  const handleNext = () => {
+    if (needsCommunity) {
+      setAdvanceAfterPick(true);
+      setIsPickerOpen(true);
+    } else {
+      onNext();
+    }
+  };
+
+  const handleSelectCommunity = (selectedCommunityName: string) => {
+    onCommunityNameChange(selectedCommunityName);
+    setIsPickerOpen(false);
+    if (advanceAfterPick) onNext();
   };
 
   return (
@@ -58,17 +94,33 @@ export function TopicStep({
           className={TOPIC_FIELD_CLASS_NAME}
         />
       </div>
-      <Button
-        type="button"
-        disabled={isTopicTooShort}
-        onClick={onNext}
-        className={cn(
-          PRIMARY_BUTTON_CLASS_NAME,
-          "w-32 shrink-0 self-end",
+      <div className="flex shrink-0 items-center gap-3">
+        {!isInEvent && (
+          <CommunityChip
+            communityName={communityName}
+            onClick={handleChipClick}
+          />
         )}
-      >
-        {t("next")}
-      </Button>
+        <Button
+          type="button"
+          disabled={isTopicTooShort}
+          onClick={handleNext}
+          className={cn(
+            PRIMARY_BUTTON_CLASS_NAME,
+            "ml-auto w-32 shrink-0",
+          )}
+        >
+          {t("next")}
+        </Button>
+      </div>
+      <CommunityPickerSheet
+        open={isPickerOpen}
+        selectedCommunityName={communityName}
+        userId={userId}
+        onLoadCommunities={onLoadCommunities}
+        onSelectCommunity={handleSelectCommunity}
+        onOpenChange={setIsPickerOpen}
+      />
     </div>
   );
 }

@@ -11,16 +11,33 @@ import { ShareDeckStep } from "../components/post-creation/card-deck/ShareDeckSt
 import { TopicStep } from "../components/post-creation/card-deck/TopicStep";
 import { Button } from "../components/ui/button";
 import { Toaster } from "../components/ui/sonner";
-import type { DebateRoom, NewDebateRoom } from "../types";
+import type { DebateRoom, NewDebateRoom, SubHeard } from "../types";
 import { mockRooms } from "./mockData";
 import { PhoneFrame } from "./PhoneFrame";
 import { StoryContainer } from "./StoryContainer";
 
 const MOCK_DELAY_MS = 800;
 const MOCK_EVENT_ID = 1;
+const MOCK_USER_ID = "story-user";
 const COMMUNITY_NAME = "van-ness";
 const LONG_COMMUNITY_NAME =
   "friends-of-the-connecticut-avenue-pedestrian-plaza";
+const COMMUNITIES: SubHeard[] = [
+  COMMUNITY_NAME,
+  "anacostia",
+  "georgetown",
+  "petworth",
+  LONG_COMMUNITY_NAME,
+  "columbia-heights",
+  "capitol-hill",
+  "brookland",
+].map((name, index, names) => ({
+  name,
+  count: names.length - index - 1,
+  adminId: MOCK_USER_ID,
+  isPrivate: false,
+  hostOnlyPosting: false,
+}));
 const TOPIC = "What should DC do about the rats?";
 const LONG_TOPIC =
   "What should DC do about the rats that keep taking over the alleys behind the restaurants on 18th Street every single summer, even after the city added new trash cans and more weekend pickup last year?";
@@ -55,15 +72,27 @@ const failToCreateRoom = async (): Promise<DebateRoom> => {
   throw new Error("Pretend error: the post wasn't created");
 };
 
+const loadMockCommunities = async () => {
+  await wait();
+  return COMMUNITIES;
+};
+
+const failToLoadCommunities = async (): Promise<SubHeard[]> => {
+  await wait();
+  throw new Error("Pretend error: the communities didn't load");
+};
+
 interface FlowDemoProps {
   defaultTopic?: string;
   defaultSubHeard?: string;
   eventId?: number;
   onCreateRoom?: (newRoom: NewDebateRoom) => Promise<DebateRoom>;
+  onLoadCommunities?: () => Promise<SubHeard[]>;
 }
 
 function FlowDemo({
   onCreateRoom = createMockRoom,
+  onLoadCommunities = loadMockCommunities,
   ...flowProps
 }: FlowDemoProps) {
   const [playCount, setPlayCount] = useState(0);
@@ -77,8 +106,10 @@ function FlowDemo({
       <DeckMakerFlow
         key={playCount}
         {...flowProps}
+        userId={MOCK_USER_ID}
         onClose={handleStartOver}
         onCreateRoom={onCreateRoom}
+        onLoadCommunities={onLoadCommunities}
         onViewPost={() => toast("View your post")}
       />
     </PhoneFrame>
@@ -95,24 +126,36 @@ function SheetDemo() {
       </Button>
       <DeckMaker
         open={isOpen}
-        defaultSubHeard={COMMUNITY_NAME}
+        userId={MOCK_USER_ID}
         onOpenChange={setIsOpen}
         onCreateRoom={createMockRoom}
+        onLoadCommunities={loadMockCommunities}
         onViewPost={() => toast("View your post")}
       />
     </>
   );
 }
 
-function TopicDemo({ initialTopic = "" }) {
+function TopicDemo({
+  initialTopic = "",
+  initialCommunityName = COMMUNITY_NAME,
+}) {
   const [topic, setTopic] = useState(initialTopic);
+  const [communityName, setCommunityName] = useState(
+    initialCommunityName,
+  );
 
   return (
     <PhoneFrame>
       <CreatePostFrame tone="paper" onClose={noop}>
         <TopicStep
           topic={topic}
+          communityName={communityName}
+          userId={MOCK_USER_ID}
+          isInEvent={false}
           onTopicChange={setTopic}
+          onCommunityNameChange={setCommunityName}
+          onLoadCommunities={loadMockCommunities}
           onNext={() => toast("Next")}
         />
       </CreatePostFrame>
@@ -206,7 +249,7 @@ export function DeckMakerStory() {
       <Toaster />
       <StoryContainer
         title="Deck Maker"
-        description="Making a card deck from start to finish: the topic, the cards, a preview, done. Nothing is really created here."
+        description="Making a card deck from start to finish: the topic, the cards, a preview, done. Posts are pretend here, but starting a new community is real."
         variants={[
           {
             id: "walkthrough",
@@ -215,10 +258,27 @@ export function DeckMakerStory() {
             children: <FlowDemo defaultSubHeard={COMMUNITY_NAME} />,
           },
           {
+            id: "no-community",
+            label: "No community",
+            description:
+              "Next opens the picker, and picking one carries on.",
+            children: <FlowDemo defaultTopic={TOPIC} />,
+          },
+          {
+            id: "communities-fail",
+            label: "Communities don't load",
+            children: (
+              <FlowDemo
+                defaultTopic={TOPIC}
+                onLoadCommunities={failToLoadCommunities}
+              />
+            ),
+          },
+          {
             id: "sheet",
             label: "Real sheet",
             description:
-              "The full-height sheet. Try it on a phone with the keyboard up.",
+              "The full-height sheet, starting with no community. Try it on a phone with the keyboard up.",
             children: <SheetDemo />,
           },
           {
@@ -253,7 +313,12 @@ export function DeckMakerStory() {
           {
             id: "topic-long",
             label: "Topic, long",
-            children: <TopicDemo initialTopic={LONG_TOPIC} />,
+            children: (
+              <TopicDemo
+                initialTopic={LONG_TOPIC}
+                initialCommunityName={LONG_COMMUNITY_NAME}
+              />
+            ),
           },
           {
             id: "deck-1",

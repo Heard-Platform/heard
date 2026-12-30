@@ -7,8 +7,13 @@ import {
   canCreatePost,
   cleanHotTakes,
 } from "../../create-room/create-post-utils";
-import type { DebateRoom, NewDebateRoom } from "../../../types";
+import type {
+  DebateRoom,
+  NewDebateRoom,
+  SubHeard,
+} from "../../../types";
 import { api } from "../../../utils/api";
+import { loadCommunities } from "../../../utils/communities";
 import {
   PROGRESS_STEP_COUNT,
   getPositionAfterCard,
@@ -31,23 +36,29 @@ const DOUBLE_TAP_GUARD_MS = 500;
 export interface DeckMakerFlowProps {
   defaultTopic?: string;
   defaultSubHeard?: string;
+  userId: string;
   eventId?: number;
   onClose: () => void;
   onCreateRoom: (newRoom: NewDebateRoom) => Promise<DebateRoom>;
+  onLoadCommunities?: () => Promise<SubHeard[]>;
   onViewPost: (room: DebateRoom) => void;
 }
 
 export function DeckMakerFlow({
   defaultTopic = "",
   defaultSubHeard = "",
+  userId,
   eventId,
   onClose,
   onCreateRoom,
+  onLoadCommunities = loadCommunities,
   onViewPost,
 }: DeckMakerFlowProps) {
   const { t } = useTranslation(["cardDeckCreation"]);
   const [position, setPosition] = useState(getPositionAt("topic"));
   const [topic, setTopic] = useState(defaultTopic);
+  const [communityName, setCommunityName] =
+    useState(defaultSubHeard);
   const [cardTexts, setCardTexts] = useState<string[]>([]);
   const [hasReachedReview, setHasReachedReview] = useState(false);
   const [isCreating, setIsCreating] = useState(false);
@@ -64,7 +75,7 @@ export function DeckMakerFlow({
   const canCreate = canCreatePost({
     topic,
     hotTakes: cardTexts,
-    subHeard: defaultSubHeard,
+    subHeard: communityName,
     needsCommunity: !isInEvent,
   });
 
@@ -104,7 +115,7 @@ export function DeckMakerFlow({
     try {
       const room = await onCreateRoom({
         topic: topic.trim(),
-        subHeard: defaultSubHeard,
+        subHeard: communityName,
         seedStatements: writtenCardTexts,
         allowAnonymous: true,
         requiresStatementApproval: false,
@@ -134,7 +145,7 @@ export function DeckMakerFlow({
         roomId={createdRoom.id}
         topic={topic.trim()}
         cardTexts={writtenCardTexts}
-        communityName={defaultSubHeard}
+        communityName={communityName}
         isInEvent={isInEvent}
         onViewPost={() => onViewPost(createdRoom)}
       />
@@ -155,7 +166,12 @@ export function DeckMakerFlow({
       {position.step === "topic" && (
         <TopicStep
           topic={topic}
+          communityName={communityName}
+          userId={userId}
+          isInEvent={isInEvent}
           onTopicChange={setTopic}
+          onCommunityNameChange={setCommunityName}
+          onLoadCommunities={onLoadCommunities}
           onNext={() => goTo(getPositionAfterTopic(hasReachedReview))}
         />
       )}
@@ -164,7 +180,7 @@ export function DeckMakerFlow({
           topic={topic}
           cardTexts={cardTexts}
           cardIndex={position.cardIndex}
-          communityName={defaultSubHeard}
+          communityName={communityName}
           onCardTextsChange={setCardTexts}
           onAddCard={handleAddCard}
           onSkipAhead={() => goTo(getPositionAt("review-cards"))}
@@ -174,7 +190,7 @@ export function DeckMakerFlow({
         <ReviewCardsStep
           topic={topic}
           cardTexts={cardTexts}
-          communityName={defaultSubHeard}
+          communityName={communityName}
           onCardTextsChange={setCardTexts}
           onPreview={handlePreview}
         />
@@ -183,7 +199,7 @@ export function DeckMakerFlow({
         <PreviewStep
           topic={topic}
           cardTexts={writtenCardTexts}
-          communityName={isInEvent ? "" : defaultSubHeard}
+          communityName={isInEvent ? "" : communityName}
           canCreate={canCreate}
           isCreating={isCreating}
           onCreate={handleCreate}

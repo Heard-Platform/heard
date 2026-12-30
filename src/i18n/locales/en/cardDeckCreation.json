@@ -22,7 +22,7 @@
   "previewNote": "Preview of what {{members}} will see and vote on",
   "addToFeed": "Add to the feed",
   "addingToFeed": "Adding...",
-  "createFailed": "Couldn't add this to the feed. Please try again.",
+  "createFailed": "Couldn't add this to the feed. Try again, or pick a different community.",
   "communityAboutToHaveOpinions": "{{community}} is about to have opinions",
   "eventAboutToHaveOpinions": "{{members}} are about to have opinions",
   "cardsWithoutVotes_one": "{{count}} card, no votes yet",

@@ -1,0 +1,9 @@
+{
+  "pickCommunity": "Pick a community",
+  "title": "Who are you asking?",
+  "loading": "Loading communities",
+  "postCount_one": "{{count}} post",
+  "postCount_other": "{{count}} posts",
+  "startNew": "Start a new community",
+  "loadFailed": "Couldn't load your communities. Close this and try again."
+}

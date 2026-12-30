@@ -1,0 +1,9 @@
+{
+  "pickCommunity": "Elige una comunidad",
+  "title": "¿A quién le preguntas?",
+  "loading": "Cargando comunidades",
+  "postCount_one": "{{count}} publicación",
+  "postCount_other": "{{count}} publicaciones",
+  "startNew": "Crear una comunidad nueva",
+  "loadFailed": "No se pudieron cargar las comunidades. Cierra esto e inténtalo de nuevo."
+}
