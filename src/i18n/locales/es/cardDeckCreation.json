@@ -8,10 +8,15 @@
     "unsaid": "¿Qué piensa la gente pero no dice en voz alta?"
   },
   "cardPlaceholder": "Escríbelo aquí",
-  "voteFootnote": "La gente votará si está de acuerdo o no",
+  "voteFootnote": "{{members}} votarán si están de acuerdo o no",
   "openersLabel": "Formas de empezar tu tarjeta",
   "addCard": "Agregar tarjeta",
   "skipAhead": "Avanzar",
+  "addAnotherCard": "Agregar una tarjeta",
+  "editCard": "Editar tarjeta {{position}}",
+  "removeCard": "Quitar tarjeta {{position}}",
+  "othersCanAddCards": "{{otherMembers}} también pueden agregar tarjetas",
+  "review": "Revisar",
   "openers": {
     "answer": {
       "opener1": "Deberíamos",

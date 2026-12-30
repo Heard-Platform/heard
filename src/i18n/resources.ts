@@ -16,6 +16,8 @@ import enDisplay from "./locales/en/display.json";
 import esDisplay from "./locales/es/display.json";
 import enEventReport from "./locales/en/eventReport.json";
 import esEventReport from "./locales/es/eventReport.json";
+import enCommunityNoun from "./locales/en/communityNoun.json";
+import esCommunityNoun from "./locales/es/communityNoun.json";
 
 export const defaultNS = "common";
 
@@ -25,6 +27,7 @@ export const resources = {
     postHeader: enPostHeader,
     cardMaker: enCardMaker,
     cardDeckCreation: enCardDeckCreation,
+    communityNoun: enCommunityNoun,
     deck: enDeck,
     pickerCard: enPickerCard,
     statementCard: enStatementCard,
@@ -36,6 +39,7 @@ export const resources = {
     postHeader: esPostHeader,
     cardMaker: esCardMaker,
     cardDeckCreation: esCardDeckCreation,
+    communityNoun: esCommunityNoun,
     deck: esDeck,
     pickerCard: esPickerCard,
     statementCard: esStatementCard,
