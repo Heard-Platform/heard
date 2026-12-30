@@ -3,7 +3,6 @@ import { useTranslation } from "react-i18next";
 // @ts-ignore
 import { toast } from "sonner@2.0.3";
 import { Button } from "../../ui/button";
-import { cn } from "../../ui/utils";
 import { useCommunityNoun } from "../../../hooks/useCommunityNoun";
 import { api } from "../../../utils/api";
 import { share } from "../../../utils/share";
@@ -11,7 +10,7 @@ import { formatSubHeardDisplay } from "../../../utils/subheard";
 import { createShareableLink } from "../../../utils/url";
 import {
   CELEBRATE_BUTTON_CLASS_NAME,
-  PRIMARY_BUTTON_CLASS_NAME,
+  DARK_SOFT_BUTTON_CLASS_NAME,
 } from "../class-names";
 import { CardPile } from "./CardPile";
 
@@ -24,10 +23,6 @@ const TOPIC_CLASS_NAME =
 const CARD_TEXT_CLASS_NAME =
   "dark-text my-2 line-clamp-4 min-h-16 text-xl leading-tight font-bold break-words";
 const CARD_COUNT_CLASS_NAME = "secondary-text-strong text-[13px]";
-const VIEW_BUTTON_CLASS_NAME = cn(
-  PRIMARY_BUTTON_CLASS_NAME,
-  "card-add-option-border border",
-);
 
 interface ShareDeckStepProps {
   roomId: string;
@@ -99,7 +94,7 @@ export function ShareDeckStep({
         <Button
           type="button"
           onClick={onViewPost}
-          className={VIEW_BUTTON_CLASS_NAME}
+          className={DARK_SOFT_BUTTON_CLASS_NAME}
         >
           {t("viewInFeed")}
         </Button>
