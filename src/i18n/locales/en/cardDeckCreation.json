@@ -1,4 +1,7 @@
 {
+  "topicLabel": "What do you want to ask?",
+  "topicPlaceholder": "How do we feel about…",
+  "next": "Next",
   "prompts": {
     "answer": "How would you answer?",
     "disagree": "What would someone you disagree with say?",
