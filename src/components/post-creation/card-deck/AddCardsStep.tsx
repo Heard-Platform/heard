@@ -1,4 +1,5 @@
 import { useRef, useState, type ChangeEvent } from "react";
+import _ from "lodash";
 import { useTranslation } from "react-i18next";
 import { Button } from "../../ui/button";
 import { cn } from "../../ui/utils";
@@ -7,6 +8,7 @@ import {
   cleanHotTakes,
   removeHotTake,
 } from "../../create-room/create-post-utils";
+import { useCommunityNoun } from "../../../hooks/useCommunityNoun";
 import { useCursorAtEnd } from "../../../hooks/useCursorAtEnd";
 import {
   HELPER_PROMPTS,
@@ -15,6 +17,7 @@ import {
   startCardWithOpener,
 } from "../../../utils/card-prompts";
 import {
+  HEADING_CLASS_NAME,
   PRIMARY_BUTTON_CLASS_NAME,
   SECONDARY_BUTTON_CLASS_NAME,
 } from "../class-names";
@@ -23,8 +26,6 @@ import { OpenerChips } from "./OpenerChips";
 
 const TOPIC_LABEL_CLASS_NAME =
   "secondary-text-strong shrink-0 truncate text-sm leading-[17px] font-semibold";
-const HEADING_CLASS_NAME =
-  "dark-text line-clamp-2 shrink-0 text-[22px] leading-[1.15] font-bold tracking-tight";
 const CARD_TEXT_CLASS_NAME =
   "dark-text field-sizing-content max-h-[72px] min-h-12 w-full resize-none bg-transparent text-[19px] leading-6 font-semibold outline-none placeholder:text-muted-foreground";
 const FOOTNOTE_CLASS_NAME =
@@ -34,6 +35,7 @@ interface AddCardsStepProps {
   topic: string;
   cardTexts: string[];
   cardIndex: number;
+  communityName: string;
   onCardTextsChange: (cardTexts: string[]) => void;
   onAddCard: () => void;
   onSkipAhead: () => void;
@@ -43,11 +45,13 @@ export function AddCardsStep({
   topic,
   cardTexts,
   cardIndex,
+  communityName,
   onCardTextsChange,
   onAddCard,
   onSkipAhead,
 }: AddCardsStepProps) {
   const { t } = useTranslation(["cardDeckCreation"]);
+  const { membersLabel } = useCommunityNoun(communityName);
   const [openerKeysByPrompt] = useState(pickOpenerKeysByPrompt);
   const cardTextRef = useRef<HTMLTextAreaElement>(null);
 
@@ -108,7 +112,9 @@ export function AddCardsStep({
           onChange={handleCardTextChange}
           className={CARD_TEXT_CLASS_NAME}
         />
-        <p className={FOOTNOTE_CLASS_NAME}>{t("voteFootnote")}</p>
+        <p className={FOOTNOTE_CLASS_NAME}>
+          {_.upperFirst(t("voteFootnote", { members: membersLabel }))}
+        </p>
       </CardPile>
       {isCardBlank && (
         <OpenerChips

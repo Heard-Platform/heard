@@ -8,10 +8,15 @@
     "unsaid": "What do people think but not say out loud?"
   },
   "cardPlaceholder": "Type it here",
-  "voteFootnote": "People will vote agree or disagree on this",
+  "voteFootnote": "{{members}} will vote agree or disagree on this",
   "openersLabel": "Ways to start your card",
   "addCard": "Add card",
   "skipAhead": "Skip ahead",
+  "addAnotherCard": "Add a card",
+  "editCard": "Edit card {{position}}",
+  "removeCard": "Remove card {{position}}",
+  "othersCanAddCards": "{{otherMembers}} can add their own cards too",
+  "review": "Review",
   "openers": {
     "answer": {
       "opener1": "We should",

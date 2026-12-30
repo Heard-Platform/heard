@@ -8,6 +8,7 @@ import { HELPER_PROMPTS } from "../utils/card-prompts";
 import { PhoneFrame } from "./PhoneFrame";
 import { StoryContainer } from "./StoryContainer";
 
+const COMMUNITY_NAME = "van-ness";
 const TOPIC = "What should DC do about the rats?";
 const LONG_TOPIC =
   "What should DC do about the rats that keep taking over the alleys behind the restaurants on 18th Street every single summer, even after the city added new trash cans and more weekend pickup last year?";
@@ -73,6 +74,7 @@ function AddCardsStepDemo({
           topic={topic}
           cardTexts={cardTexts}
           cardIndex={cardIndex}
+          communityName={COMMUNITY_NAME}
           onCardTextsChange={setCardTexts}
           onAddCard={handleAddCard}
           onSkipAhead={() => setIsFinished(true)}

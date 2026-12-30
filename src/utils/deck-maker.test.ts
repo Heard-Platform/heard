@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   getPositionAfterCard,
+  getPositionAfterTopic,
   getPositionAt,
   getPreviousPosition,
 } from "./deck-maker";
@@ -20,6 +21,26 @@ describe("getPreviousPosition", () => {
       getPreviousPosition(getPositionAt("add-cards")),
     ).toEqual(getPositionAt("topic"));
   });
+
+  it("goes from the review to the topic, not the prompts", () => {
+    expect(
+      getPreviousPosition(getPositionAt("review-cards")),
+    ).toEqual(getPositionAt("topic"));
+  });
+});
+
+describe("getPositionAfterTopic", () => {
+  it("starts the prompts the first time", () => {
+    expect(getPositionAfterTopic(false)).toEqual(
+      getPositionAt("add-cards"),
+    );
+  });
+
+  it("skips the prompts once the review has been reached", () => {
+    expect(getPositionAfterTopic(true)).toEqual(
+      getPositionAt("review-cards"),
+    );
+  });
 });
 
 describe("getPositionAfterCard", () => {
@@ -30,7 +51,9 @@ describe("getPositionAfterCard", () => {
     });
   });
 
-  it("has nowhere to go after the last prompt", () => {
-    expect(getPositionAfterCard(2)).toBeNull();
+  it("goes to the review after the last prompt", () => {
+    expect(getPositionAfterCard(2)).toEqual(
+      getPositionAt("review-cards"),
+    );
   });
 });
