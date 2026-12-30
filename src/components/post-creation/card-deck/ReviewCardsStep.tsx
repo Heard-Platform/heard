@@ -32,7 +32,7 @@ interface ReviewCardsStepProps {
   cardTexts: string[];
   communityName: string;
   onCardTextsChange: (cardTexts: string[]) => void;
-  onReview: () => void;
+  onPreview: () => void;
 }
 
 export function ReviewCardsStep({
@@ -40,7 +40,7 @@ export function ReviewCardsStep({
   cardTexts,
   communityName,
   onCardTextsChange,
-  onReview,
+  onPreview,
 }: ReviewCardsStepProps) {
   const { t } = useTranslation(["cardDeckCreation"]);
   const { otherMembersLabel } = useCommunityNoun(communityName);
@@ -121,10 +121,10 @@ export function ReviewCardsStep({
       <Button
         type="button"
         disabled={hasNoCards}
-        onClick={onReview}
+        onClick={onPreview}
         className={PRIMARY_BUTTON_CLASS_NAME}
       >
-        {t("review")}
+        {t("preview")}
       </Button>
     </div>
   );

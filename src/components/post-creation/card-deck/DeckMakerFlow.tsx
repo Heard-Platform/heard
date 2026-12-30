@@ -1,38 +1,72 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { useTranslation } from "react-i18next";
+// @ts-ignore
+import { toast } from "sonner@2.0.3";
 import { CreatePostFrame } from "../../create-room/CreatePostFrame";
-import { cleanHotTakes } from "../../create-room/create-post-utils";
 import {
+  canCreatePost,
+  cleanHotTakes,
+} from "../../create-room/create-post-utils";
+import type { DebateRoom, NewDebateRoom } from "../../../types";
+import { api } from "../../../utils/api";
+import {
+  PROGRESS_STEP_COUNT,
   getPositionAfterCard,
   getPositionAfterTopic,
   getPositionAt,
   getPreviousPosition,
+  getProgressStepNumber,
   type DeckMakerPosition,
 } from "../../../utils/deck-maker";
+import { ONE_WEEK_MIN } from "../../../utils/time";
 import { AddCardsStep } from "./AddCardsStep";
+import { PreviewStep } from "./PreviewStep";
 import { ReviewCardsStep } from "./ReviewCardsStep";
+import { StepDots } from "./StepDots";
 import { TopicStep } from "./TopicStep";
 
 const DOUBLE_TAP_GUARD_MS = 500;
 
 interface DeckMakerFlowProps {
-  communityName: string;
+  defaultTopic?: string;
+  defaultSubHeard?: string;
+  eventId?: number;
   onClose: () => void;
-  onReview: (topic: string, cardTexts: string[]) => void;
+  onCreateRoom: (newRoom: NewDebateRoom) => Promise<DebateRoom>;
+  onCreated: (room: DebateRoom) => void;
 }
 
 export function DeckMakerFlow({
-  communityName,
+  defaultTopic = "",
+  defaultSubHeard = "",
+  eventId,
   onClose,
-  onReview,
+  onCreateRoom,
+  onCreated,
 }: DeckMakerFlowProps) {
+  const { t } = useTranslation(["cardDeckCreation"]);
   const [position, setPosition] = useState(getPositionAt("topic"));
-  const [topic, setTopic] = useState("");
+  const [topic, setTopic] = useState(defaultTopic);
   const [cardTexts, setCardTexts] = useState<string[]>([]);
   const [hasReachedReview, setHasReachedReview] = useState(false);
+  const [isCreating, setIsCreating] = useState(false);
+
   const stepShownAtRef = useRef(0);
 
+  const isInEvent = eventId !== undefined;
   const writtenCardTexts = cleanHotTakes(cardTexts);
   const previousPosition = getPreviousPosition(position);
+  const canGoBack = previousPosition !== null && !isCreating;
+  const canCreate = canCreatePost({
+    topic,
+    hotTakes: cardTexts,
+    subHeard: defaultSubHeard,
+    needsCommunity: !isInEvent,
+  });
+
+  useEffect(() => {
+    api.trackEvent("create_room_sheet_opened");
+  }, []);
 
   const goTo = (nextPosition: DeckMakerPosition) => {
     stepShownAtRef.current = Date.now();
@@ -52,21 +86,54 @@ export function DeckMakerFlow({
     goTo(getPositionAfterCard(position.cardIndex));
   };
 
-  const handleReview = () => {
+  const handlePreview = () => {
     if (isDoubleTap()) return;
 
-    onReview(topic.trim(), writtenCardTexts);
+    api.trackEvent("create_room_review_shown");
+    goTo(getPositionAt("preview"));
   };
 
-  const handleBack =
-    previousPosition === null
-      ? undefined
-      : () => goTo(previousPosition);
+  const handleCreate = async () => {
+    if (isDoubleTap()) return;
+
+    setIsCreating(true);
+    try {
+      const room = await onCreateRoom({
+        topic: topic.trim(),
+        subHeard: defaultSubHeard,
+        seedStatements: writtenCardTexts,
+        allowAnonymous: true,
+        requiresStatementApproval: false,
+        debateLength: ONE_WEEK_MIN,
+        demographicQuestions: [],
+        eventId,
+      });
+      api.trackEvent("create_room_created", room.id);
+      onCreated(room);
+    } catch (error) {
+      console.error("Failed to create room:", error);
+      toast.error(t("createFailed"));
+    } finally {
+      setIsCreating(false);
+    }
+  };
+
+  const handleBack = () => {
+    if (previousPosition === null || isDoubleTap()) return;
+
+    goTo(previousPosition);
+  };
 
   return (
     <CreatePostFrame
       tone="paper"
-      onBack={handleBack}
+      progress={
+        <StepDots
+          currentStepNumber={getProgressStepNumber(position.step)}
+          stepCount={PROGRESS_STEP_COUNT}
+        />
+      }
+      onBack={canGoBack ? handleBack : undefined}
       onClose={onClose}
     >
       {position.step === "topic" && (
@@ -81,7 +148,7 @@ export function DeckMakerFlow({
           topic={topic}
           cardTexts={cardTexts}
           cardIndex={position.cardIndex}
-          communityName={communityName}
+          communityName={defaultSubHeard}
           onCardTextsChange={setCardTexts}
           onAddCard={handleAddCard}
           onSkipAhead={() => goTo(getPositionAt("review-cards"))}
@@ -91,9 +158,19 @@ export function DeckMakerFlow({
         <ReviewCardsStep
           topic={topic}
           cardTexts={cardTexts}
-          communityName={communityName}
+          communityName={defaultSubHeard}
           onCardTextsChange={setCardTexts}
-          onReview={handleReview}
+          onPreview={handlePreview}
+        />
+      )}
+      {position.step === "preview" && (
+        <PreviewStep
+          topic={topic}
+          cardTexts={writtenCardTexts}
+          communityName={isInEvent ? "" : defaultSubHeard}
+          canCreate={canCreate}
+          isCreating={isCreating}
+          onCreate={handleCreate}
         />
       )}
     </CreatePostFrame>

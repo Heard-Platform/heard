@@ -4,13 +4,20 @@ import { toast } from "sonner@2.0.3";
 import { CreatePostFrame } from "../components/create-room/CreatePostFrame";
 import { STATEMENT_MAX_LENGTH } from "../components/events/constants";
 import { DeckMakerFlow } from "../components/post-creation/card-deck/DeckMakerFlow";
+import { PreviewStep } from "../components/post-creation/card-deck/PreviewStep";
 import { ReviewCardsStep } from "../components/post-creation/card-deck/ReviewCardsStep";
 import { TopicStep } from "../components/post-creation/card-deck/TopicStep";
 import { Toaster } from "../components/ui/sonner";
+import type { DebateRoom, NewDebateRoom } from "../types";
+import { mockRooms } from "./mockData";
 import { PhoneFrame } from "./PhoneFrame";
 import { StoryContainer } from "./StoryContainer";
 
+const MOCK_DELAY_MS = 800;
+const MOCK_EVENT_ID = 1;
 const COMMUNITY_NAME = "van-ness";
+const LONG_COMMUNITY_NAME =
+  "friends-of-the-connecticut-avenue-pedestrian-plaza";
 const TOPIC = "What should DC do about the rats?";
 const LONG_TOPIC =
   "What should DC do about the rats that keep taking over the alleys behind the restaurants on 18th Street every single summer, even after the city added new trash cans and more weekend pickup last year?";
@@ -30,24 +37,46 @@ const LONGEST_CARD = "We should lock up all of the trash. "
 
 const noop = () => {};
 
-function FlowDemo() {
+const wait = () =>
+  new Promise((resolve) => setTimeout(resolve, MOCK_DELAY_MS));
+
+const createMockRoom = async (
+  newRoom: NewDebateRoom,
+): Promise<DebateRoom> => {
+  await wait();
+  return { ...mockRooms[0], topic: newRoom.topic };
+};
+
+const failToCreateRoom = async (): Promise<DebateRoom> => {
+  await wait();
+  throw new Error("Pretend error: the post wasn't created");
+};
+
+interface FlowDemoProps {
+  defaultTopic?: string;
+  defaultSubHeard?: string;
+  eventId?: number;
+  onCreateRoom?: (newRoom: NewDebateRoom) => Promise<DebateRoom>;
+}
+
+function FlowDemo({
+  onCreateRoom = createMockRoom,
+  ...flowProps
+}: FlowDemoProps) {
   const [playCount, setPlayCount] = useState(0);
 
   const handleStartOver = () => {
     setPlayCount(playCount + 1);
   };
 
-  const handleReview = (topic: string, cardTexts: string[]) => {
-    toast(topic, { description: cardTexts.join(" / ") });
-  };
-
   return (
     <PhoneFrame>
       <DeckMakerFlow
         key={playCount}
-        communityName={COMMUNITY_NAME}
+        {...flowProps}
         onClose={handleStartOver}
-        onReview={handleReview}
+        onCreateRoom={onCreateRoom}
+        onCreated={() => toast("Created")}
       />
     </PhoneFrame>
   );
@@ -88,7 +117,34 @@ function ReviewCardsDemo({
           cardTexts={cardTexts}
           communityName={COMMUNITY_NAME}
           onCardTextsChange={setCardTexts}
-          onReview={() => toast("Review")}
+          onPreview={() => toast("Preview")}
+        />
+      </CreatePostFrame>
+    </PhoneFrame>
+  );
+}
+
+interface PreviewDemoProps {
+  topic?: string;
+  cardTexts?: string[];
+  communityName?: string;
+}
+
+function PreviewDemo({
+  topic = TOPIC,
+  cardTexts = CARD_TEXTS.slice(0, 3),
+  communityName = COMMUNITY_NAME,
+}: PreviewDemoProps) {
+  return (
+    <PhoneFrame>
+      <CreatePostFrame tone="paper" onBack={noop} onClose={noop}>
+        <PreviewStep
+          topic={topic}
+          cardTexts={cardTexts}
+          communityName={communityName}
+          canCreate
+          isCreating={false}
+          onCreate={() => toast("Add to the feed")}
         />
       </CreatePostFrame>
     </PhoneFrame>
@@ -101,14 +157,37 @@ export function DeckMakerStory() {
       <Toaster />
       <StoryContainer
         title="Deck Maker"
-        description="Making a card deck: the topic, the helper prompts, then the deck."
+        description="Making a card deck from start to finish: the topic, the cards, a preview. Nothing is really created here."
         variants={[
           {
             id: "walkthrough",
             label: "Walkthrough",
+            description: "Close starts over.",
+            children: <FlowDemo defaultSubHeard={COMMUNITY_NAME} />,
+          },
+          {
+            id: "event",
+            label: "Inside an event",
+            description: "No community on the preview.",
+            children: (
+              <FlowDemo
+                defaultSubHeard={COMMUNITY_NAME}
+                eventId={MOCK_EVENT_ID}
+              />
+            ),
+          },
+          {
+            id: "create-fails",
+            label: "Create fails",
             description:
-              "Review shows what was written in a toast. Close starts over.",
-            children: <FlowDemo />,
+              "Add to the feed shows an error and stays on the preview.",
+            children: (
+              <FlowDemo
+                defaultTopic={TOPIC}
+                defaultSubHeard={COMMUNITY_NAME}
+                onCreateRoom={failToCreateRoom}
+              />
+            ),
           },
           {
             id: "topic-empty",
@@ -150,6 +229,22 @@ export function DeckMakerStory() {
               <ReviewCardsDemo
                 topic={LONG_TOPIC}
                 initialCardTexts={[LONGEST_CARD, CARD_TEXTS[0]]}
+              />
+            ),
+          },
+          {
+            id: "preview",
+            label: "Preview",
+            children: <PreviewDemo />,
+          },
+          {
+            id: "preview-longest",
+            label: "Preview, longest",
+            children: (
+              <PreviewDemo
+                topic={LONG_TOPIC}
+                cardTexts={[LONGEST_CARD, CARD_TEXTS[0]]}
+                communityName={LONG_COMMUNITY_NAME}
               />
             ),
           },

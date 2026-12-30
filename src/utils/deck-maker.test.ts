@@ -4,6 +4,7 @@ import {
   getPositionAfterTopic,
   getPositionAt,
   getPreviousPosition,
+  getProgressStepNumber,
 } from "./deck-maker";
 
 describe("getPreviousPosition", () => {
@@ -26,6 +27,12 @@ describe("getPreviousPosition", () => {
     expect(
       getPreviousPosition(getPositionAt("review-cards")),
     ).toEqual(getPositionAt("topic"));
+  });
+
+  it("goes from the preview to the review", () => {
+    expect(getPreviousPosition(getPositionAt("preview"))).toEqual(
+      getPositionAt("review-cards"),
+    );
   });
 });
 
@@ -55,5 +62,14 @@ describe("getPositionAfterCard", () => {
     expect(getPositionAfterCard(2)).toEqual(
       getPositionAt("review-cards"),
     );
+  });
+});
+
+describe("getProgressStepNumber", () => {
+  it("counts adding and reviewing cards as one progress step", () => {
+    expect(getProgressStepNumber("topic")).toBe(1);
+    expect(getProgressStepNumber("add-cards")).toBe(2);
+    expect(getProgressStepNumber("review-cards")).toBe(2);
+    expect(getProgressStepNumber("preview")).toBe(3);
   });
 });

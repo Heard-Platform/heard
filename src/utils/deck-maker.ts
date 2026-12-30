@@ -1,11 +1,17 @@
 import { HELPER_PROMPTS } from "./card-prompts";
 
-type DeckMakerStep = "topic" | "add-cards" | "review-cards";
+type DeckMakerStep =
+  | "topic"
+  | "add-cards"
+  | "review-cards"
+  | "preview";
 
 export interface DeckMakerPosition {
   step: DeckMakerStep;
   cardIndex: number;
 }
+
+export const PROGRESS_STEP_COUNT = 3;
 
 export const getPositionAt = (
   step: DeckMakerStep,
@@ -34,5 +40,14 @@ export const getPreviousPosition = ({
     return { step: "add-cards", cardIndex: cardIndex - 1 };
   }
   if (step === "review-cards") return getPositionAt("topic");
+  if (step === "preview") return getPositionAt("review-cards");
+  throw new Error(`Unknown deck maker step ${step}`);
+};
+
+export const getProgressStepNumber = (step: DeckMakerStep): number => {
+  if (step === "topic") return 1;
+  if (step === "add-cards") return 2;
+  if (step === "review-cards") return 2;
+  if (step === "preview") return 3;
   throw new Error(`Unknown deck maker step ${step}`);
 };

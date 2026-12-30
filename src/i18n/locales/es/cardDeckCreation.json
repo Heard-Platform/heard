@@ -1,4 +1,5 @@
 {
+  "stepProgress": "Paso {{currentStepNumber}} de {{stepCount}}",
   "topicLabel": "¿Qué quieres preguntar?",
   "topicPlaceholder": "¿Qué opinamos sobre…",
   "next": "Siguiente",
@@ -16,7 +17,12 @@
   "editCard": "Editar tarjeta {{position}}",
   "removeCard": "Quitar tarjeta {{position}}",
   "othersCanAddCards": "{{otherMembers}} también pueden agregar tarjetas",
-  "review": "Revisar",
+  "preview": "Vista previa",
+  "askedAnonymously": "Pregunta anónima",
+  "previewNote": "Vista previa de lo que {{members}} verán y votarán",
+  "addToFeed": "Agregar al feed",
+  "addingToFeed": "Agregando...",
+  "createFailed": "No se pudo agregar al feed. Inténtalo de nuevo.",
   "openers": {
     "answer": {
       "opener1": "Deberíamos",
