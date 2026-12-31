@@ -1,13 +1,11 @@
 import _ from "lodash";
 import { isCustomDemographicQuestion, type NewDemographicQuestion } from "../../types";
+import { MINUTES_PER_DAY, MINUTES_PER_HOUR } from "../../utils/time";
 
 export const MIN_TOPIC_LENGTH = 5;
 export const MIN_RANT_LENGTH = 5;
 export const MAX_RANT_LENGTH = 2000;
 export const MIN_CUSTOM_QUESTION_OPTIONS = 2;
-
-const MINUTES_PER_HOUR = 60;
-const MINUTES_PER_DAY = 24 * MINUTES_PER_HOUR;
 
 export function formatDebateLengthShort(minutes: number): string {
   if (minutes < MINUTES_PER_HOUR) return `${Math.max(1, Math.round(minutes))}m`;

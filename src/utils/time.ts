@@ -23,6 +23,8 @@ export function formatWeekStart(weekStart: string): string {
   return moment.utc(weekStart).format('MMM D');
 }
 
+export const MINUTES_PER_HOUR = 60;
+export const MINUTES_PER_DAY = 24 * MINUTES_PER_HOUR;
 export const ONE_WEEK_MIN = 7 * 24 * 60;
 export const ONE_SECOND_MS = 1000;
 export const ONE_MINUTE_MS = 60 * 1000;

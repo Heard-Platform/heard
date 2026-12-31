@@ -1,11 +1,25 @@
+import { useState } from "react";
+import { Clock } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import type { Cover } from "../../../types";
 import { CommunityIcon } from "../../community/CommunityIcon";
+import { Badge } from "../../ui/badge";
 import { Button } from "../../ui/button";
 import { useCommunityNoun } from "../../../hooks/useCommunityNoun";
+import {
+  getLengthInMinutes,
+  hasEndDatePassed,
+  type EndDate,
+} from "../../../utils/end-date";
 import { formatSubHeardDisplay } from "../../../utils/subheard";
+import {
+  ONE_MINUTE_MS,
+  getTimeRemaining,
+} from "../../../utils/time";
 import { PRIMARY_BUTTON_CLASS_NAME } from "../class-names";
 import { CoverImage } from "../CoverImage";
+import { EndDateChip } from "../EndDateChip";
+import { EndDateSheet } from "../EndDateSheet";
 import { CardPile } from "./CardPile";
 import { FakeVoteButtons } from "./FakeVoteButtons";
 
@@ -15,6 +29,8 @@ const COMMUNITY_NAME_CLASS_NAME =
   "block truncate text-[13px] leading-tight font-semibold";
 const AUTHOR_CLASS_NAME =
   "secondary-text-strong block truncate text-[11px] leading-tight";
+const TIME_LEFT_CLASS_NAME =
+  "inactive-bg secondary-text-strong ml-auto h-[26px] shrink-0 rounded-full px-2.5 font-semibold";
 const TOPIC_CLASS_NAME =
   "text-xl leading-tight font-bold break-words";
 const DESCRIPTION_CLASS_NAME =
@@ -30,8 +46,10 @@ interface PreviewStepProps {
   cover: Cover | null;
   cardTexts: string[];
   communityName: string;
+  endDate: EndDate;
   canCreate: boolean;
   isCreating: boolean;
+  onEndDateChange: (endDate: EndDate) => void;
   onCreate: () => void;
 }
 
@@ -41,15 +59,34 @@ export function PreviewStep({
   cover,
   cardTexts,
   communityName,
+  endDate,
   canCreate,
   isCreating,
+  onEndDateChange,
   onCreate,
 }: PreviewStepProps) {
   const { t } = useTranslation([
     "cardDeckCreation",
     "coverPicker",
+    "postHeader",
   ]);
   const { membersLabel } = useCommunityNoun(communityName);
+  const [isEndDateOpen, setIsEndDateOpen] = useState(false);
+  const lengthInMs =
+    getLengthInMinutes(endDate, Date.now()) * ONE_MINUTE_MS;
+  const timeLeft = getTimeRemaining(lengthInMs, 0);
+
+  const handleOpenEndDate = () => {
+    setIsEndDateOpen(true);
+  };
+
+  const handleCreate = () => {
+    if (hasEndDatePassed(endDate, Date.now())) {
+      handleOpenEndDate();
+    } else {
+      onCreate();
+    }
+  };
 
   return (
     <div className="flex min-h-0 flex-1 flex-col gap-2.5">
@@ -69,6 +106,10 @@ export function PreviewStep({
                 {t("askedAnonymously")}
               </span>
             </span>
+            <Badge className={TIME_LEFT_CLASS_NAME}>
+              <Clock aria-hidden="true" />
+              {t("postHeader:timeLeft", { time: timeLeft?.formatted })}
+            </Badge>
           </div>
           <h3 className={TOPIC_CLASS_NAME}>{topic}</h3>
           {description !== "" && (
@@ -93,14 +134,27 @@ export function PreviewStep({
           {t("previewNote", { members: membersLabel })}
         </p>
       </div>
+      <div className="flex shrink-0 justify-center">
+        <EndDateChip
+          endDate={endDate}
+          isDisabled={isCreating}
+          onClick={handleOpenEndDate}
+        />
+      </div>
       <Button
         type="button"
         disabled={!canCreate || isCreating}
-        onClick={onCreate}
+        onClick={handleCreate}
         className={PRIMARY_BUTTON_CLASS_NAME}
       >
         {isCreating ? t("addingToFeed") : t("addToFeed")}
       </Button>
+      <EndDateSheet
+        open={isEndDateOpen}
+        endDate={endDate}
+        onEndDateChange={onEndDateChange}
+        onOpenChange={setIsEndDateOpen}
+      />
     </div>
   );
 }

@@ -1,5 +1,7 @@
 import enPostControls from "./locales/en/postControls.json";
 import esPostControls from "./locales/es/postControls.json";
+import enPostEndDate from "./locales/en/postEndDate.json";
+import esPostEndDate from "./locales/es/postEndDate.json";
 import enPostHeader from "./locales/en/postHeader.json";
 import esPostHeader from "./locales/es/postHeader.json";
 import enCardMaker from "./locales/en/cardMaker.json";
@@ -36,6 +38,7 @@ export const defaultNS = "common";
 export const resources = {
   en: {
     postControls: enPostControls,
+    postEndDate: enPostEndDate,
     postHeader: enPostHeader,
     cardMaker: enCardMaker,
     createPostSheet: enCreatePostSheet,
@@ -54,6 +57,7 @@ export const resources = {
   },
   es: {
     postControls: esPostControls,
+    postEndDate: esPostEndDate,
     postHeader: esPostHeader,
     cardMaker: esCardMaker,
     createPostSheet: esCreatePostSheet,
