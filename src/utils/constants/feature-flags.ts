@@ -25,6 +25,7 @@ export enum FeatureFlags {
   REPORT_DOWNLOAD = "REPORT_DOWNLOAD",
   POST_LIKES = "POST_LIKES",
   POST_HEADER = "POST_HEADER",
+  DECK_MAKER = "DECK_MAKER",
 }
 
 export interface FeatureFlagsConfig {
@@ -50,6 +51,7 @@ export interface FeatureFlagsConfig {
   [FeatureFlags.REPORT_DOWNLOAD]: boolean;
   [FeatureFlags.POST_LIKES]: boolean;
   [FeatureFlags.POST_HEADER]: boolean;
+  [FeatureFlags.DECK_MAKER]: boolean;
 }
 
 export const FEATURE_FLAGS: Record<Environment, FeatureFlagsConfig> = {
@@ -76,6 +78,7 @@ export const FEATURE_FLAGS: Record<Environment, FeatureFlagsConfig> = {
     REPORT_DOWNLOAD: true,
     POST_LIKES: true,
     POST_HEADER: true,
+    DECK_MAKER: false,
   },
   development: {
     ONLY_JOINED_COMMUNITIES: true,
@@ -100,6 +103,7 @@ export const FEATURE_FLAGS: Record<Environment, FeatureFlagsConfig> = {
     REPORT_DOWNLOAD: true,
     POST_LIKES: true,
     POST_HEADER: true,
+    DECK_MAKER: true,
   }
 }
 
