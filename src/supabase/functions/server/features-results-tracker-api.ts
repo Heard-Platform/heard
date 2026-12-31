@@ -11,7 +11,7 @@ import { RATE_LIMIT_HIT_EVENTS } from "./rate-limit-utils.ts";
 import { loadDailyUserCounts } from "./daily-user-counts-utils.ts";
 import { FIRST_INTERACTION_TRACKING_START } from "./bot-detection-utils.ts";
 import { RANT_LIST_USED_AS_WRITTEN_EVENT } from "./rant-prompt-utils.ts";
-import { getClusterNamingTokens, getClusterStabilityStats, getResponseVotesNotifStats, getFlyerSwipeFunnel, getSwipeSixFunnel, getSwipeSixDailyCompletions, buildCreateRoomFunnel, buildDailyCounts, getFlyerLandingFunnel, getFlyerScreenFunnel, getPersonalFlyerScreenLoadTimes, FLYER_SCREEN_EVENTS, PERSONAL_FLYER_SCREEN_EVENTS, buildEventReportOpens, REPORT_OPENED_EVENT } from "./feature-tracker-utils.ts";
+import { getClusterNamingTokens, getClusterStabilityStats, getResponseVotesNotifStats, getFlyerSwipeFunnel, getSwipeSixFunnel, getSwipeSixDailyCompletions, buildCreateRoomFunnel, buildDailyCounts, getFlyerLandingFunnel, getFlyerScreenFunnel, getPersonalFlyerScreenLoadTimes, FLYER_SCREEN_EVENTS, PERSONAL_FLYER_SCREEN_EVENTS, buildEventReportOpens, countRealUserEvents, REPORT_DOWNLOADED_EVENT, REPORT_OPENED_EVENT } from "./feature-tracker-utils.ts";
 
 const app = new Hono();
 
@@ -75,6 +75,7 @@ app.get("/make-server-f1a393b4/stats/features", async (c) => {
       voteTaps,
       voteSwipes,
       reportOpenedEvents,
+      reportDownloadedEvents,
       rateLimitedStatements,
       rantListsUsedAsWritten,
       events,
@@ -138,6 +139,7 @@ app.get("/make-server-f1a393b4/stats/features", async (c) => {
       countEventsOfType("vote_tapped"),
       countEventsOfType("vote_swiped"),
       getAllEventsOfType(REPORT_OPENED_EVENT),
+      getAllEventsOfType(REPORT_DOWNLOADED_EVENT),
       countEventsOfType(RATE_LIMIT_HIT_EVENTS.statement),
       countEventsOfType(RANT_LIST_USED_AS_WRITTEN_EVENT),
       selectAllWithoutLimit<Event>("events"),
@@ -399,6 +401,11 @@ app.get("/make-server-f1a393b4/stats/features", async (c) => {
       events,
     );
     const eventReportOpensSince = new Date("2026-11-06").getTime();
+    const eventReportDownloads = countRealUserEvents(
+      reportDownloadedEvents,
+      realNonDevUserIds,
+    );
+    const eventReportDownloadsSince = new Date("2026-12-31").getTime();
 
     const realFeedbackCardVotes = feedbackCardVotes.filter((vote) => realNonDevUserIds.has(vote.userId));
     const countRealUsers = (userIds: Iterable<string>) =>
@@ -548,6 +555,8 @@ app.get("/make-server-f1a393b4/stats/features", async (c) => {
       createRoomFunnelSince,
       eventReportOpens,
       eventReportOpensSince,
+      eventReportDownloads,
+      eventReportDownloadsSince,
       feedbackCards,
       feedbackCardsSince,
       eventInvite,

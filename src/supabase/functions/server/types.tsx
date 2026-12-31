@@ -545,12 +545,28 @@ export type EventReportTimeline = {
   attendeeStatementsAdded: EventReportAttendeeStatementAdded[];
 };
 
+export type EventReportStatementOrigin = "prepared" | "room" | "feed";
+
+export type EventReportStatementResult = {
+  statementId: string;
+  topic: string;
+  text: string;
+  origin: EventReportStatementOrigin;
+  agreeCount: number;
+  superAgreeCount: number;
+  disagreeCount: number;
+  passCount: number;
+  voteCount: number;
+};
+
 export type EventReport = {
+  audience: EventReportAudience;
   opening: EventReportOpening;
   posts: EventReportPost[];
   floor: EventReportFloor;
   campAnalysis: EventReportCampAnalysis;
   timeline: EventReportTimeline | null;
+  statementResults: EventReportStatementResult[];
   demographics: AudienceBreakdownQuestion[];
 };
 

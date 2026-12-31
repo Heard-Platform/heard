@@ -3,6 +3,7 @@ import {
   buildCreateRoomFunnel,
   buildDailyCounts,
   buildEventReportOpens,
+  countRealUserEvents,
   buildFlyerLandingFunnel,
   buildFlyerScreenFunnel,
   buildFlyerSwipeFunnel,
@@ -318,3 +319,16 @@ Deno.test(
     );
   },
 );
+
+Deno.test("countRealUserEvents - skips developers and nobody", () => {
+  const downloadedEvents = [
+    { userId: "organizer" },
+    { userId: "organizer" },
+    { userId: "developer" },
+    { userId: null },
+  ];
+  assertEquals(
+    countRealUserEvents(downloadedEvents, new Set(["organizer"])),
+    2,
+  );
+});
