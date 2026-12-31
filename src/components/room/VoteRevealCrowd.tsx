@@ -8,7 +8,12 @@ import {
   type VoterVote,
 } from "../../utils/vote-reveal";
 import {
+  calcVoteRevealLayout,
+  type VoteRevealLayout,
+} from "../../utils/vote-reveal-layout";
+import {
   VOTER_ANIMAL_HEAD_HEIGHT,
+  VOTER_ANIMAL_WIDTH,
   VoterAnimalHead,
   seededRandom,
   voterAnimalSeed,
@@ -16,10 +21,6 @@ import {
 } from "./VoterAnimalHead";
 
 const MAX_VISIBLE_ANIMALS = 20;
-const ANIMAL_HALF_WIDTH_PERCENT = 6;
-const THIRD_WIDTH_PERCENT = 100 / 3;
-const GROUP_MAX_SPAN_PERCENT = THIRD_WIDTH_PERCENT - 2 * ANIMAL_HALF_WIDTH_PERCENT;
-const GROUP_SPACING_PERCENT = 4;
 const GROUP_JITTER_PERCENT = 1.5;
 const HUDDLE_CENTER_PERCENT = 50;
 const HUDDLE_SPREAD_PERCENT = 8;
@@ -46,6 +47,12 @@ const crowdStyle: CSSProperties = {
   height: VOTER_ANIMAL_HEAD_HEIGHT,
   clipPath: "inset(-24px -24px 0 -24px)",
   pointerEvents: "none",
+};
+
+const scurryingAnimalStyle: CSSProperties = {
+  position: "absolute",
+  bottom: 0,
+  marginLeft: -VOTER_ANIMAL_WIDTH / 2,
 };
 
 const currentVoterTagStyle: CSSProperties = {
@@ -82,12 +89,19 @@ function huddleCenterPercent(seed: number): number {
   return HUDDLE_CENTER_PERCENT + (seededRandom(seed) - 0.5) * HUDDLE_SPREAD_PERCENT;
 }
 
-function groupMemberCenterPercent(vote: SimpleVoteType, memberIndex: number, memberCount: number, seed: number): number {
-  const thirdCenterPercent = (VOTE_REVEAL_SIDES.indexOf(vote) + 0.5) * THIRD_WIDTH_PERCENT;
-  const groupSpanPercent = Math.min(GROUP_MAX_SPAN_PERCENT, (memberCount - 1) * GROUP_SPACING_PERCENT);
-  const progressAcrossGroup = memberCount === 1 ? 0.5 : memberIndex / (memberCount - 1);
-  const jitterPercent = (seededRandom(seed) - 0.5) * GROUP_JITTER_PERCENT;
-  return thirdCenterPercent - groupSpanPercent / 2 + groupSpanPercent * progressAcrossGroup + jitterPercent;
+function groupMemberCenterPercent(
+  layout: VoteRevealLayout,
+  vote: SimpleVoteType,
+  memberIndex: number,
+  seed: number,
+): number {
+  const jitterPercent =
+    (seededRandom(seed) - 0.5) * GROUP_JITTER_PERCENT;
+  return (
+    layout.firstAnimalCenterPercents[vote] +
+    memberIndex * layout.animalSpacingPercent +
+    jitterPercent
+  );
 }
 
 function groupMemberIndexes(statementId: string, voterVotes: VoterVote[]): Map<string, number> {
@@ -115,11 +129,16 @@ function scurryDurationSeconds(startCenterPercent: number, targetCenterPercent: 
 
 function scurryingAnimals(statementId: string, voterVotes: VoterVote[], currentVoterId: string): ScurryingAnimal[] {
   const memberIndexes = groupMemberIndexes(statementId, voterVotes);
-  const voteCounts = countVoterVotes(voterVotes);
+  const layout = calcVoteRevealLayout(countVoterVotes(voterVotes));
   return voterVotes.map(({ voterId, vote }) => {
     const seed = voterAnimalSeed(statementId, voterId);
     const startCenterPercent = huddleCenterPercent(seed + 1);
-    const targetCenterPercent = groupMemberCenterPercent(vote, memberIndexes.get(voterId) ?? 0, voteCounts[vote], seed + 2);
+    const targetCenterPercent = groupMemberCenterPercent(
+      layout,
+      vote,
+      memberIndexes.get(voterId) ?? 0,
+      seed + 2,
+    );
     return {
       voterId,
       avatarImage: voterAvatarImage(seed),
@@ -132,10 +151,6 @@ function scurryingAnimals(statementId: string, voterVotes: VoterVote[], currentV
       scurryDurationSeconds: scurryDurationSeconds(startCenterPercent, targetCenterPercent),
     };
   });
-}
-
-function leftEdgePercent(centerPercent: number): string {
-  return `${centerPercent - ANIMAL_HALF_WIDTH_PERCENT}%`;
 }
 
 function currentVoterLast(animals: ScurryingAnimal[]): ScurryingAnimal[] {
@@ -182,9 +197,9 @@ function ScurryingVoterAnimal({ animal }: { animal: ScurryingAnimal }) {
 
   return (
     <motion.span
-      style={{ position: "absolute", bottom: 0 }}
-      initial={{ left: leftEdgePercent(animal.startCenterPercent) }}
-      animate={{ left: leftEdgePercent(animal.targetCenterPercent) }}
+      style={scurryingAnimalStyle}
+      initial={{ left: `${animal.startCenterPercent}%` }}
+      animate={{ left: `${animal.targetCenterPercent}%` }}
       transition={{ delay: scurryDelaySeconds, duration: scurryDurationSeconds, ease: SCURRY_EASE }}
     >
       <motion.span

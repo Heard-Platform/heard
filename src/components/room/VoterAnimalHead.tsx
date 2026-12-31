@@ -2,7 +2,7 @@ import type { CSSProperties } from "react";
 import { AVATAR_OPTIONS } from "../../utils/constants/avatars";
 import { hashString } from "../../utils/hash";
 
-const VOTER_ANIMAL_WIDTH = 40;
+export const VOTER_ANIMAL_WIDTH = 40;
 const AVATAR_ASPECT_RATIO = 685 / 497;
 const AVATAR_HEIGHT = VOTER_ANIMAL_WIDTH * AVATAR_ASPECT_RATIO;
 const HEAD_CROP_RATIO = 0.38;
