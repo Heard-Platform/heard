@@ -22,6 +22,24 @@ const VOTE_REVEAL_CASES: VoteRevealCase[] = [
   { label: "80/20, you're in the minority", counts: { disagree: 3, pass: 0, agree: 16 }, currentVoterVote: "disagree", voteEvent: null },
   { label: "80/10/10", counts: { disagree: 2, pass: 2, agree: 15 }, currentVoterVote: "agree", voteEvent: null },
   { label: "10/80/10, mostly pass", counts: { disagree: 2, pass: 15, agree: 2 }, currentVoterVote: "pass", voteEvent: null },
+  {
+    label: "13 vs 7",
+    counts: { disagree: 7, pass: 0, agree: 12 },
+    currentVoterVote: "agree",
+    voteEvent: null,
+  },
+  {
+    label: "11 vs 9, close",
+    counts: { disagree: 9, pass: 0, agree: 10 },
+    currentVoterVote: "agree",
+    voteEvent: null,
+  },
+  {
+    label: "8/7/5, three nearly even groups",
+    counts: { disagree: 7, pass: 5, agree: 7 },
+    currentVoterVote: "agree",
+    voteEvent: null,
+  },
   { label: "Unanimous", counts: { disagree: 0, pass: 0, agree: 11 }, currentVoterVote: "agree", voteEvent: null },
   { label: "Just a few voters", counts: { disagree: 1, pass: 0, agree: 1 }, currentVoterVote: "disagree", voteEvent: null },
   {
@@ -64,9 +82,14 @@ export function VoteRevealCrowdStory() {
         </button>
       </div>
       <p className="text-sm text-slate-500 max-w-xl">
-        After a vote, the voter animals pop up in a huddle under Pass, then scurry into the third they voted
-        for. The verdict sits over the winning third; first and swung votes replace it. Tap a vote button on
-        a feed card to see it on the card, or swipe to see it in the snackbar.
+        After a vote, the voter animals pop up in a huddle in the
+        middle, then scurry to their side: disagree to the left edge,
+        agree to the right edge, pass in between. The more animals on
+        a side, the wider its crowd. Once there, each animal turns
+        around, glances back or stays still, at its own moment. The
+        verdict sits over the winning third; first and swung votes
+        replace it. Tap a vote button on a feed card to see it on the
+        card, or swipe to see it in the snackbar.
       </p>
       <div className="grid gap-4" style={{ gridTemplateColumns: "repeat(auto-fill, 327px)" }}>
         {VOTE_REVEAL_CASES.map((revealCase) => (
