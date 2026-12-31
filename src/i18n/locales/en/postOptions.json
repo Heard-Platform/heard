@@ -1,0 +1,13 @@
+{
+  "moreOptions": "More options",
+  "moreOptionsInUse": "More options, {{count}} on",
+  "requiresAccount": {
+    "label": "Require an account to vote",
+    "description": "When this is off, anyone with the link can vote."
+  },
+  "requiresCardApproval": {
+    "label": "Approve new cards first",
+    "description": "New cards stay hidden until they're approved."
+  },
+  "done": "Done"
+}

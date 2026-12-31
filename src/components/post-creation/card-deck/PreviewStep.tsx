@@ -11,6 +11,10 @@ import {
   hasEndDatePassed,
   type EndDate,
 } from "../../../utils/end-date";
+import {
+  countOptionsInUse,
+  type MoreOptions,
+} from "../../../utils/more-options";
 import { formatSubHeardDisplay } from "../../../utils/subheard";
 import {
   ONE_MINUTE_MS,
@@ -20,6 +24,8 @@ import { PRIMARY_BUTTON_CLASS_NAME } from "../class-names";
 import { CoverImage } from "../CoverImage";
 import { EndDateChip } from "../EndDateChip";
 import { EndDateSheet } from "../EndDateSheet";
+import { MoreOptionsChip } from "../MoreOptionsChip";
+import { MoreOptionsSheet } from "../MoreOptionsSheet";
 import { CardPile } from "./CardPile";
 import { FakeVoteButtons } from "./FakeVoteButtons";
 
@@ -47,9 +53,11 @@ interface PreviewStepProps {
   cardTexts: string[];
   communityName: string;
   endDate: EndDate;
+  moreOptions: MoreOptions;
   canCreate: boolean;
   isCreating: boolean;
   onEndDateChange: (endDate: EndDate) => void;
+  onMoreOptionsChange: (moreOptions: MoreOptions) => void;
   onCreate: () => void;
 }
 
@@ -60,9 +68,11 @@ export function PreviewStep({
   cardTexts,
   communityName,
   endDate,
+  moreOptions,
   canCreate,
   isCreating,
   onEndDateChange,
+  onMoreOptionsChange,
   onCreate,
 }: PreviewStepProps) {
   const { t } = useTranslation([
@@ -72,12 +82,17 @@ export function PreviewStep({
   ]);
   const { membersLabel } = useCommunityNoun(communityName);
   const [isEndDateOpen, setIsEndDateOpen] = useState(false);
+  const [isMoreOptionsOpen, setIsMoreOptionsOpen] = useState(false);
   const lengthInMs =
     getLengthInMinutes(endDate, Date.now()) * ONE_MINUTE_MS;
   const timeLeft = getTimeRemaining(lengthInMs, 0);
 
   const handleOpenEndDate = () => {
     setIsEndDateOpen(true);
+  };
+
+  const handleOpenMoreOptions = () => {
+    setIsMoreOptionsOpen(true);
   };
 
   const handleCreate = () => {
@@ -134,11 +149,16 @@ export function PreviewStep({
           {t("previewNote", { members: membersLabel })}
         </p>
       </div>
-      <div className="flex shrink-0 justify-center">
+      <div className="flex shrink-0 flex-wrap justify-center gap-2">
         <EndDateChip
           endDate={endDate}
           isDisabled={isCreating}
           onClick={handleOpenEndDate}
+        />
+        <MoreOptionsChip
+          optionsInUseCount={countOptionsInUse(moreOptions)}
+          isDisabled={isCreating}
+          onClick={handleOpenMoreOptions}
         />
       </div>
       <Button
@@ -154,6 +174,12 @@ export function PreviewStep({
         endDate={endDate}
         onEndDateChange={onEndDateChange}
         onOpenChange={setIsEndDateOpen}
+      />
+      <MoreOptionsSheet
+        open={isMoreOptionsOpen}
+        moreOptions={moreOptions}
+        onMoreOptionsChange={onMoreOptionsChange}
+        onOpenChange={setIsMoreOptionsOpen}
       />
     </div>
   );

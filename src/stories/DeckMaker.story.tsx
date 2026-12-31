@@ -18,6 +18,10 @@ import type {
   SubHeard,
 } from "../types";
 import { DEFAULT_END_DATE, type EndDate } from "../utils/end-date";
+import {
+  DEFAULT_MORE_OPTIONS,
+  type MoreOptions,
+} from "../utils/more-options";
 import { ONE_DAY_MS } from "../utils/time";
 import { mockRooms } from "./mockData";
 import { PhoneFrame } from "./PhoneFrame";
@@ -247,6 +251,7 @@ function ReviewCardsDemo({
 
 interface PreviewDemoProps {
   initialEndDate?: EndDate;
+  initialMoreOptions?: MoreOptions;
   topic?: string;
   description?: string;
   cover?: Cover | null;
@@ -261,8 +266,10 @@ function PreviewDemo({
   cardTexts = CARD_TEXTS.slice(0, 3),
   communityName = COMMUNITY_NAME,
   initialEndDate = DEFAULT_END_DATE,
+  initialMoreOptions = DEFAULT_MORE_OPTIONS,
 }: PreviewDemoProps) {
   const [endDate, setEndDate] = useState(initialEndDate);
+  const [moreOptions, setMoreOptions] = useState(initialMoreOptions);
 
   return (
     <PhoneFrame>
@@ -274,9 +281,11 @@ function PreviewDemo({
           cardTexts={cardTexts}
           communityName={communityName}
           endDate={endDate}
+          moreOptions={moreOptions}
           canCreate
           isCreating={false}
           onEndDateChange={setEndDate}
+          onMoreOptionsChange={setMoreOptions}
           onCreate={() => toast("Add to the feed")}
         />
       </CreatePostFrame>
@@ -478,6 +487,18 @@ export function DeckMakerStory() {
                 initialEndDate={{
                   type: "date",
                   endTime: Date.now() + 10 * ONE_DAY_MS,
+                }}
+              />
+            ),
+          },
+          {
+            id: "preview-more-options",
+            label: "Preview, options on",
+            children: (
+              <PreviewDemo
+                initialMoreOptions={{
+                  requiresAccount: true,
+                  requiresCardApproval: true,
                 }}
               />
             ),

@@ -4,6 +4,8 @@ import enPostEndDate from "./locales/en/postEndDate.json";
 import esPostEndDate from "./locales/es/postEndDate.json";
 import enPostHeader from "./locales/en/postHeader.json";
 import esPostHeader from "./locales/es/postHeader.json";
+import enPostOptions from "./locales/en/postOptions.json";
+import esPostOptions from "./locales/es/postOptions.json";
 import enCardMaker from "./locales/en/cardMaker.json";
 import esCardMaker from "./locales/es/cardMaker.json";
 import enCardDeckCreation from "./locales/en/cardDeckCreation.json";
@@ -40,6 +42,7 @@ export const resources = {
     postControls: enPostControls,
     postEndDate: enPostEndDate,
     postHeader: enPostHeader,
+    postOptions: enPostOptions,
     cardMaker: enCardMaker,
     createPostSheet: enCreatePostSheet,
     cardDeckCreation: enCardDeckCreation,
@@ -59,6 +62,7 @@ export const resources = {
     postControls: esPostControls,
     postEndDate: esPostEndDate,
     postHeader: esPostHeader,
+    postOptions: esPostOptions,
     cardMaker: esCardMaker,
     createPostSheet: esCreatePostSheet,
     cardDeckCreation: esCardDeckCreation,

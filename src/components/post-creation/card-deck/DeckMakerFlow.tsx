@@ -28,6 +28,7 @@ import {
   DEFAULT_END_DATE,
   getLengthInMinutes,
 } from "../../../utils/end-date";
+import { DEFAULT_MORE_OPTIONS } from "../../../utils/more-options";
 import { uploadCoverImage } from "../../../utils/upload-cover-image";
 import { AddCardsStep } from "./AddCardsStep";
 import { PreviewStep } from "./PreviewStep";
@@ -71,6 +72,9 @@ export function DeckMakerFlow({
   const [isUploadingImage, setIsUploadingImage] = useState(false);
   const [cardTexts, setCardTexts] = useState<string[]>([]);
   const [endDate, setEndDate] = useState(DEFAULT_END_DATE);
+  const [moreOptions, setMoreOptions] = useState(
+    DEFAULT_MORE_OPTIONS,
+  );
   const [hasReachedReview, setHasReachedReview] = useState(false);
   const [isCreating, setIsCreating] = useState(false);
   const [createdRoom, setCreatedRoom] = useState<DebateRoom | null>(
@@ -143,8 +147,8 @@ export function DeckMakerFlow({
         subHeard: communityName,
         seedStatements: writtenCardTexts,
         cover: cover ?? undefined,
-        allowAnonymous: true,
-        requiresStatementApproval: false,
+        allowAnonymous: !moreOptions.requiresAccount,
+        requiresStatementApproval: moreOptions.requiresCardApproval,
         debateLength: getLengthInMinutes(endDate, Date.now()),
         demographicQuestions: [],
         eventId,
@@ -235,9 +239,11 @@ export function DeckMakerFlow({
           cardTexts={writtenCardTexts}
           communityName={isInEvent ? "" : communityName}
           endDate={endDate}
+          moreOptions={moreOptions}
           canCreate={canCreate}
           isCreating={isCreating}
           onEndDateChange={setEndDate}
+          onMoreOptionsChange={setMoreOptions}
           onCreate={handleCreate}
         />
       )}
