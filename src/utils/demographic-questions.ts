@@ -1,6 +1,14 @@
+import _ from "lodash";
+import {
+  dropBlankCustomQuestions,
+  hasIncompleteCustomQuestion,
+} from "../components/create-room/create-post-utils";
 import type {
   AttendeeOnboarding,
   DemographicQuestion,
+  NewCustomDemographicQuestion,
+  NewDemographicQuestion,
+  StandardDemographicQuestionType,
 } from "../types";
 
 export const OPT_OUT_ANSWER = "Prefer not to say";
@@ -48,3 +56,27 @@ export function hasUnansweredQuestions(
   );
   return firstUnansweredIndex < onboarding.questions.length;
 }
+
+export const STANDARD_QUESTION_TYPES: StandardDemographicQuestionType[] =
+  ["gender", "age_range", "occupation"];
+
+export const createCustomQuestion =
+  (): NewCustomDemographicQuestion => ({
+    draftId: crypto.randomUUID(),
+    type: "custom",
+    text: "",
+    options: ["", ""],
+  });
+
+export const toggleStandardQuestion = (
+  questions: NewDemographicQuestion[],
+  type: StandardDemographicQuestionType,
+): NewDemographicQuestion[] =>
+  _.some(questions, { type })
+    ? _.reject(questions, { type })
+    : [...questions, { draftId: crypto.randomUUID(), type }];
+
+export const isUnfinishedCustomQuestion = (
+  question: NewCustomDemographicQuestion,
+): boolean =>
+  hasIncompleteCustomQuestion(dropBlankCustomQuestions([question]));

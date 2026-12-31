@@ -12,6 +12,7 @@ import { Button } from "../ui/button";
 import { Sheet, SheetContent, SheetTitle } from "../ui/sheet";
 import { cn } from "../ui/utils";
 import {
+  FIELD_CLASS_NAME,
   HEADING_CLASS_NAME,
   PRIMARY_BUTTON_CLASS_NAME,
   SHEET_CLASS_NAME,
@@ -23,8 +24,6 @@ const PHOTO_BUTTON_CLASS_NAME =
   "card-add-option-border dark-text h-14 w-full shrink-0 rounded-2xl border-[1.5px] border-dashed bg-transparent text-base font-semibold";
 const LINK_LABEL_CLASS_NAME =
   "secondary-text-strong text-sm font-semibold";
-const LINK_FIELD_CLASS_NAME =
-  "normal-bg card-option-border dark-text h-12 w-full rounded-2xl border px-3.5 text-base outline-none placeholder:text-muted-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50";
 const REMOVE_BUTTON_CLASS_NAME =
   "secondary-text-strong h-11 shrink-0 text-sm font-semibold";
 const LINK_FIELD_ID = "cover-youtube-link";
@@ -128,7 +127,7 @@ function CoverOptions({
           aria-describedby={isLinkInvalid ? LINK_ERROR_ID : undefined}
           value={linkText}
           onChange={handleLinkChange}
-          className={LINK_FIELD_CLASS_NAME}
+          className={FIELD_CLASS_NAME}
         />
         {isLinkInvalid && (
           <p

@@ -20,6 +20,7 @@ import {
   ONE_MINUTE_MS,
   getTimeRemaining,
 } from "../../../utils/time";
+import { hasIncompleteCustomQuestion } from "../../create-room/create-post-utils";
 import { PRIMARY_BUTTON_CLASS_NAME } from "../class-names";
 import { CoverImage } from "../CoverImage";
 import { EndDateChip } from "../EndDateChip";
@@ -98,6 +99,10 @@ export function PreviewStep({
   const handleCreate = () => {
     if (hasEndDatePassed(endDate, Date.now())) {
       handleOpenEndDate();
+    } else if (
+      hasIncompleteCustomQuestion(moreOptions.demographicQuestions)
+    ) {
+      handleOpenMoreOptions();
     } else {
       onCreate();
     }

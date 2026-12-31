@@ -1,11 +1,18 @@
 import { describe, expect, it } from "vitest";
+import {
+  dropBlankCustomQuestions,
+  hasIncompleteCustomQuestion,
+} from "../components/create-room/create-post-utils";
 import type { DemographicQuestion } from "../types";
 import {
+  createCustomQuestion,
   findFirstUnansweredQuestionIndex,
   getOptionsPlusOptOut,
   hasUnansweredQuestions,
+  isUnfinishedCustomQuestion,
   OPT_OUT_ANSWER,
   toggleMultiSelectAnswer,
+  toggleStandardQuestion,
 } from "./demographic-questions";
 
 const customQuestion = (id: string, options: string[]): DemographicQuestion => ({
@@ -104,5 +111,51 @@ describe("hasUnansweredQuestions", () => {
   it("is false for an event with no questions", () => {
     const onboarding = { questions: [], answeredQuestionIds: [] };
     expect(hasUnansweredQuestions(onboarding)).toBe(false);
+  });
+});
+
+describe("toggleStandardQuestion", () => {
+  it("adds a question that isn't there", () => {
+    const customQuestion = createCustomQuestion();
+
+    expect(
+      toggleStandardQuestion([customQuestion], "gender"),
+    ).toEqual([
+      customQuestion,
+      { draftId: expect.any(String), type: "gender" },
+    ]);
+  });
+
+  it("removes a question that is, and keeps the rest", () => {
+    const ageQuestion = { draftId: "age", type: "age_range" as const };
+    const genderQuestion = { draftId: "g", type: "gender" as const };
+
+    expect(
+      toggleStandardQuestion([ageQuestion, genderQuestion], "gender"),
+    ).toEqual([ageQuestion]);
+  });
+});
+
+describe("createCustomQuestion", () => {
+  it("starts incomplete, and is dropped if left blank", () => {
+    const questions = [createCustomQuestion()];
+
+    expect(hasIncompleteCustomQuestion(questions)).toBe(true);
+    expect(dropBlankCustomQuestions(questions)).toEqual([]);
+  });
+});
+
+describe("isUnfinishedCustomQuestion", () => {
+  it("is true only once something is written and more is needed", () => {
+    const blankQuestion = createCustomQuestion();
+    const startedQuestion = { ...blankQuestion, text: "Which ward?" };
+    const finishedQuestion = {
+      ...startedQuestion,
+      options: ["Ward 1", "Ward 2"],
+    };
+
+    expect(isUnfinishedCustomQuestion(blankQuestion)).toBe(false);
+    expect(isUnfinishedCustomQuestion(startedQuestion)).toBe(true);
+    expect(isUnfinishedCustomQuestion(finishedQuestion)).toBe(false);
   });
 });
