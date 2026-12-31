@@ -411,6 +411,20 @@ export interface EventReportTimeline {
   attendeeStatementsAdded: EventReportAttendeeStatementAdded[];
 }
 
+export type EventReportStatementOrigin = "prepared" | "room" | "feed";
+
+export interface EventReportStatementResult {
+  statementId: string;
+  topic: string;
+  text: string;
+  origin: EventReportStatementOrigin;
+  agreeCount: number;
+  superAgreeCount: number;
+  disagreeCount: number;
+  passCount: number;
+  voteCount: number;
+}
+
 export type EventReportAudience = "attendees" | "feed" | "both";
 
 export interface EventReport {
