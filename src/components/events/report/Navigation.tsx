@@ -1,5 +1,8 @@
 import { useTranslation } from "react-i18next";
-import type { EventReportAudience } from "../../../types";
+import type {
+  EventReportAudience,
+  EventReportStatementResult,
+} from "../../../types";
 import {
   FeatureFlags,
   isFeatureEnabled,
@@ -8,6 +11,7 @@ import { HEARD_HOME_URL } from "../../../utils/constants/links";
 import { MonkeyAvatar } from "../../MonkeyAvatar";
 import { Button } from "../../ui/button";
 import { AudienceSwitch } from "./AudienceSwitch";
+import { DownloadButton } from "./DownloadButton";
 import { listNavigationLinks } from "./report-sections";
 import { ShareButton } from "./ShareButton";
 import "./report.css";
@@ -16,6 +20,8 @@ interface NavigationProps {
   eventName: string;
   hasTimeline: boolean;
   audience: EventReportAudience;
+  reportAudience: EventReportAudience;
+  statementResults: EventReportStatementResult[];
   onAudienceChange: (audience: EventReportAudience) => void;
   onDemographicsOpen: () => void;
 }
@@ -24,6 +30,8 @@ export function Navigation({
   eventName,
   hasTimeline,
   audience,
+  reportAudience,
+  statementResults,
   onAudienceChange,
   onDemographicsOpen,
 }: NavigationProps) {
@@ -61,6 +69,13 @@ export function Navigation({
           >
             {t("demographicsLabel")}
           </Button>
+        )}
+        {isFeatureEnabled(FeatureFlags.REPORT_DOWNLOAD) && (
+          <DownloadButton
+            eventName={eventName}
+            audience={reportAudience}
+            statementResults={statementResults}
+          />
         )}
         <ShareButton variant="default" className="h-10" />
       </div>

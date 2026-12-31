@@ -428,11 +428,13 @@ export interface EventReportStatementResult {
 export type EventReportAudience = "attendees" | "feed" | "both";
 
 export interface EventReport {
+  audience: EventReportAudience;
   opening: EventReportOpening;
   posts: EventReportPost[];
   floor: EventReportFloor;
   campAnalysis: EventReportCampAnalysis;
   timeline: EventReportTimeline | null;
+  statementResults: EventReportStatementResult[];
   demographics: AudienceBreakdownQuestion[];
 }
 
@@ -1236,6 +1238,8 @@ export interface FeatureResults {
     openCountsByEvent: EventReportOpenCount[];
   };
   eventReportOpensSince: number;
+  eventReportDownloads: number;
+  eventReportDownloadsSince: number;
   flyerLandingFunnel: { opened: number; submitted: number; lookedAround: number };
   flyerLandingFunnelSince: number;
   flyerScreenFunnel: { opened: number; emailAdded: number; returnedViaEmail: number; returnedOnMultipleDays: number };

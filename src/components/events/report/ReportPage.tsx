@@ -34,6 +34,7 @@ export function ReportPage({
     floor,
     campAnalysis,
     timeline,
+    statementResults,
     demographics,
   } = report;
   const [isDemographicsOpen, setIsDemographicsOpen] = useState(false);
@@ -46,6 +47,8 @@ export function ReportPage({
         eventName={opening.eventName}
         hasTimeline={timeline !== null}
         audience={audience}
+        reportAudience={report.audience}
+        statementResults={statementResults}
         onAudienceChange={onAudienceChange}
         onDemographicsOpen={handleDemographicsOpen}
       />
