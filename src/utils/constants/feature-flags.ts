@@ -78,7 +78,7 @@ export const FEATURE_FLAGS: Record<Environment, FeatureFlagsConfig> = {
     REPORT_DOWNLOAD: true,
     POST_LIKES: true,
     POST_HEADER: true,
-    DECK_MAKER: false,
+    DECK_MAKER: true,
   },
   development: {
     ONLY_JOINED_COMMUNITIES: true,
