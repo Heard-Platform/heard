@@ -9,11 +9,9 @@ import { Button } from "../ui/button";
 import { Sheet, SheetContent, SheetTitle } from "../ui/sheet";
 import { Skeleton } from "../ui/skeleton";
 import { cn } from "../ui/utils";
-import { HEADING_CLASS_NAME } from "./class-names";
+import { HEADING_CLASS_NAME, SHEET_CLASS_NAME } from "./class-names";
 import "../cards/shared/cards.css";
 
-const SHEET_CLASS_NAME =
-  "card-option-bg max-h-[85dvh] gap-3.5 rounded-t-3xl border-0 px-5 pt-5 pb-4";
 const ROW_CLASS_NAME =
   "dark-text h-14 w-full shrink-0 rounded-2xl text-base font-semibold";
 const COMMUNITY_CLASS_NAME = cn(

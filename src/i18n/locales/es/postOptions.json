@@ -1,0 +1,13 @@
+{
+  "moreOptions": "Más opciones",
+  "moreOptionsInUse": "Más opciones, {{count}} en uso",
+  "requiresAccount": {
+    "label": "Pedir una cuenta para votar",
+    "description": "Si está desactivado, cualquiera con el enlace puede votar."
+  },
+  "requiresCardApproval": {
+    "label": "Aprobar las tarjetas nuevas primero",
+    "description": "Las tarjetas nuevas quedan ocultas hasta que se aprueben."
+  },
+  "done": "Listo"
+}

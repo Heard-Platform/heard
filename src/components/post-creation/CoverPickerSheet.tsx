@@ -14,12 +14,11 @@ import { cn } from "../ui/utils";
 import {
   HEADING_CLASS_NAME,
   PRIMARY_BUTTON_CLASS_NAME,
+  SHEET_CLASS_NAME,
 } from "./class-names";
 import { CoverImage } from "./CoverImage";
 import "../cards/shared/cards.css";
 
-const SHEET_CLASS_NAME =
-  "card-option-bg max-h-[85dvh] gap-3.5 rounded-t-3xl border-0 px-5 pt-5 pb-4";
 const PHOTO_BUTTON_CLASS_NAME =
   "card-add-option-border dark-text h-14 w-full shrink-0 rounded-2xl border-[1.5px] border-dashed bg-transparent text-base font-semibold";
 const LINK_LABEL_CLASS_NAME =

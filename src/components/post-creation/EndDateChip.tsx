@@ -2,10 +2,8 @@ import { ChevronDown, Clock } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { getLengthLabelKey, type EndDate } from "../../utils/end-date";
 import { Button } from "../ui/button";
+import { CHIP_CLASS_NAME } from "./class-names";
 import "../cards/shared/cards.css";
-
-const CHIP_CLASS_NAME =
-  "normal-bg card-option-border dark-text h-11 rounded-full text-sm font-semibold has-[>svg]:px-3.5";
 
 interface EndDateChipProps {
   endDate: EndDate;
