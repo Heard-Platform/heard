@@ -16,6 +16,7 @@ import {
 } from "../components/RoomScroller";
 import { CreateRoomSheet } from "../components/CreateRoomSheet";
 import { CreateRoomSheetNew } from "../components/CreateRoomSheetNew";
+import { DeckMaker } from "../components/post-creation/card-deck/DeckMaker";
 import { SubHeardBrowser } from "../components/community/SubHeardBrowser";
 import { CommunityExplorerDialog } from "../components/community/CommunityExplorerDialog";
 import { IntroModal } from "../components/IntroModal";
@@ -382,6 +383,14 @@ export function LobbyScreen({
     if (isSwipeSixEligible) reloadSwipeSixItems();
   };
 
+  const handleViewCreatedRoom = (room: DebateRoom) => {
+    onJumpToRoom(room.id, room.subHeard);
+  };
+
+  const isDeckMakerEnabled = isFeatureEnabled(
+    FeatureFlags.DECK_MAKER,
+  );
+
   const createSheetProps = {
     open: createRoomSheetOpen,
     startInRantMode,
@@ -529,14 +538,21 @@ export function LobbyScreen({
       )}
 
       {/* Create room sheet */}
-      {isFeatureEnabled(FeatureFlags.STREAMLINED_CREATION) ? (
-        <CreateRoomSheetNew
+      {isDeckMakerEnabled && (
+        <DeckMaker
           {...createSheetProps}
-          onViewPost={(room) => onJumpToRoom(room.id, room.subHeard)}
+          onViewPost={handleViewCreatedRoom}
         />
-      ) : (
-        <CreateRoomSheet {...createSheetProps} />
       )}
+      {!isDeckMakerEnabled &&
+        (isFeatureEnabled(FeatureFlags.STREAMLINED_CREATION) ? (
+          <CreateRoomSheetNew
+            {...createSheetProps}
+            onViewPost={handleViewCreatedRoom}
+          />
+        ) : (
+          <CreateRoomSheet {...createSheetProps} />
+        ))}
 
       {/* Error notification */}
       {error && (
