@@ -499,6 +499,46 @@ export function DeckMakerStory() {
                 initialMoreOptions={{
                   requiresAccount: true,
                   requiresCardApproval: true,
+                  demographicQuestions: [],
+                }}
+              />
+            ),
+          },
+          {
+            id: "preview-demographic-questions",
+            label: "Preview, questions on",
+            children: (
+              <PreviewDemo
+                initialMoreOptions={{
+                  ...DEFAULT_MORE_OPTIONS,
+                  demographicQuestions: [
+                    { draftId: "gender", type: "gender" },
+                    {
+                      draftId: "neighborhood",
+                      type: "custom",
+                      text: "What neighborhood do you live in?",
+                      options: ["Shaw", "Petworth"],
+                    },
+                  ],
+                }}
+              />
+            ),
+          },
+          {
+            id: "preview-unfinished-question",
+            label: "Preview, unfinished question",
+            children: (
+              <PreviewDemo
+                initialMoreOptions={{
+                  ...DEFAULT_MORE_OPTIONS,
+                  demographicQuestions: [
+                    {
+                      draftId: "neighborhood",
+                      type: "custom",
+                      text: "What neighborhood do you live in?",
+                      options: ["Shaw", ""],
+                    },
+                  ],
                 }}
               />
             ),

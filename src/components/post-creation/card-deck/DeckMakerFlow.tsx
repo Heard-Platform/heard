@@ -150,7 +150,7 @@ export function DeckMakerFlow({
         allowAnonymous: !moreOptions.requiresAccount,
         requiresStatementApproval: moreOptions.requiresCardApproval,
         debateLength: getLengthInMinutes(endDate, Date.now()),
-        demographicQuestions: [],
+        demographicQuestions: moreOptions.demographicQuestions,
         eventId,
       });
       api.trackEvent("create_room_created", room.id);

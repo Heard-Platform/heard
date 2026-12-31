@@ -1,0 +1,20 @@
+{
+  "title": "Preguntas demográficas",
+  "description": "Cada pregunta es una tarjeta del mazo. Quien vota puede saltarla.",
+  "standardQuestions": {
+    "gender": "Género",
+    "age_range": "Rango de edad",
+    "occupation": "Situación laboral"
+  },
+  "addQuestion": "Escribe la tuya",
+  "questionNumber": "Pregunta {{number}}",
+  "questionLabel": "Tu pregunta",
+  "questionPlaceholder": "¿En qué barrio vives?",
+  "removeQuestion": "Quitar pregunta",
+  "answerLabel": "Respuesta {{number}}",
+  "addAnswer": "Agregar una respuesta",
+  "removeAnswer": "Quitar respuesta {{number}}",
+  "duplicateQuestion": "Ya tienes esta pregunta.",
+  "duplicateAnswer": "Ya tienes esta respuesta.",
+  "incompleteQuestion": "Escribe una pregunta y al menos {{minimum}} respuestas."
+}

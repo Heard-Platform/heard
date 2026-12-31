@@ -9,15 +9,29 @@ describe("countOptionsInUse", () => {
   it("counts each option that's on", () => {
     expect(
       countOptionsInUse({
+        ...DEFAULT_MORE_OPTIONS,
         requiresAccount: true,
-        requiresCardApproval: false,
       }),
     ).toBe(1);
     expect(
       countOptionsInUse({
         requiresAccount: true,
         requiresCardApproval: true,
+        demographicQuestions: [],
       }),
     ).toBe(2);
+  });
+
+  it("counts each question", () => {
+    expect(
+      countOptionsInUse({
+        ...DEFAULT_MORE_OPTIONS,
+        requiresAccount: true,
+        demographicQuestions: [
+          { draftId: "gender", type: "gender" },
+          { draftId: "age", type: "age_range" },
+        ],
+      }),
+    ).toBe(3);
   });
 });

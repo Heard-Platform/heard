@@ -1,0 +1,20 @@
+{
+  "title": "Demographic questions",
+  "description": "Each question is a card in the deck. Voters can skip it.",
+  "standardQuestions": {
+    "gender": "Gender",
+    "age_range": "Age range",
+    "occupation": "Employment"
+  },
+  "addQuestion": "Write your own",
+  "questionNumber": "Question {{number}}",
+  "questionLabel": "Your question",
+  "questionPlaceholder": "What's your neighborhood?",
+  "removeQuestion": "Remove question",
+  "answerLabel": "Answer {{number}}",
+  "addAnswer": "Add an answer",
+  "removeAnswer": "Remove answer {{number}}",
+  "duplicateQuestion": "You already have this question.",
+  "duplicateAnswer": "You already have this answer.",
+  "incompleteQuestion": "Write a question and at least {{minimum}} answers."
+}

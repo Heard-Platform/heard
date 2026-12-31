@@ -1,9 +1,11 @@
 import { useTranslation } from "react-i18next";
+import type { NewDemographicQuestion } from "../../types";
 import {
   FeatureFlags,
   isFeatureEnabled,
 } from "../../utils/constants/feature-flags";
 import type { MoreOptions } from "../../utils/more-options";
+import { dropBlankCustomQuestions } from "../create-room/create-post-utils";
 import { Button } from "../ui/button";
 import { Sheet, SheetContent, SheetTitle } from "../ui/sheet";
 import { Switch } from "../ui/switch";
@@ -13,6 +15,7 @@ import {
   PRIMARY_BUTTON_CLASS_NAME,
   SHEET_CLASS_NAME,
 } from "./class-names";
+import { DemographicQuestions } from "./DemographicQuestions";
 import "../cards/shared/cards.css";
 
 const OPTION_CLASS_NAME =
@@ -21,7 +24,7 @@ const OPTION_DESCRIPTION_CLASS_NAME =
   "secondary-text-strong block text-[13px] leading-snug";
 
 interface OptionSwitchProps {
-  option: keyof MoreOptions;
+  option: "requiresAccount" | "requiresCardApproval";
   isOn: boolean;
   onChange: (isOn: boolean) => void;
 }
@@ -84,12 +87,26 @@ export function MoreOptionsSheet({
     onMoreOptionsChange({ ...moreOptions, requiresCardApproval });
   };
 
+  const handleDemographicQuestionsChange = (
+    demographicQuestions: NewDemographicQuestion[],
+  ) => {
+    onMoreOptionsChange({ ...moreOptions, demographicQuestions });
+  };
+
+  const handleOpenChange = (isOpen: boolean) => {
+    if (!isOpen)
+      handleDemographicQuestionsChange(
+        dropBlankCustomQuestions(moreOptions.demographicQuestions),
+      );
+    onOpenChange(isOpen);
+  };
+
   const handleDone = () => {
-    onOpenChange(false);
+    handleOpenChange(false);
   };
 
   return (
-    <Sheet open={open} onOpenChange={onOpenChange}>
+    <Sheet open={open} onOpenChange={handleOpenChange}>
       <SheetContent
         side="bottom"
         aria-describedby={undefined}
@@ -99,6 +116,12 @@ export function MoreOptionsSheet({
           {t("moreOptions")}
         </SheetTitle>
         <div className="flex min-h-0 flex-col gap-2 overflow-y-auto">
+          {isFeatureEnabled(FeatureFlags.DEMOGRAPHICS) && (
+            <DemographicQuestions
+              questions={moreOptions.demographicQuestions}
+              onQuestionsChange={handleDemographicQuestionsChange}
+            />
+          )}
           <OptionSwitch
             option="requiresAccount"
             isOn={moreOptions.requiresAccount}
