@@ -17,6 +17,8 @@ import type {
   NewDebateRoom,
   SubHeard,
 } from "../types";
+import { DEFAULT_END_DATE, type EndDate } from "../utils/end-date";
+import { ONE_DAY_MS } from "../utils/time";
 import { mockRooms } from "./mockData";
 import { PhoneFrame } from "./PhoneFrame";
 import { StoryContainer } from "./StoryContainer";
@@ -244,6 +246,7 @@ function ReviewCardsDemo({
 }
 
 interface PreviewDemoProps {
+  initialEndDate?: EndDate;
   topic?: string;
   description?: string;
   cover?: Cover | null;
@@ -257,7 +260,10 @@ function PreviewDemo({
   cover = null,
   cardTexts = CARD_TEXTS.slice(0, 3),
   communityName = COMMUNITY_NAME,
+  initialEndDate = DEFAULT_END_DATE,
 }: PreviewDemoProps) {
+  const [endDate, setEndDate] = useState(initialEndDate);
+
   return (
     <PhoneFrame>
       <CreatePostFrame tone="paper" onBack={noop} onClose={noop}>
@@ -267,8 +273,10 @@ function PreviewDemo({
           cover={cover}
           cardTexts={cardTexts}
           communityName={communityName}
+          endDate={endDate}
           canCreate
           isCreating={false}
+          onEndDateChange={setEndDate}
           onCreate={() => toast("Add to the feed")}
         />
       </CreatePostFrame>
@@ -461,6 +469,18 @@ export function DeckMakerStory() {
             id: "preview-youtube",
             label: "Preview, YouTube cover",
             children: <PreviewDemo cover={YOUTUBE_COVER} />,
+          },
+          {
+            id: "preview-end-date",
+            label: "Preview, custom end date",
+            children: (
+              <PreviewDemo
+                initialEndDate={{
+                  type: "date",
+                  endTime: Date.now() + 10 * ONE_DAY_MS,
+                }}
+              />
+            ),
           },
           {
             id: "preview-longest",

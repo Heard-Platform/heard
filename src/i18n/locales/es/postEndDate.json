@@ -1,0 +1,14 @@
+{
+  "title": "¿Cuándo termina?",
+  "endsIn": "Termina en {{length}}",
+  "endsOn": "Termina el {{date}}",
+  "lengthInMinutes_one": "{{count}} minuto",
+  "lengthInMinutes_other": "{{count}} minutos",
+  "lengthInHours_one": "{{count}} hora",
+  "lengthInHours_other": "{{count}} horas",
+  "lengthInDays_one": "{{count}} día",
+  "lengthInDays_other": "{{count}} días",
+  "dateLabel": "O elige una fecha y hora",
+  "dateInPast": "Esa hora ya pasó. Elige una más tarde.",
+  "done": "Listo"
+}
