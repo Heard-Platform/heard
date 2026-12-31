@@ -11,7 +11,12 @@ import { ShareDeckStep } from "../components/post-creation/card-deck/ShareDeckSt
 import { TopicStep } from "../components/post-creation/card-deck/TopicStep";
 import { Button } from "../components/ui/button";
 import { Toaster } from "../components/ui/sonner";
-import type { DebateRoom, NewDebateRoom, SubHeard } from "../types";
+import type {
+  Cover,
+  DebateRoom,
+  NewDebateRoom,
+  SubHeard,
+} from "../types";
 import { mockRooms } from "./mockData";
 import { PhoneFrame } from "./PhoneFrame";
 import { StoryContainer } from "./StoryContainer";
@@ -61,6 +66,15 @@ const LONGEST_CARD = "We should lock up all of the trash. "
   .repeat(20)
   .slice(0, STATEMENT_MAX_LENGTH);
 
+const PHOTO_COVER: Cover = {
+  type: "image",
+  url: "https://picsum.photos/id/237/800/500",
+};
+const YOUTUBE_COVER: Cover = {
+  type: "youtube",
+  url: "https://www.youtube.com/watch?v=jNQXAC9IVRw",
+};
+
 const noop = () => {};
 
 const wait = () =>
@@ -76,6 +90,16 @@ const createMockRoom = async (
 const failToCreateRoom = async (): Promise<DebateRoom> => {
   await wait();
   throw new Error("Pretend error: the post wasn't created");
+};
+
+const uploadMockImage = async (imageFile: File) => {
+  await wait();
+  return URL.createObjectURL(imageFile);
+};
+
+const failToUploadImage = async (): Promise<string> => {
+  await wait();
+  throw new Error("Pretend error: the photo didn't upload");
 };
 
 const loadMockCommunities = async () => {
@@ -94,11 +118,13 @@ interface FlowDemoProps {
   eventId?: number;
   onCreateRoom?: (newRoom: NewDebateRoom) => Promise<DebateRoom>;
   onLoadCommunities?: () => Promise<SubHeard[]>;
+  onUploadImage?: (imageFile: File) => Promise<string>;
 }
 
 function FlowDemo({
   onCreateRoom = createMockRoom,
   onLoadCommunities = loadMockCommunities,
+  onUploadImage = uploadMockImage,
   ...flowProps
 }: FlowDemoProps) {
   const [playCount, setPlayCount] = useState(0);
@@ -116,6 +142,7 @@ function FlowDemo({
         onClose={handleStartOver}
         onCreateRoom={onCreateRoom}
         onLoadCommunities={onLoadCommunities}
+        onUploadImage={onUploadImage}
         onViewPost={() => toast("View your post")}
       />
     </PhoneFrame>
@@ -136,6 +163,7 @@ function SheetDemo() {
         onOpenChange={setIsOpen}
         onCreateRoom={createMockRoom}
         onLoadCommunities={loadMockCommunities}
+        onUploadImage={uploadMockImage}
         onViewPost={() => toast("View your post")}
       />
     </>
@@ -177,22 +205,36 @@ function TopicDemo({
 
 interface ReviewCardsDemoProps {
   topic?: string;
+  initialCover?: Cover | null;
   initialCardTexts: string[];
 }
 
 function ReviewCardsDemo({
   topic = TOPIC,
+  initialCover = null,
   initialCardTexts,
 }: ReviewCardsDemoProps) {
+  const [cover, setCover] = useState(initialCover);
   const [cardTexts, setCardTexts] = useState(initialCardTexts);
+
+  const handleImageUpload = (imageFile: File) => {
+    setCover({
+      type: "image",
+      url: URL.createObjectURL(imageFile),
+    });
+  };
 
   return (
     <PhoneFrame>
       <CreatePostFrame tone="paper" onBack={noop} onClose={noop}>
         <ReviewCardsStep
           topic={topic}
+          cover={cover}
+          isUploadingImage={false}
           cardTexts={cardTexts}
           communityName={COMMUNITY_NAME}
+          onImageUpload={handleImageUpload}
+          onCoverChange={setCover}
           onCardTextsChange={setCardTexts}
           onPreview={() => toast("Preview")}
         />
@@ -204,6 +246,7 @@ function ReviewCardsDemo({
 interface PreviewDemoProps {
   topic?: string;
   description?: string;
+  cover?: Cover | null;
   cardTexts?: string[];
   communityName?: string;
 }
@@ -211,6 +254,7 @@ interface PreviewDemoProps {
 function PreviewDemo({
   topic = TOPIC,
   description = DESCRIPTION,
+  cover = null,
   cardTexts = CARD_TEXTS.slice(0, 3),
   communityName = COMMUNITY_NAME,
 }: PreviewDemoProps) {
@@ -220,6 +264,7 @@ function PreviewDemo({
         <PreviewStep
           topic={topic}
           description={description}
+          cover={cover}
           cardTexts={cardTexts}
           communityName={communityName}
           canCreate
@@ -321,6 +366,19 @@ export function DeckMakerStory() {
             ),
           },
           {
+            id: "upload-fails",
+            label: "Photo upload fails",
+            description:
+              "Choosing a photo on the review shows an error.",
+            children: (
+              <FlowDemo
+                defaultTopic={TOPIC}
+                defaultSubHeard={COMMUNITY_NAME}
+                onUploadImage={failToUploadImage}
+              />
+            ),
+          },
+          {
             id: "topic-empty",
             label: "Topic, empty",
             children: <TopicDemo />,
@@ -370,9 +428,39 @@ export function DeckMakerStory() {
             ),
           },
           {
+            id: "deck-photo",
+            label: "Review, photo cover",
+            children: (
+              <ReviewCardsDemo
+                initialCover={PHOTO_COVER}
+                initialCardTexts={CARD_TEXTS.slice(0, 3)}
+              />
+            ),
+          },
+          {
+            id: "deck-youtube",
+            label: "Review, YouTube cover",
+            children: (
+              <ReviewCardsDemo
+                initialCover={YOUTUBE_COVER}
+                initialCardTexts={CARD_TEXTS.slice(0, 3)}
+              />
+            ),
+          },
+          {
             id: "preview",
             label: "Preview",
             children: <PreviewDemo />,
+          },
+          {
+            id: "preview-photo",
+            label: "Preview, photo cover",
+            children: <PreviewDemo cover={PHOTO_COVER} />,
+          },
+          {
+            id: "preview-youtube",
+            label: "Preview, YouTube cover",
+            children: <PreviewDemo cover={YOUTUBE_COVER} />,
           },
           {
             id: "preview-longest",

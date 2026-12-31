@@ -104,6 +104,7 @@ import { SliderPostCardStory } from "../stories/SliderPostCard.story";
 import { MakerSheetStory } from "../stories/MakerSheet.story";
 import { AddCardsStepStory } from "../stories/AddCardsStep.story";
 import { DeckMakerStory } from "../stories/DeckMaker.story";
+import { CoverPickerSheetStory } from "../stories/CoverPickerSheet.story";
 import { DeckScreenStory } from "../stories/DeckScreen.story";
 import { DisplayStageStory } from "../stories/DisplayStage.story";
 import { ProfilePicStory } from "../stories/ProfilePic.story";
@@ -214,6 +215,7 @@ export function ComponentShowcase({ onExit }: ComponentShowcaseProps) {
                 <TabsTrigger value="create-post-flow">Create Post Flow (new)</TabsTrigger>
                 <TabsTrigger value="deck-maker">Deck Maker</TabsTrigger>
                 <TabsTrigger value="add-cards-step">Add Cards Step</TabsTrigger>
+                <TabsTrigger value="cover-picker-sheet">Cover Picker Sheet</TabsTrigger>
                 <TabsTrigger value="hot-takes-list">Hot Takes List</TabsTrigger>
                 <TabsTrigger value="create-event-sheet">Create Event Sheet</TabsTrigger>
                 <TabsTrigger value="event-room-listing">Event Room Listing</TabsTrigger>
@@ -426,6 +428,9 @@ export function ComponentShowcase({ onExit }: ComponentShowcaseProps) {
               </TabsContent>
               <TabsContent value="deck-maker">
                 <DeckMakerStory />
+              </TabsContent>
+              <TabsContent value="cover-picker-sheet">
+                <CoverPickerSheetStory />
               </TabsContent>
               <TabsContent value="add-cards-step">
                 <AddCardsStepStory />

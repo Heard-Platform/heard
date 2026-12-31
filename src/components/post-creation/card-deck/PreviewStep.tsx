@@ -1,9 +1,11 @@
 import { useTranslation } from "react-i18next";
+import type { Cover } from "../../../types";
 import { CommunityIcon } from "../../community/CommunityIcon";
 import { Button } from "../../ui/button";
 import { useCommunityNoun } from "../../../hooks/useCommunityNoun";
 import { formatSubHeardDisplay } from "../../../utils/subheard";
 import { PRIMARY_BUTTON_CLASS_NAME } from "../class-names";
+import { CoverImage } from "../CoverImage";
 import { CardPile } from "./CardPile";
 import { FakeVoteButtons } from "./FakeVoteButtons";
 
@@ -25,6 +27,7 @@ const PREVIEW_NOTE_CLASS_NAME =
 interface PreviewStepProps {
   topic: string;
   description: string;
+  cover: Cover | null;
   cardTexts: string[];
   communityName: string;
   canCreate: boolean;
@@ -35,13 +38,17 @@ interface PreviewStepProps {
 export function PreviewStep({
   topic,
   description,
+  cover,
   cardTexts,
   communityName,
   canCreate,
   isCreating,
   onCreate,
 }: PreviewStepProps) {
-  const { t } = useTranslation(["cardDeckCreation"]);
+  const { t } = useTranslation([
+    "cardDeckCreation",
+    "coverPicker",
+  ]);
   const { membersLabel } = useCommunityNoun(communityName);
 
   return (
@@ -67,10 +74,20 @@ export function PreviewStep({
           {description !== "" && (
             <p className={DESCRIPTION_CLASS_NAME}>{description}</p>
           )}
-          <CardPile cardsBehindCount={cardTexts.length - 1}>
-            <p className={CARD_TEXT_CLASS_NAME}>{cardTexts[0]}</p>
-            <FakeVoteButtons />
-          </CardPile>
+          {cover === null ? (
+            <CardPile cardsBehindCount={cardTexts.length - 1}>
+              <p className={CARD_TEXT_CLASS_NAME}>{cardTexts[0]}</p>
+              <FakeVoteButtons />
+            </CardPile>
+          ) : (
+            <CardPile cardsBehindCount={cardTexts.length}>
+              <CoverImage
+                cover={cover}
+                altText={t("coverPicker:coverAlt")}
+                className="mb-1.5 h-[200px] w-full rounded-2xl"
+              />
+            </CardPile>
+          )}
         </article>
         <p className={PREVIEW_NOTE_CLASS_NAME}>
           {t("previewNote", { members: membersLabel })}

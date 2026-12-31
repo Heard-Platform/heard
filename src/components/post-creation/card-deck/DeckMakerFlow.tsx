@@ -8,6 +8,7 @@ import {
   cleanHotTakes,
 } from "../../create-room/create-post-utils";
 import type {
+  Cover,
   DebateRoom,
   NewDebateRoom,
   SubHeard,
@@ -24,6 +25,7 @@ import {
   type DeckMakerPosition,
 } from "../../../utils/deck-maker";
 import { ONE_WEEK_MIN } from "../../../utils/time";
+import { uploadCoverImage } from "../../../utils/upload-cover-image";
 import { AddCardsStep } from "./AddCardsStep";
 import { PreviewStep } from "./PreviewStep";
 import { ReviewCardsStep } from "./ReviewCardsStep";
@@ -41,6 +43,7 @@ export interface DeckMakerFlowProps {
   onClose: () => void;
   onCreateRoom: (newRoom: NewDebateRoom) => Promise<DebateRoom>;
   onLoadCommunities?: () => Promise<SubHeard[]>;
+  onUploadImage?: (imageFile: File) => Promise<string>;
   onViewPost: (room: DebateRoom) => void;
 }
 
@@ -52,14 +55,17 @@ export function DeckMakerFlow({
   onClose,
   onCreateRoom,
   onLoadCommunities = loadCommunities,
+  onUploadImage = uploadCoverImage,
   onViewPost,
 }: DeckMakerFlowProps) {
-  const { t } = useTranslation(["cardDeckCreation"]);
+  const { t } = useTranslation(["cardDeckCreation", "coverPicker"]);
   const [position, setPosition] = useState(getPositionAt("topic"));
   const [topic, setTopic] = useState(defaultTopic);
   const [description, setDescription] = useState("");
   const [communityName, setCommunityName] =
     useState(defaultSubHeard);
+  const [cover, setCover] = useState<Cover | null>(null);
+  const [isUploadingImage, setIsUploadingImage] = useState(false);
   const [cardTexts, setCardTexts] = useState<string[]>([]);
   const [hasReachedReview, setHasReachedReview] = useState(false);
   const [isCreating, setIsCreating] = useState(false);
@@ -109,6 +115,19 @@ export function DeckMakerFlow({
     goTo(getPositionAt("preview"));
   };
 
+  const handleImageUpload = async (imageFile: File) => {
+    setIsUploadingImage(true);
+    try {
+      const url = await onUploadImage(imageFile);
+      setCover({ type: "image", url });
+    } catch (error) {
+      console.error("Failed to upload image:", error);
+      toast.error(t("coverPicker:uploadFailed"));
+    } finally {
+      setIsUploadingImage(false);
+    }
+  };
+
   const handleCreate = async () => {
     if (isDoubleTap()) return;
 
@@ -119,6 +138,7 @@ export function DeckMakerFlow({
         description: description.trim() || undefined,
         subHeard: communityName,
         seedStatements: writtenCardTexts,
+        cover: cover ?? undefined,
         allowAnonymous: true,
         requiresStatementApproval: false,
         debateLength: ONE_WEEK_MIN,
@@ -193,8 +213,12 @@ export function DeckMakerFlow({
       {position.step === "review-cards" && (
         <ReviewCardsStep
           topic={topic}
+          cover={cover}
+          isUploadingImage={isUploadingImage}
           cardTexts={cardTexts}
           communityName={communityName}
+          onImageUpload={handleImageUpload}
+          onCoverChange={setCover}
           onCardTextsChange={setCardTexts}
           onPreview={handlePreview}
         />
@@ -203,6 +227,7 @@ export function DeckMakerFlow({
         <PreviewStep
           topic={topic}
           description={description.trim()}
+          cover={cover}
           cardTexts={writtenCardTexts}
           communityName={isInEvent ? "" : communityName}
           canCreate={canCreate}

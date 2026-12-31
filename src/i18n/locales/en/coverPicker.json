@@ -1,0 +1,13 @@
+{
+  "title": "Add a cover",
+  "addCover": "Add a photo or video",
+  "changeCover": "Change cover",
+  "choosePhoto": "Choose a photo",
+  "uploading": "Uploading...",
+  "uploadFailed": "Couldn't upload that photo. Try again, or pick a different one.",
+  "youTubeLinkLabel": "Or paste a YouTube link",
+  "youTubeLinkInvalid": "That doesn't look like a YouTube video link.",
+  "coverAlt": "Your cover",
+  "removeCover": "Remove cover",
+  "done": "Done"
+}

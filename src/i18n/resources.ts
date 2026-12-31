@@ -6,6 +6,8 @@ import enCardMaker from "./locales/en/cardMaker.json";
 import esCardMaker from "./locales/es/cardMaker.json";
 import enCardDeckCreation from "./locales/en/cardDeckCreation.json";
 import esCardDeckCreation from "./locales/es/cardDeckCreation.json";
+import enCoverPicker from "./locales/en/coverPicker.json";
+import esCoverPicker from "./locales/es/coverPicker.json";
 import enDeck from "./locales/en/deck.json";
 import esDeck from "./locales/es/deck.json";
 import enDescriptionField from "./locales/en/descriptionField.json";
@@ -41,6 +43,7 @@ export const resources = {
     communityNoun: enCommunityNoun,
     communityPicker: enCommunityPicker,
     communitySettings: enCommunitySettings,
+    coverPicker: enCoverPicker,
     createCommunity: enCreateCommunity,
     deck: enDeck,
     descriptionField: enDescriptionField,
@@ -58,6 +61,7 @@ export const resources = {
     communityNoun: esCommunityNoun,
     communityPicker: esCommunityPicker,
     communitySettings: esCommunitySettings,
+    coverPicker: esCoverPicker,
     createCommunity: esCreateCommunity,
     deck: esDeck,
     descriptionField: esDescriptionField,

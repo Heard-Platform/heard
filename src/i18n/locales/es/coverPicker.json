@@ -1,0 +1,13 @@
+{
+  "title": "Agrega una portada",
+  "addCover": "Agregar una foto o un video",
+  "changeCover": "Cambiar portada",
+  "choosePhoto": "Elegir una foto",
+  "uploading": "Subiendo...",
+  "uploadFailed": "No se pudo subir la foto. Inténtalo de nuevo o elige otra.",
+  "youTubeLinkLabel": "O pega un enlace de YouTube",
+  "youTubeLinkInvalid": "Eso no parece un enlace a un video de YouTube.",
+  "coverAlt": "Tu portada",
+  "removeCover": "Quitar portada",
+  "done": "Listo"
+}
