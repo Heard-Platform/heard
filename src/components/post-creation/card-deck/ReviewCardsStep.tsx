@@ -1,7 +1,8 @@
-import { useRef } from "react";
+import { useRef, useState } from "react";
 import _ from "lodash";
 import { Plus, X } from "lucide-react";
 import { useTranslation } from "react-i18next";
+import type { Cover } from "../../../types";
 import {
   cleanHotTakes,
   removeHotTake,
@@ -14,6 +15,8 @@ import {
   HEADING_CLASS_NAME,
   PRIMARY_BUTTON_CLASS_NAME,
 } from "../class-names";
+import { CoverPickerSheet } from "../CoverPickerSheet";
+import { CoverRow } from "../CoverRow";
 import "../../cards/shared/cards.css";
 
 const CARD_ROW_CLASS_NAME =
@@ -29,24 +32,37 @@ const FOOTNOTE_CLASS_NAME =
 
 interface ReviewCardsStepProps {
   topic: string;
+  cover: Cover | null;
+  isUploadingImage: boolean;
   cardTexts: string[];
   communityName: string;
+  onImageUpload: (imageFile: File) => void;
+  onCoverChange: (cover: Cover | null) => void;
   onCardTextsChange: (cardTexts: string[]) => void;
   onPreview: () => void;
 }
 
 export function ReviewCardsStep({
   topic,
+  cover,
+  isUploadingImage,
   cardTexts,
   communityName,
+  onImageUpload,
+  onCoverChange,
   onCardTextsChange,
   onPreview,
 }: ReviewCardsStepProps) {
   const { t } = useTranslation(["cardDeckCreation"]);
   const { otherMembersLabel } = useCommunityNoun(communityName);
+  const [isCoverPickerOpen, setIsCoverPickerOpen] = useState(false);
   const lastCardRef = useRef<HTMLTextAreaElement>(null);
   const lastCardIndex = cardTexts.length - 1;
   const hasNoCards = cleanHotTakes(cardTexts).length === 0;
+
+  const handleOpenCoverPicker = () => {
+    setIsCoverPickerOpen(true);
+  };
 
   const handleEditCard = (cardIndex: number, cardText: string) => {
     onCardTextsChange(setCardTextAt(cardTexts, cardIndex, cardText));
@@ -71,6 +87,11 @@ export function ReviewCardsStep({
     <div className="flex min-h-0 flex-1 flex-col gap-2.5">
       <h3 className={HEADING_CLASS_NAME}>{topic}</h3>
       <div className="flex min-h-0 flex-1 flex-col gap-2.5 overflow-y-auto">
+        <CoverRow
+          cover={cover}
+          isUploadingImage={isUploadingImage}
+          onClick={handleOpenCoverPicker}
+        />
         {cardTexts.map((cardText, cardIndex) => (
           <div key={cardIndex} className={CARD_ROW_CLASS_NAME}>
             <textarea
@@ -120,12 +141,20 @@ export function ReviewCardsStep({
       </p>
       <Button
         type="button"
-        disabled={hasNoCards}
+        disabled={hasNoCards || isUploadingImage}
         onClick={onPreview}
         className={PRIMARY_BUTTON_CLASS_NAME}
       >
         {t("preview")}
       </Button>
+      <CoverPickerSheet
+        open={isCoverPickerOpen}
+        cover={cover}
+        isUploadingImage={isUploadingImage}
+        onImageUpload={onImageUpload}
+        onCoverChange={onCoverChange}
+        onOpenChange={setIsCoverPickerOpen}
+      />
     </div>
   );
 }
