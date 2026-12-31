@@ -12,6 +12,13 @@ import {
   type VoteRevealLayout,
 } from "../../utils/vote-reveal-layout";
 import {
+  SETTLE_KEYFRAME_TIMES,
+  calcSettleKeyframes,
+  pickSettleMove,
+  type FacingDirection,
+  type SettleMove,
+} from "../../utils/vote-reveal-settle";
+import {
   VOTER_ANIMAL_HEAD_HEIGHT,
   VOTER_ANIMAL_WIDTH,
   VoterAnimalHead,
@@ -34,12 +41,11 @@ const SCURRY_SECONDS_ACROSS_FULL_WIDTH = 0.4;
 const SCURRY_EASE: Easing = [0.5, 0, 0.15, 1];
 const HOP_SECONDS = 0.1;
 const HOP_HEIGHT_PX = 5;
-const SETTLE_SECONDS = 0.4;
-const SETTLE_STEP_PX = 3;
-const SETTLE_KEYFRAME_TIMES = [0, 0.1, 0.45, 0.55, 1];
+const SETTLE_START_JITTER_SECONDS = 0.25;
+const SETTLE_SECONDS = 0.3;
 
 export const VOTE_REVEAL_CROWD_DURATION_MS =
-  (SCURRY_START_SECONDS + SCURRY_START_JITTER_SECONDS + SCURRY_MINIMUM_SECONDS + SCURRY_SECONDS_ACROSS_FULL_WIDTH + SETTLE_SECONDS) * 1000;
+  (SCURRY_START_SECONDS + SCURRY_START_JITTER_SECONDS + SCURRY_MINIMUM_SECONDS + SCURRY_SECONDS_ACROSS_FULL_WIDTH + SETTLE_START_JITTER_SECONDS + SETTLE_SECONDS) * 1000;
 
 const crowdStyle: CSSProperties = {
   position: "relative",
@@ -71,8 +77,6 @@ const currentVoterTagStyle: CSSProperties = {
   whiteSpace: "nowrap",
 };
 
-type FacingDirection = 1 | -1;
-
 interface ScurryingAnimal {
   voterId: string;
   avatarImage: string;
@@ -83,6 +87,8 @@ interface ScurryingAnimal {
   popDelaySeconds: number;
   scurryDelaySeconds: number;
   scurryDurationSeconds: number;
+  settleMove: SettleMove;
+  settleDelaySeconds: number;
 }
 
 function huddleCenterPercent(seed: number): number {
@@ -149,6 +155,9 @@ function scurryingAnimals(statementId: string, voterVotes: VoterVote[], currentV
       popDelaySeconds: seededRandom(seed + 4) * POP_JITTER_SECONDS,
       scurryDelaySeconds: SCURRY_START_SECONDS + seededRandom(seed + 5) * SCURRY_START_JITTER_SECONDS,
       scurryDurationSeconds: scurryDurationSeconds(startCenterPercent, targetCenterPercent),
+      settleMove: pickSettleMove(seededRandom(seed + 7)),
+      settleDelaySeconds:
+        seededRandom(seed + 8) * SETTLE_START_JITTER_SECONDS,
     };
   });
 }
@@ -193,7 +202,10 @@ export function VoteRevealCrowd({ statementId, voterVotes, currentVoterId }: Vot
 function ScurryingVoterAnimal({ animal }: { animal: ScurryingAnimal }) {
   const { facingDirection, scurryDelaySeconds, scurryDurationSeconds } = animal;
   const hops = hopKeyframes(scurryDurationSeconds);
-  const settleStepPx = -facingDirection * SETTLE_STEP_PX;
+  const settle = calcSettleKeyframes(
+    animal.settleMove,
+    facingDirection,
+  );
 
   return (
     <motion.span
@@ -218,11 +230,14 @@ function ScurryingVoterAnimal({ animal }: { animal: ScurryingAnimal }) {
             style={{ display: "block" }}
             initial={{ x: 0, scaleX: facingDirection }}
             animate={{
-              x: [0, 0, settleStepPx, settleStepPx, 0],
-              scaleX: [facingDirection, -facingDirection, -facingDirection, facingDirection, facingDirection],
+              x: settle.stepsPx,
+              scaleX: settle.facingDirections,
             }}
             transition={{
-              delay: scurryDelaySeconds + scurryDurationSeconds,
+              delay:
+                scurryDelaySeconds +
+                scurryDurationSeconds +
+                animal.settleDelaySeconds,
               duration: SETTLE_SECONDS,
               times: SETTLE_KEYFRAME_TIMES,
             }}

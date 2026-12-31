@@ -85,10 +85,11 @@ export function VoteRevealCrowdStory() {
         After a vote, the voter animals pop up in a huddle in the
         middle, then scurry to their side: disagree to the left edge,
         agree to the right edge, pass in between. The more animals on
-        a side, the wider its crowd. The verdict sits over the winning
-        third; first and swung votes replace it. Tap a vote button on
-        a feed card to see it on the card, or swipe to see it in the
-        snackbar.
+        a side, the wider its crowd. Once there, each animal turns
+        around, glances back or stays still, at its own moment. The
+        verdict sits over the winning third; first and swung votes
+        replace it. Tap a vote button on a feed card to see it on the
+        card, or swipe to see it in the snackbar.
       </p>
       <div className="grid gap-4" style={{ gridTemplateColumns: "repeat(auto-fill, 327px)" }}>
         {VOTE_REVEAL_CASES.map((revealCase) => (
