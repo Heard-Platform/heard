@@ -8,6 +8,8 @@ import enCardDeckCreation from "./locales/en/cardDeckCreation.json";
 import esCardDeckCreation from "./locales/es/cardDeckCreation.json";
 import enDeck from "./locales/en/deck.json";
 import esDeck from "./locales/es/deck.json";
+import enDescriptionField from "./locales/en/descriptionField.json";
+import esDescriptionField from "./locales/es/descriptionField.json";
 import enPickerCard from "./locales/en/pickerCard.json";
 import esPickerCard from "./locales/es/pickerCard.json";
 import enStatementCard from "./locales/en/statementCard.json";
@@ -41,6 +43,7 @@ export const resources = {
     communitySettings: enCommunitySettings,
     createCommunity: enCreateCommunity,
     deck: enDeck,
+    descriptionField: enDescriptionField,
     pickerCard: enPickerCard,
     statementCard: enStatementCard,
     display: enDisplay,
@@ -57,6 +60,7 @@ export const resources = {
     communitySettings: esCommunitySettings,
     createCommunity: esCreateCommunity,
     deck: esDeck,
+    descriptionField: esDescriptionField,
     pickerCard: esPickerCard,
     statementCard: esStatementCard,
     display: esDisplay,

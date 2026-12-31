@@ -57,6 +57,7 @@ export function DeckMakerFlow({
   const { t } = useTranslation(["cardDeckCreation"]);
   const [position, setPosition] = useState(getPositionAt("topic"));
   const [topic, setTopic] = useState(defaultTopic);
+  const [description, setDescription] = useState("");
   const [communityName, setCommunityName] =
     useState(defaultSubHeard);
   const [cardTexts, setCardTexts] = useState<string[]>([]);
@@ -115,6 +116,7 @@ export function DeckMakerFlow({
     try {
       const room = await onCreateRoom({
         topic: topic.trim(),
+        description: description.trim() || undefined,
         subHeard: communityName,
         seedStatements: writtenCardTexts,
         allowAnonymous: true,
@@ -166,10 +168,12 @@ export function DeckMakerFlow({
       {position.step === "topic" && (
         <TopicStep
           topic={topic}
+          description={description}
           communityName={communityName}
           userId={userId}
           isInEvent={isInEvent}
           onTopicChange={setTopic}
+          onDescriptionChange={setDescription}
           onCommunityNameChange={setCommunityName}
           onLoadCommunities={onLoadCommunities}
           onNext={() => goTo(getPositionAfterTopic(hasReachedReview))}
@@ -198,6 +202,7 @@ export function DeckMakerFlow({
       {position.step === "preview" && (
         <PreviewStep
           topic={topic}
+          description={description.trim()}
           cardTexts={writtenCardTexts}
           communityName={isInEvent ? "" : communityName}
           canCreate={canCreate}

@@ -41,6 +41,12 @@ const COMMUNITIES: SubHeard[] = [
 const TOPIC = "What should DC do about the rats?";
 const LONG_TOPIC =
   "What should DC do about the rats that keep taking over the alleys behind the restaurants on 18th Street every single summer, even after the city added new trash cans and more weekend pickup last year?";
+const DESCRIPTION =
+  "The city starts its new trash plan in March.";
+const LONG_DESCRIPTION =
+  "The city starts its new trash plan in March, and the council votes on the budget for it next week. "
+    .repeat(6)
+    .slice(0, 500);
 const CARD_TEXTS = [
   "We should make restaurants lock up their trash.",
   "It's fine to have a few rats in a big city.",
@@ -138,9 +144,13 @@ function SheetDemo() {
 
 function TopicDemo({
   initialTopic = "",
+  initialDescription = "",
   initialCommunityName = COMMUNITY_NAME,
 }) {
   const [topic, setTopic] = useState(initialTopic);
+  const [description, setDescription] = useState(
+    initialDescription,
+  );
   const [communityName, setCommunityName] = useState(
     initialCommunityName,
   );
@@ -150,10 +160,12 @@ function TopicDemo({
       <CreatePostFrame tone="paper" onClose={noop}>
         <TopicStep
           topic={topic}
+          description={description}
           communityName={communityName}
           userId={MOCK_USER_ID}
           isInEvent={false}
           onTopicChange={setTopic}
+          onDescriptionChange={setDescription}
           onCommunityNameChange={setCommunityName}
           onLoadCommunities={loadMockCommunities}
           onNext={() => toast("Next")}
@@ -191,12 +203,14 @@ function ReviewCardsDemo({
 
 interface PreviewDemoProps {
   topic?: string;
+  description?: string;
   cardTexts?: string[];
   communityName?: string;
 }
 
 function PreviewDemo({
   topic = TOPIC,
+  description = DESCRIPTION,
   cardTexts = CARD_TEXTS.slice(0, 3),
   communityName = COMMUNITY_NAME,
 }: PreviewDemoProps) {
@@ -205,6 +219,7 @@ function PreviewDemo({
       <CreatePostFrame tone="paper" onBack={noop} onClose={noop}>
         <PreviewStep
           topic={topic}
+          description={description}
           cardTexts={cardTexts}
           communityName={communityName}
           canCreate
@@ -316,6 +331,7 @@ export function DeckMakerStory() {
             children: (
               <TopicDemo
                 initialTopic={LONG_TOPIC}
+                initialDescription={LONG_DESCRIPTION}
                 initialCommunityName={LONG_COMMUNITY_NAME}
               />
             ),
@@ -364,6 +380,7 @@ export function DeckMakerStory() {
             children: (
               <PreviewDemo
                 topic={LONG_TOPIC}
+                description={LONG_DESCRIPTION}
                 cardTexts={[LONGEST_CARD, CARD_TEXTS[0]]}
                 communityName={LONG_COMMUNITY_NAME}
               />

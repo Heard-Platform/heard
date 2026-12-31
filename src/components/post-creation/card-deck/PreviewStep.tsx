@@ -15,6 +15,8 @@ const AUTHOR_CLASS_NAME =
   "secondary-text-strong block truncate text-[11px] leading-tight";
 const TOPIC_CLASS_NAME =
   "text-xl leading-tight font-bold break-words";
+const DESCRIPTION_CLASS_NAME =
+  "secondary-text-strong line-clamp-2 text-sm leading-snug break-words";
 const CARD_TEXT_CLASS_NAME =
   "mb-1 min-h-12 text-[17px] leading-snug font-semibold break-words";
 const PREVIEW_NOTE_CLASS_NAME =
@@ -22,6 +24,7 @@ const PREVIEW_NOTE_CLASS_NAME =
 
 interface PreviewStepProps {
   topic: string;
+  description: string;
   cardTexts: string[];
   communityName: string;
   canCreate: boolean;
@@ -31,6 +34,7 @@ interface PreviewStepProps {
 
 export function PreviewStep({
   topic,
+  description,
   cardTexts,
   communityName,
   canCreate,
@@ -60,6 +64,9 @@ export function PreviewStep({
             </span>
           </div>
           <h3 className={TOPIC_CLASS_NAME}>{topic}</h3>
+          {description !== "" && (
+            <p className={DESCRIPTION_CLASS_NAME}>{description}</p>
+          )}
           <CardPile cardsBehindCount={cardTexts.length - 1}>
             <p className={CARD_TEXT_CLASS_NAME}>{cardTexts[0]}</p>
             <FakeVoteButtons />
