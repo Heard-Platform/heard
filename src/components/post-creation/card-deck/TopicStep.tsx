@@ -8,6 +8,7 @@ import { useCursorAtEnd } from "../../../hooks/useCursorAtEnd";
 import { PRIMARY_BUTTON_CLASS_NAME } from "../class-names";
 import { CommunityChip } from "../CommunityChip";
 import { CommunityPickerSheet } from "../CommunityPickerSheet";
+import { DescriptionField } from "../DescriptionField";
 
 const TOPIC_MAX_LENGTH = 200;
 const TOPIC_FIELD_ID = "deck-maker-topic";
@@ -18,10 +19,12 @@ const TOPIC_FIELD_CLASS_NAME =
 
 interface TopicStepProps {
   topic: string;
+  description: string;
   communityName: string;
   userId: string;
   isInEvent: boolean;
   onTopicChange: (topic: string) => void;
+  onDescriptionChange: (description: string) => void;
   onCommunityNameChange: (communityName: string) => void;
   onLoadCommunities: () => Promise<SubHeard[]>;
   onNext: () => void;
@@ -29,10 +32,12 @@ interface TopicStepProps {
 
 export function TopicStep({
   topic,
+  description,
   communityName,
   userId,
   isInEvent,
   onTopicChange,
+  onDescriptionChange,
   onCommunityNameChange,
   onLoadCommunities,
   onNext,
@@ -92,6 +97,10 @@ export function TopicStep({
           value={topic}
           onChange={handleTopicChange}
           className={TOPIC_FIELD_CLASS_NAME}
+        />
+        <DescriptionField
+          description={description}
+          onDescriptionChange={onDescriptionChange}
         />
       </div>
       <div className="flex shrink-0 items-center gap-3">
