@@ -5,6 +5,7 @@ import {
 } from "https://deno.land/std@0.224.0/assert/mod.ts";
 import {
   buildEventReport,
+  canShareStatementResults,
   type EventReportInputs,
   dropRoomVotesBeforeSession,
   findSessionEnd,
@@ -660,3 +661,126 @@ Deno.test("buildEventReport ignores feed data in the room view", () => {
 
   assertEquals(roomReportWithFeedData, buildReport(inputs()));
 });
+
+Deno.test(
+  "buildEventReport lists every statement's totals by prompt",
+  () => {
+    const { audience, statementResults } = buildReport(inputs());
+
+    assertEquals(audience, "attendees");
+    assertEquals(
+      statementResults.map((result) => result.statementId),
+      ["a1", "a2", "a3", "a4", "b1", "b2", "c1", "c2"],
+    );
+    assertEquals(statementResults[0], {
+      statementId: "a1",
+      topic: "Post A",
+      text: "Statement a1",
+      origin: "prepared",
+      agreeCount: 6,
+      superAgreeCount: 1,
+      disagreeCount: 0,
+      passCount: 0,
+      voteCount: 6,
+    });
+    assertEquals(statementResults[1].passCount, 1);
+    assertEquals(statementResults[2].origin, "room");
+  },
+);
+
+Deno.test("buildEventReport's totals follow the audience", () => {
+  const feedStatement = {
+    ...statement("a9", "a", "f1", at(3)),
+    source: "feed" as const,
+  };
+  const votes = [
+    ...VOTES,
+    ...["f1", "f2", "f3", "f4", "f5"].map((userId) =>
+      feedVote("a1", "a", userId, BEFORE_SESSION)
+    ),
+    feedVote("a9", "a", "f2", at(4)),
+  ];
+  const listResults = (audience: "feed" | "both") =>
+    buildReport(
+      inputs({
+        statements: [...STATEMENTS, feedStatement],
+        votes,
+        audience,
+      }),
+    ).statementResults;
+
+  assertEquals(
+    listResults("feed").map(({ statementId, origin, voteCount }) => ({
+      statementId,
+      origin,
+      voteCount,
+    })),
+    [
+      { statementId: "a1", origin: "prepared", voteCount: 5 },
+      { statementId: "a9", origin: "feed", voteCount: 1 },
+    ],
+  );
+  assertEquals(listResults("both")[0].voteCount, 11);
+});
+
+Deno.test(
+  "buildEventReport holds back totals that could expose a voter",
+  () => {
+    const votes = [
+      ...VOTES,
+      feedVote("a1", "a", "f1", BEFORE_SESSION),
+    ];
+    const listResults = (audience: "attendees" | "feed" | "both") =>
+      buildReport(inputs({ votes, audience })).statementResults;
+
+    assertEquals(listResults("feed"), []);
+    assertEquals(listResults("both"), []);
+    assertEquals(listResults("attendees").length, 8);
+  },
+);
+
+const votesFrom = (
+  voterCount: number,
+  source: "event" | "feed",
+): EventVote[] =>
+  Array.from({ length: voterCount }, (_, index) => ({
+    ...vote("a1", "a", `${source}-${index}`, "agree", at(1)),
+    source,
+  }));
+
+Deno.test(
+  "canShareStatementResults needs five voters in one audience",
+  () => {
+    const canShareRoom = (voterCount: number) =>
+      canShareStatementResults(
+        "attendees",
+        votesFrom(voterCount, "event"),
+      );
+    const canShareFeed = (voterCount: number) =>
+      canShareStatementResults("feed", votesFrom(voterCount, "feed"));
+
+    assertEquals(canShareRoom(4), false);
+    assertEquals(canShareRoom(5), true);
+    assertEquals(canShareFeed(4), false);
+    assertEquals(canShareFeed(5), true);
+  },
+);
+
+Deno.test(
+  "canShareStatementResults checks both sides for everyone",
+  () => {
+    const canShareEveryone = (
+      roomVoterCount: number,
+      feedVoterCount: number,
+    ) =>
+      canShareStatementResults("both", [
+        ...votesFrom(roomVoterCount, "event"),
+        ...votesFrom(feedVoterCount, "feed"),
+      ]);
+
+    assertEquals(canShareEveryone(5, 4), false);
+    assertEquals(canShareEveryone(4, 5), false);
+    assertEquals(canShareEveryone(5, 5), true);
+    assertEquals(canShareEveryone(5, 0), true);
+  },
+);

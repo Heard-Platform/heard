@@ -1,4 +1,5 @@
 import { Statement, StatementMerge, VoteType } from "../../types";
+import { csvEscape, downloadCsv } from "../../utils/csv";
 
 export type VoteMatrixData = {
   statements: Statement[];
@@ -13,12 +14,6 @@ const CSV_VOTE_LABELS: Record<VoteType, string> = {
   disagree: "disagree",
   pass: "pass",
 };
-
-function csvEscape(value: string | number): string {
-  const str = String(value);
-  if (/[",\n\r]/.test(str)) return `"${str.replace(/"/g, '""')}"`;
-  return str;
-}
 
 export function getMatrixUserIds(statements: Statement[]): string[] {
   return Array.from(
@@ -79,12 +74,5 @@ export function downloadVoteMatrixCsv(
   data: VoteMatrixData,
   filename = "vote-matrix.csv",
 ): void {
-  const csv = buildVoteMatrixCsv(data);
-  const blob = new Blob([csv], { type: "text/csv;charset=utf-8" });
-  const url = URL.createObjectURL(blob);
-  const link = document.createElement("a");
-  link.href = url;
-  link.download = filename;
-  link.click();
-  URL.revokeObjectURL(url);
+  downloadCsv(buildVoteMatrixCsv(data), filename);
 }

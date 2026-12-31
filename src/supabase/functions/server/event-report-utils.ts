@@ -19,12 +19,17 @@ import {
 import {
   type EventContent,
   isEventStatement,
+  isEventVote,
+  isFeedStatement,
   isFeedVote,
   loadEventContent,
   selectAudienceContent,
 } from "./event-content-utils.ts";
 import { loadEventRoomsInOrder } from "./event-utils.ts";
-import { loadReportDemographics } from "./event-audience-breakdown-utils.ts";
+import {
+  FEWEST_PEOPLE_PER_GROUP,
+  loadReportDemographics,
+} from "./event-audience-breakdown-utils.ts";
 import { RouteError } from "./route-error.ts";
 import { percentOf } from "./utils.tsx";
 import {
@@ -43,6 +48,8 @@ import type {
   EventReportOpening,
   EventReportPost,
   EventReportStatement,
+  EventReportStatementOrigin,
+  EventReportStatementResult,
   EventReportTimeline,
   EventVote,
   LiveEventState,
@@ -83,7 +90,9 @@ export interface StatementTally {
   postNumber: number;
   isAttendeeStatement: boolean;
   agreeCount: number;
+  superAgreeCount: number;
   disagreeCount: number;
+  passCount: number;
   voteCount: number;
 }
 
@@ -175,7 +184,11 @@ const tallyStatement = (
     postNumber: inputs.state.roomOrder.indexOf(statement.roomId) + 1,
     isAttendeeStatement: isAttendeeStatement(statement, inputs),
     agreeCount: simpleVoteCounts.agree ?? 0,
+    superAgreeCount: statementVotes.filter(
+      (vote) => vote.voteType === "super_agree",
+    ).length,
     disagreeCount: simpleVoteCounts.disagree ?? 0,
+    passCount: simpleVoteCounts.pass ?? 0,
     voteCount: statementVotes.length,
   };
 };
@@ -482,6 +495,59 @@ const buildTimeline = (
   };
 };
 
+const findStatementOrigin = (
+  tally: StatementTally,
+): EventReportStatementOrigin => {
+  if (isFeedStatement(tally.statement)) return "feed";
+  if (tally.isAttendeeStatement) return "room";
+  return "prepared";
+};
+
+const isTooFewVotersToShare = (votes: EventVote[]): boolean => {
+  const voterCount = _.uniqBy(votes, "userId").length;
+  return voterCount > 0 && voterCount < FEWEST_PEOPLE_PER_GROUP;
+};
+
+export const canShareStatementResults = (
+  audience: EventReportAudience,
+  audienceVotes: EventVote[],
+): boolean => {
+  if (audience === "both") {
+    const [roomVotes, feedVotes] = _.partition(
+      audienceVotes,
+      isEventVote,
+    );
+    return (
+      !isTooFewVotersToShare(roomVotes) &&
+      !isTooFewVotersToShare(feedVotes)
+    );
+  } else {
+    return !isTooFewVotersToShare(audienceVotes);
+  }
+};
+
+const buildStatementResults = (
+  tallies: StatementTally[],
+  rooms: EventReportInputs["rooms"],
+): EventReportStatementResult[] => {
+  const topicByRoomId = new Map(
+    rooms.map((room) => [room.id, room.topic]),
+  );
+  return _.sortBy(tallies, ["postNumber", statementTimestamp]).map(
+    (tally: StatementTally) => ({
+      statementId: tally.statement.id,
+      topic: topicByRoomId.get(tally.statement.roomId) ?? "",
+      text: tally.statement.text,
+      origin: findStatementOrigin(tally),
+      agreeCount: tally.agreeCount,
+      superAgreeCount: tally.superAgreeCount,
+      disagreeCount: tally.disagreeCount,
+      passCount: tally.passCount,
+      voteCount: tally.voteCount,
+    }),
+  );
+};
+
 export interface BuiltEventReport {
   report: EventReport;
   campNamingRequest: CampNamingRequest | null;
@@ -522,6 +588,7 @@ export const buildEventReport = (
     sessionVotes,
   });
   const report: EventReport = {
+    audience: inputs.audience,
     opening: buildOpening(
       inputs.event,
       sessionVotes,
@@ -536,6 +603,12 @@ export const buildEventReport = (
     timeline: sessionTimes
       ? buildTimeline(inputs.state, sessionVotes, tallies, sessionTimes)
       : null,
+    statementResults: canShareStatementResults(
+      inputs.audience,
+      sessionVotes,
+    )
+      ? buildStatementResults(tallies, inputs.rooms)
+      : [],
     demographics: inputs.demographics,
   };
   return { report, campNamingRequest };

@@ -3,5 +3,17 @@
   "audienceAttendees": "En la sala",
   "audienceFeed": "Muro",
   "audienceBoth": "Todos",
-  "demographicsLabel": "Demografía"
+  "demographicsLabel": "Demografía",
+  "downloadLabel": "Descargar resultados",
+  "columnPrompt": "Tema",
+  "columnStatement": "Afirmación",
+  "columnOrigin": "Agregada por",
+  "columnAgree": "De acuerdo (incluye muy de acuerdo)",
+  "columnSuperAgree": "Muy de acuerdo",
+  "columnDisagree": "En desacuerdo",
+  "columnPass": "Paso",
+  "columnTotalVotes": "Votos totales",
+  "originPrepared": "Preparada",
+  "originRoom": "Alguien en la sala",
+  "originFeed": "Alguien en el muro"
 }

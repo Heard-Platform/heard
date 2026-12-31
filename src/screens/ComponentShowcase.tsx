@@ -96,6 +96,7 @@ import { EventApprovalStory } from "../stories/EventApproval.story";
 import { EventReportStory } from "../stories/EventReport.story";
 import { AudienceSwitchStory } from "../stories/AudienceSwitch.story";
 import { DemographicsModalStory } from "../stories/DemographicsModal.story";
+import { DownloadButtonStory } from "../stories/DownloadButton.story";
 import { StatementPostCardStory } from "../stories/StatementPostCard.story";
 import { PickerPostCardStory } from "../stories/PickerPostCard.story";
 import { RankerPostCardStory } from "../stories/RankerPostCard.story";
@@ -262,6 +263,7 @@ export function ComponentShowcase({ onExit }: ComponentShowcaseProps) {
                 <TabsTrigger value="event-report">Event Report</TabsTrigger>
                 <TabsTrigger value="audience-switch">Audience Switch</TabsTrigger>
                 <TabsTrigger value="demographics-modal">Demographics Modal</TabsTrigger>
+                <TabsTrigger value="report-download-button">Report Download Button</TabsTrigger>
                 <TabsTrigger value="statement-post-card">Statement Post Card</TabsTrigger>
                 <TabsTrigger value="picker-post-card">Picker Post Card</TabsTrigger>
                 <TabsTrigger value="ranker-post-card">Ranker Post Card</TabsTrigger>
@@ -559,6 +561,9 @@ export function ComponentShowcase({ onExit }: ComponentShowcaseProps) {
               </TabsContent>
               <TabsContent value="demographics-modal">
                 <DemographicsModalStory />
+              </TabsContent>
+              <TabsContent value="report-download-button">
+                <DownloadButtonStory />
               </TabsContent>
               <TabsContent value="statement-post-card">
                 <StatementPostCardStory />

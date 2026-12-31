@@ -32,6 +32,7 @@ import {
   MessageCircleQuestion,
   Megaphone,
   Compass,
+  Download,
   PieChart,
   RefreshCw,
   Flame,
@@ -597,6 +598,16 @@ export function FeatureResultsTracker({ onExit }: FeatureResultsTrackerProps) {
           openCountsByEvent={s.eventReportOpens.openCountsByEvent}
         />
       ),
+    },
+    {
+      icon: Download,
+      iconColor: "text-violet-600",
+      bgColor: "bg-violet-100",
+      title: "Event Report Downloads",
+      description:
+        "Times an event's results were downloaded as a spreadsheet, not counting developers",
+      getValue: (s) => s.eventReportDownloads,
+      getDate: (s) => s.eventReportDownloadsSince,
     },
     {
       icon: MessageSquare,

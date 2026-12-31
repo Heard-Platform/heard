@@ -13,6 +13,7 @@ import {
   PRICING_SESSION_CAMP_ANALYSIS,
   PRICING_SESSION_TIMELINE,
 } from "./event-report-analysis-fixtures";
+import { PRICING_SESSION_STATEMENT_RESULTS } from "./event-results-fixtures";
 
 const PRICING_SESSION_STARTED_AT = Date.UTC(2026, 9, 23, 13, 10);
 
@@ -371,6 +372,7 @@ const PRICING_SESSION_FLOOR: EventReportFloor = {
 };
 
 export const PRICING_SESSION_REPORT: EventReport = {
+  audience: "attendees",
   opening: {
     eventName: "Should agencies leave the billable hour behind?",
     eventSubtitle: "Pricing session at the fall member meeting",
@@ -386,6 +388,7 @@ export const PRICING_SESSION_REPORT: EventReport = {
   floor: PRICING_SESSION_FLOOR,
   campAnalysis: PRICING_SESSION_CAMP_ANALYSIS,
   timeline: PRICING_SESSION_TIMELINE,
+  statementResults: PRICING_SESSION_STATEMENT_RESULTS,
   demographics: FULL_ROOM_BREAKDOWN,
 };
 
@@ -425,6 +428,7 @@ export const NO_CAMPS_REPORT: EventReport = {
 };
 export const NO_SESSION_TIMING_REPORT: EventReport = {
   ...PRICING_SESSION_REPORT,
+  audience: "feed",
   opening: { ...PRICING_SESSION_REPORT.opening, sessionEndedAt: null },
   posts: PRICING_SESSION_REPORT.posts.map((post) => ({
     ...post,

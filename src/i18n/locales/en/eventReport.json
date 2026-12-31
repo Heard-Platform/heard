@@ -3,5 +3,17 @@
   "audienceAttendees": "In the room",
   "audienceFeed": "Feed",
   "audienceBoth": "Everyone",
-  "demographicsLabel": "Demographics"
+  "demographicsLabel": "Demographics",
+  "downloadLabel": "Download results",
+  "columnPrompt": "Prompt",
+  "columnStatement": "Statement",
+  "columnOrigin": "Added by",
+  "columnAgree": "Agree (includes super agree)",
+  "columnSuperAgree": "Super agree",
+  "columnDisagree": "Disagree",
+  "columnPass": "Pass",
+  "columnTotalVotes": "Total votes",
+  "originPrepared": "Prepared",
+  "originRoom": "Someone in the room",
+  "originFeed": "Someone in the feed"
 }

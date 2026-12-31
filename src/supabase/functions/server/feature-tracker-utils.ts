@@ -342,6 +342,7 @@ export const getFlyerScreenFunnel = async (screenEvents: FlyerScreenEventTypes) 
 };
 
 export const REPORT_OPENED_EVENT = "report_opened";
+export const REPORT_DOWNLOADED_EVENT = "report_downloaded";
 
 const REPORT_URL_EVENT_ID_PATTERN = /\/event\/(\d+)\/report/;
 
@@ -369,6 +370,15 @@ const isRealUserEvent = (
 ): boolean =>
   userEvent.userId !== null &&
   realNonDevUserIds.has(userEvent.userId);
+
+export function countRealUserEvents(
+  userEvents: Pick<UserEvent, "userId">[],
+  realNonDevUserIds: Set<string>,
+): number {
+  return userEvents.filter((userEvent) =>
+    isRealUserEvent(userEvent, realNonDevUserIds)
+  ).length;
+}
 
 export function buildEventReportOpens(
   reportOpenedEvents: Pick<UserEvent, "userId" | "url">[],
